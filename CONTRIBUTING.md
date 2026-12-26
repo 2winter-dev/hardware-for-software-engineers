@@ -19,7 +19,7 @@
 
 [第 16 章](https://bichonworks.2winter.com/ch16#ch16-4)有一份完整示例。报告第 15 章测距指针的问题时，可以这样写。
 
-> 使用 v0.3 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
+> 使用 v0.4.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
 
 - **网页问题**请提供访问地址、操作顺序、浏览器和屏幕尺寸。说明是在网站、解压文件还是本地服务里复现，涉及图例时也请注明主题和动效设置。
 - **硬件问题**请列出板型与修订号、库和工具链版本、接线、输入、预期结果与实际读数。注明哪些来自手册、哪些是模拟或实测。涉及数值变化时附上资料版本和核对日期。
@@ -36,6 +36,9 @@
 | 公式、引脚、练习答案、工位速查表 | [附录 A](content/90-appendix-a.md)、[B](content/91-appendix-b.md)、[C](content/92-appendix-c.md)、[D](content/93-appendix-d.md) |
 | 目录、导航、章节编排、Markdown 解析和图表编号 | [build.py](build.py) |
 | 阅读器、全书搜索、收藏和笔记 | [template/book.html](template/book.html)、[book.css](template/book.css)、[book.js](template/book.js) |
+| 实物照片、许可和章节图注 | [照片清单](assets/photos/credits.json)和 [template/photos.py](template/photos.py) |
+| 电子模型、定位器回放和比熊提示 | [template/experiments.js](template/experiments.js)、[template/features.py](template/features.py) 和 [models/charge.js](models/charge.js) |
+| 桌面项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/) |
 | 实验参数、计算、二维图与读数对照 | [template/labs.js](template/labs.js) |
 | 三维面包板、测距指针和相机控制 | [models/](models/) |
 | 分部插画、图标、封面电路 | [template/parts.py](template/parts.py)、[icons.svg](template/icons.svg)、[plate.svg](template/plate.svg) |
@@ -75,7 +78,7 @@ cd ..
 python3 release.py
 ```
 
-请一并提交模型源码和 `assets/models.min.js`，保留其开头的 Three.js 许可。实际打开第 9、15 章，检查拖动、键盘操作、俯视、复位和切换平面图，并核对模型动作与实验读数是否一致。
+请一并提交模型源码和 `assets/models.min.js`，保留其开头的 Three.js 许可。第 1 章要分别看断开和闭合状态，检查四档放大和电流方向。再打开第 9、15 章，检查拖动、键盘操作、俯视、复位和切换平面图，并核对模型动作与实验读数是否一致。
 
 ### 检查线上版路径
 
@@ -109,7 +112,9 @@ goals: 读取距离 | 识别异常值 | 用尺子复核读数
 - 在章末以 `**练习 N-1**` 开始练习，并在附录 C 里以相同的题号写一段答案。构建器会把解题过程放回原章，并生成双向链接。
 - 用相对文件名编写内部链接，例如 `[面包板实验](ch9.html#lab)`。线上路径由构建器转换。
 - 每个可单独下载的 Arduino 草图用完整的 `setup()` 与 `loop()`，并在 cpp 围栏上写 `title="distance_pointer.ino"`。扩展名前的名称只用英文字母、数字和下划线。
-- 新增互动实验时同步更新 `build.py` 里的 `LABS` 和 `template/labs.js`。把模型的适用条件和简化假设写给读者。
+- 改过的章节请在开头更新 `updated` 和 `change`。日期写成 YYYY-MM-DD，说明改动带给读者的帮助。首页更新日志从 [CHANGELOG.md](CHANGELOG.md) 生成。
+- 照片请附文件名、作者、原图页和许可链接。核对具体型号，和本章实验用料不一致时请写清楚。
+- 新增普通互动实验时同步更新 `build.py` 里的 `LABS` 和 `template/labs.js`。把模型的适用条件和简化假设写给读者。
 
 ### 书稿支持的格式
 

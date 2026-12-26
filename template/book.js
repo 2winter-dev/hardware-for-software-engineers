@@ -144,17 +144,17 @@
     }
     resume();addEventListener('pageshow',resume);
   }
-  const anchors=all(home?'.hero,.home-section':'.chapter-body h2,.sim');
+  const anchors=all(home?'.hero,.home-section':'.chapter-body h2,.sim,.extra-lab');
   let activeId;
   function onScroll(){
     const h=root.scrollHeight-innerHeight;
     $('#progressBar').style.width=Math.min(100,100*scrollY/Math.max(1,h))+'%';
     let id='';
     for(const a of anchors) if(a.getBoundingClientRect().top<=Math.max(120,innerHeight*.22)) id=a.id;
-    if(home && scrollY+h*0.001>=h)id=['labs','reference'].includes(location.hash.slice(1))?location.hash.slice(1):'reference';
+    if(home && scrollY+h*0.001>=h)id=['labs','reference','updates'].includes(location.hash.slice(1))?location.hash.slice(1):'reference';
     if(id===activeId)return;
     activeId=id;
-    all('.site-nav a').forEach(a=>a.classList.toggle('on',a.dataset.name===(home?(id||'top'):page.startsWith('appendix')?'reference':id==='lab'?'labs':'toc')));
+    all('.site-nav a').forEach(a=>a.classList.toggle('on',a.dataset.name===(home?(id||'top'):page.startsWith('appendix')?'reference':['lab','charge-journey','tracker-lab'].includes(id)?'labs':'toc')));
     all('.subnav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
     if(/^ch\d+$/.test(page)) lsSet('hwbook.last',{file,id});
   }
@@ -203,6 +203,12 @@
       catch(err){const r=document.createRange();r.selectNodeContents(code);const s=getSelection();s.removeAllRanges();s.addRange(r);copy.textContent=document.execCommand('copy')?'已复制':'已选中，请手动复制'}
       setTimeout(()=>copy.textContent='复制代码',1800);
     };
+  });
+  all('.photo button').forEach(button=>button.onclick=()=>{
+    const target=$('#zoom .fig'), img=$('img',button).cloneNode();
+    img.loading='eager';
+    target.replaceChildren(img,button.nextElementSibling.cloneNode(true));
+    $('#zoom').showModal();target.scrollTo(0,0);
   });
   all('figure.fig').forEach(figure=>{
     const tools=document.createElement('div');tools.className='figure-bar';
@@ -362,7 +368,7 @@
     var r = sel.getRangeAt(0);
     if (!art.contains(r.commonAncestorContainer)) return;
     var sc = r.startContainer.parentElement, ec = r.endContainer.parentElement;
-    if (all('.code-block,figure,.sim,button,.preflight,.check-row',art).some(n=>r.intersectsNode(n))) return;
+    if (all('.code-block,figure,.sim,.extra-lab,.pal,button,.preflight,.check-row',art).some(n=>r.intersectsNode(n))) return;
     var offs = getOffsets(art, r);
     if (offs[1] - offs[0] < 2 || offs[1] - offs[0] > 1200) return;
     showSelPop(r.getBoundingClientRect(), offs[0], offs[1]);

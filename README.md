@@ -1,69 +1,83 @@
 # 给软件工程师看的硬件入门小册子
 
-**Hardware for Software Engineers** · 比熊工坊 Bichon Works · 开源版 v0.3.1
+[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [做实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
-[在线阅读](https://bichonworks.2winter.com/) · [章节目录](https://bichonworks.2winter.com/#toc) · [互动实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [参与修订](CONTRIBUTING.md)
+你写了几行代码，让一颗红灯每秒闪一次。程序跑起来了，串口里也在交替打印 `HIGH` 和 `LOW`。可桌上那颗灯，怎么一次都没亮？
 
-串口每秒都打印一次 `HIGH`，桌上的红灯却没亮。该继续翻日志，还是拿起万用表？如果只能量两个点，你会选哪里？
-
-这本中文互动小书从一盏没亮的 LED 讲起，写给会编程、还没接过电路的读者。**16 章、9 个互动实验、4 个速查附录**，从读懂电路图到用 ESP32 搭一根会响应白卡距离的桌面指针。所有网页实验都可以直接在浏览器里做，手边没有开发板也能开始。
+如果你这时想拿万用表量一量，又不知道两支表笔该往哪儿放，这本小书就是写给你的。
 
 <a href="https://bichonworks.2winter.com/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-night.png">
-    <img src="docs/screenshots/home.png" alt="比熊工坊的书籍首页，含比熊犬木刻插图、阅读入口和章节目录">
+    <img src="docs/screenshots/home.png" alt="比熊工坊的书籍封面和四部分目录">
   </picture>
 </a>
 
-## 先试一个实验
+## 手边什么都没有，也能从这里开始
 
-打开[第 1 章的 LED 回路](https://bichonworks.2winter.com/ch1#lab)，保持默认的 3.3 V 和 220 Ω，点「保存当前值作对照」。把开关切到「断开」。电源电压变了吗？再看电流，能解释灯为什么灭了吗？
+打开[第 1 章的三维电路](https://bichonworks.2winter.com/ch1#charge-journey)，合上开关。灯亮了。现在点「剥开铜线」，再点「进入晶格」。你会看见一群蓝点在动。
 
-9 个实验都能保留一组读数，让你一次只改一个条件，对照前后的结果。
+先猜一下，关掉开关，蓝点会停下来吗？
 
-### [第 9 章 · 看见面包板里的金属夹](https://bichonworks.2winter.com/ch9#lab)
+[![合上开关的 LED 电路，上方铜线里的电子平均向左漂移](docs/screenshots/charge.png)](https://bichonworks.2winter.com/ch1#charge-journey)
 
-比较 `a4 ↔ e4` 和 `a4 ↔ a5`。哪两个孔离得更近？哪两个孔实际相通？切到「内部金属夹」，转动模型，沿着每一片金属找到答案。
+试完再去看[这盏灯里流过多大电流](https://bichonworks.2winter.com/ch1#lab)。先保存一组读数，把 220 Ω 换成 1 kΩ，看看电流小了多少。等你拿到实物，就能用万用表检查自己算得准不准。
 
-[![面包板实验的三维视图，可查看插孔、内部连接和 LED 回路](docs/screenshots/breadboard.png)](https://bichonworks.2winter.com/ch9#lab)
+## 第一次动手，先搭一盏灯
 
-### [第 15 章 · 给测距指针加一点记忆](https://bichonworks.2winter.com/ch15#lab)
+[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **41 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
 
-依次点击 **300 → 221 → 199 → 221 → 250**，单位是毫米。两次读数都是 221，为什么双门槛版本第一次待机、第二次却指向「靠近」？对照下方两行状态记录，你会看到滞回怎样改变一段程序的行为。
+[![面包板的三维剖视图，能看清每个孔下方的金属夹](docs/screenshots/breadboard.png)](https://bichonworks.2winter.com/ch9#lab)
 
-[![测距指针实验，可移动白卡并比较单门槛和双门槛的响应](docs/screenshots/pointer.png)](https://bichonworks.2winter.com/ch15#lab)
-
-两个 Three.js 模型都可以拖动旋转、切换俯视和复位。聚焦画布后还能用方向键旋转、加减键缩放、`Home` 复位。浏览器不支持 WebGL 2 时会显示平面图。
-
-## 按手边的器材选一条路线
-
-| 你想做什么 | 可以从这里开始 |
-| --- | --- |
-| 先在浏览器里学电路 | [前言](https://bichonworks.2winter.com/preface) → [欧姆定律](https://bichonworks.2winter.com/ch1#lab) → [RC 充电](https://bichonworks.2winter.com/ch2#lab) → [电池带载压降](https://bichonworks.2winter.com/ch3#lab) |
-| 理解芯片眼里的 0 和 1 | [输入门限](https://bichonworks.2winter.com/ch5#lab) → [UART 逐位解码](https://bichonworks.2winter.com/ch7#lab) → [ADC 量化](https://bichonworks.2winter.com/ch8#lab) |
-| 用 ESP32 点亮第一颗灯 | [上电检查](https://bichonworks.2winter.com/ch10) → [搭面包板回路](https://bichonworks.2winter.com/ch9#ch9-4) → [上传第一段程序](https://bichonworks.2winter.com/ch11) |
-| 做一根桌面测距指针 | [调试陌生硬件](https://bichonworks.2winter.com/ch12) → [测距传感器](https://bichonworks.2winter.com/ch13) → [舵机脉宽](https://bichonworks.2winter.com/ch14#lab) → [指针联动](https://bichonworks.2winter.com/ch15#lab) |
-| 读懂一个开源机器人项目 | [拆解 Microduck 的系统设计](https://bichonworks.2winter.com/ch15#ch15-5) → [写出别人能复现的项目说明](https://bichonworks.2winter.com/ch16) |
-| 在工位上查资料 | [公式](https://bichonworks.2winter.com/appendix-a) · [引脚与协议](https://bichonworks.2winter.com/appendix-b) · [练习答案](https://bichonworks.2winter.com/appendix-c) · [上电前的十问](https://bichonworks.2winter.com/appendix-d#appendix-d-9) · [可打印记录单](https://bichonworks.2winter.com/appendix-d#appendix-d-11) |
+试着找一下 `a4`、`a5` 和 `e4`。哪两个孔靠得最近？哪两个孔下面是同一片金属？在[面包板实验](https://bichonworks.2winter.com/ch9#lab)里看完，再拿断电的空板，用万用表的通断档验证一次。
 
 > [!IMPORTANT]
-> 网页实验使用简化模型。实物操作仅限书中的低压直流实验，先读[实验边界](https://bichonworks.2winter.com/preface)和[第一次上电](https://bichonworks.2winter.com/ch10)。核对板型、引脚、供电和限流，改线前断开全部电源和 USB，确认没有残余电压。市电和大电流电池组只做原理分析。
+> 书里只动手做低压直流实验。第一次通电前先看[上电检查](https://bichonworks.2winter.com/ch10#ch10-3)。换线、改插孔、测电阻或通断之前，关掉输出，断开所有电源和 USB，确认没有残余电压。照片里的板子和你手里的版本可能不同，接线要逐个核对引脚名。
 
-实物主线使用 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Arduino-ESP32 3.x、Pololu #2490 测距模块和 FS90 位置舵机。第 13、15 章使用 Pololu VL53L0X 1.3.1。书中 8 份 Arduino 草图已做 C++ 模拟接口测试，**尚未使用 ESP32 工具链交叉编译或在实机上验证**。
+灯亮了，再把它交给 [ESP32](https://bichonworks.2winter.com/ch11) 控制。之后试试[测距模块](https://bichonworks.2winter.com/ch13)和[舵机](https://bichonworks.2winter.com/ch14)，把两样东西连起来，做一根会跟着白卡动的指针。
 
-## 离线阅读与笔记
+[![桌面指针实验，比较同一串距离读数下两种程序的动作](docs/screenshots/pointer.png)](https://bichonworks.2winter.com/ch15#lab)
 
-从 [GitHub Releases](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) 下载离线阅读包（ZIP），完整解压后打开 `index.html`。阅读、搜索、图解和实验都可离线使用。随书草图放在 `examples/` 目录，也能从对应章节的代码块下载。外部文档、GitHub 和开发工具下载需要联网。
+在[第 15 章](https://bichonworks.2winter.com/ch15#lab)依次点 **300 → 221 → 199 → 221 → 250**。同样是 221 毫米，为什么指针第一次没动，第二次却停在了另一个位置？答案就在下面两行记录里。
 
-- 按 `/`、`Ctrl + K` 或 `⌘ + K` 搜索正文、术语和代码。用方向键选结果，回车跳转。
-- 点 `Aa` 调整字号、底色和动效。8 组对照图可以切换抽象图和形象图，点击插图可放大。
-- 选中文字划线，再点划线写笔记。阅读进度、收藏和标注保存在当前浏览器，移动文件或清除浏览器数据前可从笔记面板导出 JSON。
+## 两个可以单独跑的项目
 
-部分浏览器会把直接打开的本地文件分开存储。要跨页共享笔记，可在解压后的 `index.html` 所在目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，然后访问 [本地首页](http://127.0.0.1:8000/)。
+### [比熊工坊宠物定位器](https://bichonworks.2winter.com/ch17#tracker-lab)
 
-## 从源码运行
+把时间拖到第 20 秒，记下告警状态。再把第 4 个位置从 112 米改到 105 米。只差 7 米，为什么这次没报警？
 
-日常构建只需要 Python 3.9 及以上版本的标准库。仓库已包含打包好的三维实验脚本，改书稿无需安装 Node.js。
+[![围栏回放，查看距离、定位误差、采样时间和告警](docs/screenshots/tracker.png)](https://bichonworks.2winter.com/ch17#tracker-lab)
+
+翻到[项目目录](projects/pet-tracker/)，还能用两个终端模拟收发位置，试试断网重发、室内蓝牙信号判断和告警去重。这个桌面原型用的是虚构路线，扬声器开关只输出日志。真实定位、手机推送和佩戴测试都还没有做，请别给宠物戴上它。
+
+### [和 Agent 结对开发固件](https://bichonworks.2winter.com/ch18)
+
+给编程助手一份故意丢了一行的串口记录，看看它能不能找出问题。接着让它帮你改程序、检查差异、编译，再一起核对板型、版本和端口。[配套脚本](projects/agent-lab/)只生成待复核的上传命令，最后一步由你决定并执行。
+
+下载仓库或解压离线包，在根目录打开终端。有 Python 3.9 或更新版本，就能试这三条命令。
+
+```bash
+python3 projects/pet-tracker/tracker.py replay
+python3 projects/pet-tracker/remote_demo.py --speaker
+python3 projects/agent-lab/bench.py demo
+```
+
+第一条回放路线，第二条模拟断网和扬声器控制，第三条会依次显示 `PASS` 和 `REJECT`。最后这个拒绝正是我们想看到的，有一帧数据丢了。
+
+## 读到一半，去哪儿找答案？
+
+- 查[公式和单位](https://bichonworks.2winter.com/appendix-a)、[引脚和协议](https://bichonworks.2winter.com/appendix-b)、[练习答案](https://bichonworks.2winter.com/appendix-c)，或打印一张[工位记录单](https://bichonworks.2winter.com/appendix-d#appendix-d-11)。
+- 按 `/`、`Ctrl + K` 或 `⌘ + K` 搜索。点 `Aa` 调字号、底色和动效。三维实验可以拖着转，浏览器不支持 WebGL 2 时可以看平面图。
+- 选中文字划线，再点划线写笔记。进度、收藏和笔记存在当前浏览器里。换电脑或清理数据前，记得先从笔记面板导出 JSON。
+- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。18 章、11 个互动实验、4 个附录和照片都能离线看。8 份随章草图在 `examples/`，另外两个项目在 `projects/`。
+
+实操用的是经典 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Pololu #2490 测距板和 FS90 位置舵机。[编译记录](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/firmware.yml)使用 Arduino-ESP32 3.3.5 和 Pololu VL53L0X 1.3.1。书里的接线、烧写和动作还没有经过实机验证。
+
+## 想一起写这本书
+
+读到一句拗口的话、发现图上少了一根线，或者照着做却卡在某一步，都可以点章节右上角的「勘误与补充」。它会把章节地址带进 GitHub 表单。也可以直接[报错](https://github.com/2winter-dev/hardware-for-software-engineers/issues/new?template=errata.yml&labels=errata)、[建议修正](https://github.com/2winter-dev/hardware-for-software-engineers/issues/new?template=correction.yml&labels=correction)或[补个例子](https://github.com/2winter-dev/hardware-for-software-engineers/issues/new?template=addition.yml&labels=addition)。
+
+第一次参与开源项目，可以跟着[第 16 章](https://bichonworks.2winter.com/ch16)走一遍。想自己改两段文字，在本地这样预览。
 
 ```bash
 git clone https://github.com/2winter-dev/hardware-for-software-engineers.git
@@ -72,18 +86,12 @@ python3 build.py
 python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 ```
 
-打开 [http://127.0.0.1:8000/](http://127.0.0.1:8000/) 预览。运行 `python3 release.py` 可重建并检查离线版 `dist/` 和线上版 `site/`，同时在 `../output/` 生成离线 ZIP。源码结构、三维模型构建与提交检查见[贡献指南](CONTRIBUTING.md)。
-
-## 把你发现的问题带回来
-
-从书中对应章节打开 GitHub 表单，页面会带上章节信息。也可以直接选择 [报告勘误](https://github.com/2winter-dev/hardware-for-software-engineers/issues/new?template=errata.yml&labels=errata)、[建议修正](https://github.com/2winter-dev/hardware-for-software-engineers/issues/new?template=correction.yml&labels=correction) 或 [补充内容](https://github.com/2winter-dev/hardware-for-software-engineers/issues/new?template=addition.yml&labels=addition)。
-
-一句让你读了三次才懂的话、一张插错孔的图、一段和书中预期不同的串口日志，都值得记录。愿意直接动手改，可以[从这里开始](CONTRIBUTING.md)。已修订的内容见[版本与勘误记录](CHANGELOG.md)。
+打开[本地首页](http://127.0.0.1:8000/)。日常改书稿只用 Python 标准库。运行 `python3 release.py` 会检查链接、生成 `dist/` 和 `site/`，再把离线 ZIP 放进 `../output/`。模型打包、测试和自动部署的说明见[贡献指南](CONTRIBUTING.md)。
 
 ## 作者与许可
 
-**Winter、BBCat（WorkBuddy）与 Codex（OpenAI）共同创作。** Winter 把握方向、监督全书，BBCat 编写初稿，Codex 参与修订、图解和互动实验设计。
+**Winter、BBCat（WorkBuddy）与 Codex（OpenAI）共同创作。** Winter 把握方向，BBCat 编写初稿，Codex 参与修订、图解、互动实验和项目开发。
 
-正文与原创插图采用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，阅读器与构建工具采用 [MIT](LICENSE)，Arduino 示例另附 [MIT 声明](assets/examples-MIT.txt)。字体、Three.js 和其他素材的授权见[分项许可说明](LICENSE.md)。
+正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。程序采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品。封面与编排致敬 O'Reilly 动物书系列，本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.4.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

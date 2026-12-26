@@ -186,6 +186,8 @@ def release():
 """
     for name, (num, _) in examples.items():
         note += f"第 {num} 章    examples/{name}/{name}.ino\n"
+    note += "\n第 17、18 章配套程序在 projects/pet-tracker 和 projects/agent-lab，运行方法见各自的 README.md。\n"
+    note += "实拍照片各自的作者与许可见图注和 photo-credits.json，原图未经内容修改。\n"
     note += "\n正文和原作插图按 CC BY-SA 4.0 共享。示例代码许可见 examples/LICENSE.txt。\n"
     note += "阅读器及构建工具的 MIT 许可见 LICENSE.txt。字体许可见 OFL.txt。Three.js 的 MIT 许可内嵌在含三维模型的章节。\n"
     with TemporaryDirectory(dir=out) as tmp:
@@ -194,6 +196,15 @@ def release():
             for file in [*sorted(pages), "OFL.txt"]:
                 z.write(build.DIST / file, f"{folder}/{file}")
             z.writestr(f"{folder}/README.txt", note)
+            z.write(build.ROOT / "assets/photos/credits.json", f"{folder}/photo-credits.json")
+            for project, files in {
+                "pet-tracker": ("README.md", "tracker.py", "remote_demo.py", "route.jsonl",
+                                "PetReplay/PetReplay.ino", "test_tracker.py", "test_remote_demo.py"),
+                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "test_bench.py")
+            }.items():
+                for name in files:
+                    file = Path("projects") / project / name
+                    z.write(build.ROOT / file, f"{folder}/{file}")
             z.write(build.ROOT / "LICENSE", f"{folder}/LICENSE.txt")
             z.write(build.ROOT / "assets" / "examples-MIT.txt", f"{folder}/examples/LICENSE.txt")
             for name, (_, code) in examples.items():

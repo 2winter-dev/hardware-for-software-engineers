@@ -75,3 +75,6 @@ window.hardwareView=(parent,n)=>{
     draw();
   }};
 };
+
+import {copperModel} from './charge.js';
+window.copperModel=copperModel;

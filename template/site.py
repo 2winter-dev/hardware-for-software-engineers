@@ -31,26 +31,26 @@ def page_info(book, parts, chapters, lab_count):
     name = book['title']
     count = sum(len(p['chapters']) for p in parts)
     intro = (f'写给程序员的零基础硬件教程。用 {count} 章和 {lab_count} 个浏览器互动实验，'
-             '从电压、电流和面包板接线学起，跟着 ESP32 示例点亮 LED，最后用测距传感器和舵机做一根会动的指针。')
-    info = {'index.html': (name, intro, [])}
+             '从铜线里的电子学起，对照实物照片认元件，跟着 ESP32 示例点亮 LED、搭测距指针，再模拟宠物定位和电子围栏告警。')
+    info = {'index.html': (name, intro, [], max(c["meta"]["updated"] for c in chapters))}
     sections = {
         'I': '从一盏 LED 开始，沿着回路学习电压、电流和电阻。用欧姆定律、RC 充电和带载压降实验，理解分压、储能与电源内阻。',
         'II': '从元件符号读到数字电路，看看引脚电压怎样表示 0 和 1。跟着 UART 波形读一帧数据，再用 ADC 和 PWM 连接传感器与执行器。',
         'III': '从三维面包板和万用表开始，学会检查接线、排查上电故障，在 ESP32 上运行第一段点灯程序，再把调试步骤用到陌生模块上。',
-        'IV': '用 ESP32 读取距离并控制舵机，做一个桌面测距指针。观察双阈值如何避免反复切换，再拆解 Microduck 的系统设计，学会记录和分享开源项目。',
+        'IV': '用 ESP32 读取距离并控制舵机，做一个桌面测距指针。观察双阈值如何避免反复切换，再做一个桌面版宠物定位器，学习如何与 Agent 结对开发、烧写和验证固件。',
     }
     by_part = {}
     for p in parts:
         file = p['anchor'] + '.html'
         by_part[p['id']] = (file, p['title'])
-        info[file] = (p['title'] + ' · 第' + p['cn'] + '部分', sections.get(p['id'], p['intro']), [(file, p['title'])])
+        info[file] = (p['title'] + ' · 第' + p['cn'] + '部分', sections.get(p['id'], p['intro']), [(file, p['title'])], max(c['meta']['updated'] for c in p['chapters']))
     for ch in chapters:
         m, file = ch['meta'], ch['anchor'] + '.html'
         trail = [by_part[m['part']]] if m.get('part') else []
         label = '第 ' + m['num'] + ' 章' if 'num' in m else '附录 ' + m['letter'] if 'letter' in m else '前言'
         trail.append((file, m['title']))
         info[file] = (m.get('seo_title', m['title']) + ' · ' + label,
-                      m.get('description') or m.get('lead') or m['subtitle'], trail)
+                      m.get('description') or m.get('lead') or m['subtitle'], trail, m['updated'])
     return info
 
 
@@ -63,13 +63,13 @@ def breadcrumbs(trail):
     return '<nav class="crumbs" aria-label="当前位置">' + '<i aria-hidden="true">/</i>'.join(items) + '</nav>'
 
 
-def metadata(book, file, title, desc, trail):
+def metadata(book, file, title, desc, trail, updated):
     url = ORIGIN + path(file)
     site_id, book_id = ORIGIN + '/#website', ORIGIN + '/#book'
     graph = [{'@type': 'WebSite', '@id': site_id, 'url': ORIGIN + '/',
               'name': book['imprint_cn'], 'alternateName': book['imprint'], 'inLanguage': LANG}]
     page = {'@type': 'WebPage', '@id': url + '#page', 'url': url, 'name': title,
-            'description': desc, 'inLanguage': LANG, 'isPartOf': {'@id': site_id}, 'image': IMAGE}
+            'description': desc, 'dateModified': updated, 'inLanguage': LANG, 'isPartOf': {'@id': site_id}, 'image': IMAGE}
     graph.append(page)
     volume = {'@type': 'Book', '@id': book_id, 'name': book['title'], 'url': ORIGIN + '/',
               'alternateName': book['en_title'], 'inLanguage': LANG, 'image': IMAGE,
@@ -87,7 +87,7 @@ def metadata(book, file, title, desc, trail):
             {'@type': 'ListItem', 'position': i, 'name': t, 'item': ORIGIN + path(f)}
             for i, (f, t) in enumerate(crumbs, 1)]}
         page['mainEntity'] = {'@type': 'Chapter', '@id': url + '#chapter', 'url': url,
-                              'name': trail[-1][1], 'description': desc, 'inLanguage': LANG,
+                              'name': trail[-1][1], 'description': desc, 'dateModified': updated, 'inLanguage': LANG,
                               'isPartOf': {'@id': book_id}}
     data = json.dumps({'@context': 'https://schema.org', '@graph': graph},
                       ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
@@ -124,10 +124,12 @@ def asset(directory, name, content):
     return '/' + route
 
 
-def write_support(directory, files):
+def write_support(directory, files, dates):
     root = ET.Element('urlset', xmlns=SITEMAPS)
     for file in files:
-        ET.SubElement(ET.SubElement(root, 'url'), 'loc').text = ORIGIN + path(file)
+        el = ET.SubElement(root, 'url')
+        ET.SubElement(el, 'loc').text = ORIGIN + path(file)
+        ET.SubElement(el, 'lastmod').text = dates[file]
     ET.indent(root)
     ET.ElementTree(root).write(directory / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     (directory / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n')

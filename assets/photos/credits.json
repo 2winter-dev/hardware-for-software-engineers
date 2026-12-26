@@ -1,0 +1,371 @@
+{
+  "amp": {
+    "artist": "lady ada",
+    "height": 616,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/32638",
+    "title": "Adafruit MAX98357A breakout",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 800
+  },
+  "analyzer": {
+    "artist": "SparkFun Electronics",
+    "height": 396,
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:8-Channel_(cropped).jpg",
+    "title": "8-Channel (cropped).jpg",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "width": 504
+  },
+  "board": {
+    "artist": "SparkFun Electronics",
+    "height": 600,
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:15663-SparkFun_Thing_Plus_-_ESP32_WROOM-01.jpg",
+    "title": "15663-SparkFun Thing Plus - ESP32 WROOM-01.jpg",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "width": 600
+  },
+  "bread": {
+    "artist": "Evan-Amos",
+    "height": 571,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Electronics-White-Breadboard.jpg",
+    "title": "Electronics-White-Breadboard.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Electronics-White-Breadboard.jpg",
+    "width": 960
+  },
+  "cap": {
+    "artist": "Suyash Dwivedi",
+    "height": 640,
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Electrolytic_Capacitor-1.jpg",
+    "title": "Electrolytic Capacitor-1.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960
+  },
+  "cell": {
+    "artist": "Dmitry G",
+    "height": 960,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:LR6_battery.JPG",
+    "title": "LR6 battery.JPG",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 960
+  },
+  "ceramic": {
+    "artist": "Evan-Amos",
+    "height": 960,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Electronic-Component-Ceramic-Capacitor.jpg",
+    "title": "Electronic-Component-Ceramic-Capacitor.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Electronic-Component-Ceramic-Capacitor.jpg",
+    "width": 960
+  },
+  "clips": {
+    "artist": "Zeroping",
+    "height": 720,
+    "license": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Metal_contacts_within_a_breadboard.jpg",
+    "title": "Metal contacts within a breadboard.jpg",
+    "url": "https://creativecommons.org/licenses/by/4.0",
+    "width": 960
+  },
+  "dev": {
+    "artist": "Ubahnverleih",
+    "height": 737,
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:ESP32_Espressif_ESP-WROOM-32_Dev_Board.jpg",
+    "title": "ESP32 Espressif ESP-WROOM-32 Dev Board.jpg",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 960
+  },
+  "diode": {
+    "artist": "John Maushammer",
+    "height": 708,
+    "license": "CC BY-SA 2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Diode-closeup.jpg",
+    "title": "Diode-closeup.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "width": 960
+  },
+  "gnss": {
+    "artist": "oomlout",
+    "height": 640,
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Adafruit_GPS_Module_Breakout.jpg",
+    "title": "Adafruit GPS Module Breakout.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 960
+  },
+  "header": {
+    "artist": "oomlout",
+    "height": 464,
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:6_Pin_Header.jpg",
+    "title": "6 Pin Header.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 696
+  },
+  "holder": {
+    "artist": "Tom Blaha",
+    "height": 500,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:AAbatteryholder.jpg",
+    "title": "AAbatteryholder.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 642
+  },
+  "inductor": {
+    "artist": "Miguel",
+    "height": 852,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Electronic_component_inductors.jpg",
+    "title": "Electronic component inductors.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 960
+  },
+  "jump": {
+    "artist": "oomlout",
+    "height": 641,
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_few_Jumper_Wires.jpg",
+    "title": "A few Jumper Wires.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 960
+  },
+  "led": {
+    "artist": "Evan-Amos",
+    "height": 960,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Electronic-Component-Red-LED.jpg",
+    "title": "Electronic-Component-Red-LED.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Electronic-Component-Red-LED.jpg",
+    "width": 960
+  },
+  "limit": {
+    "artist": "Sonett72",
+    "height": 380,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Microswitches.jpg",
+    "title": "Microswitches.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Microswitches.jpg",
+    "width": 245
+  },
+  "mcu": {
+    "artist": "Vahid alpha",
+    "height": 882,
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Microcontrollers_Atmega32_Atmega8.jpg",
+    "title": "Microcontrollers Atmega32 Atmega8.jpg",
+    "url": "https://creativecommons.org/licenses/by/3.0",
+    "width": 960
+  },
+  "meter": {
+    "artist": "André Karwath aka Aka",
+    "height": 800,
+    "license": "CC BY-SA 2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:Digital_Multimeter_Aka.jpg",
+    "title": "Digital Multimeter Aka.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "width": 672
+  },
+  "meter4": {
+    "artist": "Binarysequence",
+    "height": 1430,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fluke87-V_Multimeter.jpg",
+    "title": "Fluke87-V Multimeter.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 680
+  },
+  "micro": {
+    "artist": "Suyash Dwivedi",
+    "height": 640,
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tower_Pro_SG90_micro_servo_motor.jpg",
+    "title": "Tower Pro SG90 micro servo motor.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960
+  },
+  "micro2": {
+    "artist": "oomlout",
+    "height": 640,
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Micro_servo.jpg",
+    "title": "Micro servo.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 960
+  },
+  "oscprobe": {
+    "artist": "Tobias Radeskog",
+    "height": 480,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:ScopeProbe.JPG",
+    "title": "ScopeProbe.JPG",
+    "url": "https://commons.wikimedia.org/wiki/File:ScopeProbe.JPG",
+    "width": 640
+  },
+  "pcb": {
+    "artist": "Zephyris",
+    "height": 386,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Surface_Mount_Components.jpg",
+    "title": "Surface Mount Components.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 511
+  },
+  "photo": {
+    "artist": "Junkyardsparkle",
+    "height": 540,
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Photoresistors_-_three_sizes_-_mm_scale.jpg",
+    "title": "Photoresistors - three sizes - mm scale.jpg",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 960
+  },
+  "pots": {
+    "artist": "Evan-Amos",
+    "height": 970,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Electronic-Component-Potentiometer.jpg",
+    "title": "Electronic-Component-Potentiometer.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Electronic-Component-Potentiometer.jpg",
+    "width": 960
+  },
+  "power": {
+    "artist": "Derrick Parker",
+    "height": 1280,
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bench_power_supply.jpg",
+    "title": "Bench power supply.jpg",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 960
+  },
+  "probe": {
+    "artist": "Dmitry G",
+    "height": 720,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Mastech_test_leads.JPG",
+    "title": "Mastech test leads.JPG",
+    "url": "https://commons.wikimedia.org/wiki/File:Mastech_test_leads.JPG",
+    "width": 960
+  },
+  "reg": {
+    "artist": "Anonimski",
+    "height": 641,
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:TS7805_voltage_regulator.JPG",
+    "title": "TS7805 voltage regulator.JPG",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 960
+  },
+  "relay": {
+    "artist": "David Boettcher",
+    "height": 605,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Relay_Parts.jpg",
+    "title": "Relay Parts.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Relay_Parts.jpg",
+    "width": 960
+  },
+  "resistor": {
+    "artist": "Afrank99",
+    "height": 709,
+    "license": "CC BY-SA 2.5",
+    "source": "https://commons.wikimedia.org/wiki/File:3_Resistors.jpg",
+    "title": "3 Resistors.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "width": 960
+  },
+  "scope": {
+    "artist": "Draconichiaro",
+    "height": 720,
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:RIGOL_DS1054Z_Digital_Storage_Oscilloscope.jpg",
+    "title": "RIGOL DS1054Z Digital Storage Oscilloscope.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960
+  },
+  "serial": {
+    "artist": "Dolicom",
+    "height": 670,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arduino_Breadboard_ATmega328P_USB2Serial.jpg",
+    "title": "Arduino Breadboard ATmega328P USB2Serial.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 960
+  },
+  "socket": {
+    "artist": "oomlout",
+    "height": 532,
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:6_Pin_Female_Header.jpg",
+    "title": "6 Pin Female Header.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 798
+  },
+  "solder": {
+    "artist": "Bgrimer",
+    "height": 643,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Soldering_iron_in_holder.jpg",
+    "title": "Soldering iron in holder.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 960
+  },
+  "speaker": {
+    "artist": "SATELIT BM",
+    "height": 720,
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Loudspeaker.jpg",
+    "title": "Loudspeaker.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960
+  },
+  "stepper": {
+    "artist": "Kushagra Keshari",
+    "height": 720,
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:28BYJ-48_unipolar_stepper_motor_with_ULN2003_driver.jpg",
+    "title": "28BYJ-48 unipolar stepper motor with ULN2003 driver.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960
+  },
+  "switch": {
+    "artist": "Scwerllguy",
+    "height": 318,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tactile_switches.jpg",
+    "title": "Tactile switches.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 509
+  },
+  "tof": {
+    "artist": "Kattni Rembor",
+    "height": 600,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/93496",
+    "title": "Adafruit VL53L0X pinouts",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 800
+  },
+  "transistor": {
+    "artist": "Mister rf",
+    "height": 759,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Transistorer_(cropped).jpg",
+    "title": "Transistorer (cropped).jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 960
+  },
+  "uno": {
+    "artist": "SparkFun Electronics from Boulder, USA",
+    "height": 600,
+    "license": "CC BY 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Arduino_Uno_-_R3.jpg",
+    "title": "Arduino Uno - R3.jpg",
+    "url": "https://creativecommons.org/licenses/by/2.0",
+    "width": 600
+  }
+}

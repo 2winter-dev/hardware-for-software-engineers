@@ -1,0 +1,8 @@
+{"seq":1,"t":0,"x":0,"y":0,"acc":5,"fix":true}
+{"seq":2,"t":5,"x":80,"y":0,"acc":5,"fix":true}
+{"seq":3,"t":10,"x":104,"y":0,"acc":8,"fix":true}
+{"seq":4,"t":15,"x":112,"y":0,"acc":5,"fix":true}
+{"seq":5,"t":20,"x":120,"y":0,"acc":5,"fix":true}
+{"seq":6,"t":25,"x":96,"y":0,"acc":5,"fix":true}
+{"seq":7,"t":60,"x":96,"y":0,"acc":5,"fix":false}
+{"seq":8,"t":65,"x":80,"y":0,"acc":5,"fix":true}

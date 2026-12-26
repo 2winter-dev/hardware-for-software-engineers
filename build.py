@@ -18,7 +18,7 @@ import json
 import re
 from urllib.parse import quote, urlencode
 from template.parts import spot
-from template import site
+from template import features, photos, site
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.3.1",
+    "edition": "Early Release · 开源版 v0.4.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -341,7 +341,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
             f'{revision_menu(ch)}'
             f'<h1>{render_inline(ch["meta"]["title"])}</h1>'
             + (f'<p class="ch-sub">{render_inline(ch["meta"]["subtitle"])}</p>' if ch["meta"].get("subtitle") else "")
-            + "</header>"
+            + features.dateline(ch) + "</header>"
         )
         return f'<article class="chapter preface">{head}<div class="chapter-body">{html_body}</div></article>'
 
@@ -353,7 +353,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
             f'{revision_menu(ch)}'
             f'<h1>{render_inline(ch["meta"]["title"])}</h1>'
             + (f'<p class="ch-sub">{render_inline(ch["meta"]["subtitle"])}</p>' if ch["meta"].get("subtitle") else "")
-            + "</header>"
+            + features.dateline(ch) + "</header>"
         )
         return f'<article class="chapter appendix">{head}<div class="chapter-body">{html_body}</div></article>'
 
@@ -369,6 +369,9 @@ def chapter_html(ch: dict, html_body: str) -> str:
     if ch["meta"].get("lead"):
         lead = f'<p class="ch-lead">{render_inline(ch["meta"]["lead"])}</p>'
     sub = f'<p class="ch-sub">{render_inline(ch["meta"]["subtitle"])}</p>' if ch["meta"].get("subtitle") else ""
+    for n, target, title, _ in EXTRA:
+        if int(num) == n:
+            sub += f'<a class="lab-jump" href="#{target}">{icon("lab")} 互动实验 · {title} →</a>'
     if int(num) in LABS:
         sub += f'<a class="lab-jump" href="#lab">{icon("lab")} 互动实验 · {LABS[int(num)][1]} →</a>'
     head = (
@@ -376,7 +379,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
         f'<div class="ch-label"><span class="ch-num">Chapter {int(num):02d}　/　第 {num} 章</span></div>'
         f'{revision_menu(ch)}'
         f'<h1>{render_inline(ch["meta"]["title"])}</h1>'
-        f'{sub}{lead}{goals_html}'
+        f'{sub}{features.dateline(ch)}{lead}{goals_html}'
         f'</header>'
     )
     return (
@@ -418,6 +421,9 @@ LABS = {
     14: (2, "舵机脉宽与位置", "位置由脉宽决定，换个周期试试看。"),
     15: (2, "测距指针的滞回", "从两侧进入同一距离，指针会指向哪儿？"),
 }
+EXTRA = [(1, "charge-journey", "从电路到一个电子", "合上开关，再放大铜线，找找哪些东西在动。"),
+         (17, "tracker-lab", "宠物定位器的电子围栏", "第 60 秒收到消息，可以说它回家了吗？")]
+EXPERIMENTS = [EXTRA[0], *((n, 'lab', name, hint) for n, (_, name, hint) in LABS.items()), EXTRA[1]]
 PART_NAMES = {"I":"电的物理基础", "II":"从开关到计算", "III":"工具与实操", "IV":"从零件到系统"}
 
 
@@ -432,8 +438,8 @@ def build_cover(src):
   <div class="hero-text">
     <div class="eyebrow">{BOOK["en_title"]}</div>
     <h1>给软件工程师看的<br><em>硬件入门小册子</em></h1>
-    <p>从电荷到机器人，写给程序员的硬件通识与实操。</p>
-    <div class="byline"><b>{html.escape(BOOK['cover_authors'])}</b><i></i>{BOOK['edition'].split(' · ')[-1]}<i></i>CC BY-SA 4.0</div>
+    <p>从一颗 LED 学起，动手做个宠物定位器。</p>
+    <div class="byline"><b>{html.escape(BOOK['cover_authors'])}</b><i></i><a href="#updates">{BOOK['edition'].split(' · ')[-1]} · 更新日志</a><i></i>CC BY-SA 4.0</div>
     <div class="hero-actions">
       <a class="primary" id="start" href="ch1.html">开始阅读 {icon('arrow')}</a>
       <a class="secondary" href="preface.html">{icon('book')} 阅读前言</a>
@@ -452,6 +458,18 @@ def section_head(title, small, right=""):
             f'<div class="section-side">{right}</div></div>')
 
 
+def changelog():
+    content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
+    content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
+    content = re.sub(r'\]\((ch\d+)(?=#|\))', r'](\1.html', content)
+    items = []
+    for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
+        title, text = section.split('\n', 1)
+        detail = ChapterRenderer({"anchor":f"updates-{i}"}).render(text)
+        items.append(f'<details {"open" if i==0 else ""}><summary>{html.escape(title)}</summary>{detail}</details>')
+    return "".join(items)
+
+
 def build_toc(parts, appendix):
     cards = []
     for part in parts:
@@ -467,8 +485,8 @@ def build_toc(parts, appendix):
         </a><ol>{"".join(chs)}</ol></section>''')
     buttons = (f'<div class="switch"><button data-view="grid" aria-pressed="true" aria-label="卡片视图" title="卡片视图">{icon("grid")}</button>'
                f'<button data-view="list" aria-pressed="false" aria-label="列表视图" title="列表视图">{icon("list")}</button></div>')
-    labs = ''.join(f'<a href="ch{n}.html#lab"><small>LAB {i:02d}</small><div><h3>{name}</h3>'
-                   f'<p>{hint}</p></div>{icon("arrow")}</a>' for i,(n,(_,name,hint)) in enumerate(LABS.items(),1))
+    labs = ''.join(f'<a href="ch{n}.html#{target}"><small>LAB {i:02d}</small><div><h3>{name}</h3>'
+                   f'<p>{hint}</p></div>{icon("arrow")}</a>' for i,(n,target,name,hint) in enumerate(EXPERIMENTS,1))
     refs = ''.join(f'<a href="{ch["anchor"]}.html"><small>{ch["meta"]["letter"]}</small>'
                    f'{ch["meta"]["title"]}{icon("arrow")}</a>' for ch in appendix)
     return f"""
@@ -482,11 +500,14 @@ def build_toc(parts, appendix):
 <section class="home-section" id="reference">{section_head('附录速查','Reference')}
   <div class="references">{refs}</div>
 </section>
+<section class="home-section" id="updates">{section_head('更新日志','Changelog')}
+  {changelog()}
+</section>
 <footer id="colophon">
   <details><summary>关于本书与版权</summary>
     <p>《{BOOK["title"]}》由 {html.escape(BOOK["authors"])} 共同创作。{BOOK['credit']}。{BOOK['edition']}，{BOOK["year"]}。这是比熊工坊第 001 号作品，封面主角是比熊犬。</p>
     <p>封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。</p>
-    <p>正文与原作插图采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。阅读器和示例代码采用 MIT 许可，见<a href="{REPOSITORY}/blob/main/LICENSE.md">分项许可说明</a>。标题字体为 Noto Serif SC 子集，采用 <a href="OFL.txt">SIL OFL 1.1</a>。</p>
+    <p>实物照片的作者和许可见各图下方。正文与原作插图采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。阅读器和示例代码采用 MIT 许可，见<a href="{REPOSITORY}/blob/main/LICENSE.md">分项许可说明</a>。标题字体为 Noto Serif SC 子集，采用 <a href="OFL.txt">SIL OFL 1.1</a>。</p>
     <p>互动实验使用简化模型。实际接线前请核对器件版本、额定值与供电方式，先阅读<a href="ch10.html">第 10 章</a>。</p>
   </details>
   <div class="book-links">{repository_link()}
@@ -510,6 +531,7 @@ def build_nav(parts, preface, appendix, current):
         items.extend(item(ch) for ch in part["chapters"])
     items.append('<a href="index.html#reference" class="nav-part">附录与速查</a>')
     items.extend(item(ch) for ch in appendix)
+    items.append('<a href="index.html#updates" class="nav-part">更新日志</a>')
     return f'''<div id="scrim" hidden></div><aside class="sidebar" id="sidebar">
       <div class="nav-top">章节目录<a href="index.html#toc" aria-label="返回总目录">{icon('grid')}</a></div>
       <nav class="side-nav" aria-label="章节目录">{"".join(items)}</nav>
@@ -517,11 +539,11 @@ def build_nav(parts, preface, appendix, current):
 
 
 def page_shell(info, current, content, nav, style, scripts, online=False):
-    title, desc, trail = info
+    title, desc, trail, updated = info
     title += ' | ' + BOOK['imprint_cn']
     head = '<link rel="icon" href="data:,">'
     if online:
-        head = site.metadata(BOOK, current+'.html', title, desc, trail)
+        head = site.metadata(BOOK, current+'.html', title, desc, trail, updated)
         content = site.breadcrumbs(trail) + content
     reader = current != 'index'
     fields = {
@@ -543,13 +565,19 @@ def enrich(ch, body, answers):
     if ch['anchor']=='appendix-c':
         return re.sub(r'<p><strong>练习 (\d+)-1</strong>', lambda m:
                       f'<p id="answer-{m[1]}"><a href="ch{m[1]}.html#exercise"><strong>练习 {m[1]}-1 ↗</strong></a>', body)
+    for n, target, title, hint in EXTRA:
+        if n == num:
+            mark = f'<div id="{target}"></div>'
+            if mark not in body:
+                raise ValueError(f"Missing interactive example at {target}")
+            body = body.replace(mark, f'<section id="{target}" class="extra-lab" aria-label="{title}"><b>{title}</b><p>{hint} 开启 JavaScript 后即可操作。</p></section>')
     if num in LABS:
         after, title, hint = LABS[num]
         pos = body.index(f'<h2 id="ch{num}-{after+1}">')
         if num == 9:
             pos = body.index('<h3 id="ch9-h1">')
         lab = f'''<section class="sim" id="lab" data-model="{num}">
-        <div class="sim-head"><small>LAB {list(LABS).index(num)+1:02d}</small><h3>{title}</h3></div>
+        <div class="sim-head"><small>LAB {list(LABS).index(num)+2:02d}</small><h3>{title}</h3></div>
         <p>{hint}</p><div class="bench"></div></section>'''
         body = body[:pos] + lab + body[pos:]
     if num:
@@ -630,6 +658,8 @@ def build(web_dir=None):
 
             html_body = re.sub(r"<caption>(.*?)</caption>", tab_repl, html_body, flags=re.S)
         html_body = enrich(ch, html_body, answers)
+        if num:
+            html_body = photos.insert(num, features.accompany(int(num), html_body))
         search_rows.extend(index_entries(ch, html_body))
         rendered[ch["file"]] = chapter_html(ch, html_body)
 
@@ -661,6 +691,8 @@ def build(web_dir=None):
     appendix = [c for c in chapters if c["meta"].get("kind") == "appendix"]
 
     css = (TEMPLATE / "book.css").read_text(encoding="utf-8")
+    css += (TEMPLATE / "features.css").read_text()
+    photo_inline, photo_web = photos.assets(web_dir)
     js = (TEMPLATE / "book.js").read_text(encoding="utf-8")
 
     font = (ROOT/'assets'/'noto-serif-sc-900.woff2').read_bytes()
@@ -699,8 +731,10 @@ def build(web_dir=None):
     toc_map = {fname: label for fname, label, _k in pages}
     js = js.replace("/*__TOC__*/{}", json.dumps(toc_map, ensure_ascii=False))
 
-    info = site.page_info(BOOK, parts, chapters, len(LABS))
+    info = site.page_info(BOOK, parts, chapters, len(EXPERIMENTS))
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
+    scripts['experiments.js'] = (TEMPLATE / 'experiments.js').read_text().replace(
+        '/*__TRACKER__*/[]', json.dumps(features.tracker_data(), separators=(',',':')))
     if web_dir:
         font_url = site.asset(web_dir, 'title.woff2', font)
         cover_url = site.asset(web_dir, 'bichon.jpg', cover)
@@ -726,21 +760,23 @@ def build(web_dir=None):
             ch = next(c for c in chapters if c["anchor"] == current)
             body = rendered[ch["file"]] + revision_panel(ch) + pager
         needed = ['reader.js']
-        if fname in ("ch9.html", "ch15.html"):
+        if fname in ("ch1.html", "ch9.html", "ch15.html"):
             needed.append('models.js')
         if 'class="sim"' in body:
             needed.append('labs.js')
+        if 'class="extra-lab"' in body:
+            needed.append('experiments.js')
         inline_js = '<script>' + "\n".join(scripts[name] for name in needed) + '</script>'
-        outputs[fname] = page_shell(info[fname], current, body, nav, inline_style, inline_js)
+        outputs[fname] = page_shell(info[fname], current, photos.resolve(body, photo_inline), nav, inline_style, inline_js)
         if web_dir:
             if current == 'index':
                 body = body.replace(inline_cover, cover_url)
             web_js = '\n'.join(web_scripts[name] for name in needed)
-            page = page_shell(info[fname], current, body, nav, web_style, web_js, online=True)
+            page = page_shell(info[fname], current, photos.resolve(body, photo_web), nav, web_style, web_js, online=True)
             (web_dir / fname).write_text(page, encoding='utf-8')
 
     if web_dir:
-        site.write_support(web_dir, outputs)
+        site.write_support(web_dir, outputs, {f: data[3] for f, data in info.items()})
         (web_dir / "LICENSE.txt").write_bytes((ROOT / "LICENSE").read_bytes())
         (web_dir / "OFL.txt").write_bytes((ROOT / "assets" / "OFL.txt").read_bytes())
 

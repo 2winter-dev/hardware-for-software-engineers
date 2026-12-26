@@ -1,9 +1,11 @@
 <!--meta
+updated: 2026-12-27
+change: 从选板、认端口到上传程序，分两次验证。
 part: III
 num: 11
 title: 认识一块开发板
 subtitle: ESP32-DevKitC V4 的第一段程序
-lead: 插上 USB，板上的红灯亮了。它能证明你的代码跑起来了吗？这块板的电源灯接在 5 V 支路上，哪怕程序一行都没跑，它也能亮。我们要用两种独立的证据确认启动，串口里递增的数字和第 9 章那颗外接红灯。
+lead: 插上 USB，板上的红灯亮了。拔掉 USB，再插回去，它还亮。怎么证明板子正在跑你刚写的程序？这次先让电脑每秒收到一个新数字，再把第 9 章那颗灯接回来。最后只改一行代码，让你一眼就能分清新旧两个版本。
 goals: 对着板型与排针表找到 IO18、IO21、IO22 | 认出启动脚、输入专用脚与闪存引脚 | 完成 Arduino-ESP32 安装、编译和上传 | 用串口计数和外接灯验证自己的程序
 seo_title: ESP32-DevKitC V4 入门与 Arduino 点灯
 description: 认清经典 ESP32 开发板的排针和 GPIO 编号，在 Arduino IDE 里配置板卡并上传第一段程序。用串口计数和外接 LED 检查程序是否真的运行。
@@ -83,7 +85,20 @@ description: 认清经典 ESP32 开发板的排针和 GPIO 编号，在 Arduino 
 
 拿一张纸盖住右侧的注释，重新找到四个位置。J3 从天线一端数，第 1 脚是 GND，第 3 脚 IO22，第 6 脚 IO21，第 9 脚 IO18。后面三章就围绕这几个脚展开。
 
-沿 USB 口往里看，有两条路。电源经稳压器变成 3.3 V，供给模组。数据经 USB 转串口芯片到 UART0，既能写入程序，也能运出日志。**只有充电线时，第一条路通了，第二条却没通。**
+### 数针之前，先看板上的小字
+
+把开发板平放在绝缘桌面，找到金属罩上印的模组名，再看板边的小字。我们要找的是 **IO18**，有些板只写 **18**。手里拿着线也先别插，用笔在纸上画两列小点，标出 USB 口和天线。找出下面四行，再按反方向从板上每个标记读回纸上。
+
+| 从天线端开始数 | 板边标记 | 后面接什么 |
+|---|---|---|
+| 左排第 1 脚 | 3V3 | 本章空着，第 13 章才给模块供电 |
+| 右排第 1、7 脚 | GND | 本章拿其中一脚接 LED 回线 |
+| 右排第 3、6 脚 | IO22、IO21 | 分别给时钟 SCL 和数据 SDA 预留 |
+| 右排第 9 脚 | IO18 | 今天控制 LED，第 14 章改作舵机信号 |
+
+从背面看，左右正好反过来。母头跳线套上排针后还会遮住板边的小字，插之前拍一张正面照。若自己的板子排针和图不同，请按[乐鑫的排针表与实物照片](https://docs.espressif.com/projects/esp-idf/en/release-v4.4/esp32/hw-reference/esp32/get-started-devkitc.html)先查清型号。
+
+USB 同时做两件事。电源经过稳压器变成 3.3 V，供给模组。数据经过 USB 转串口芯片送到 UART0，既能写入程序，也能把日志送回来。只带供电线芯的充电线也会让电源灯亮，却没法传程序。
 
 ## 11.2 引脚的三类硬约束
 
@@ -149,14 +164,24 @@ EN 拉低会让芯片停止运行，释放后重新启动。BOOT 按下会拉低
 
 ## 11.5 让电脑先认出板子
 
-1. 安装 [Arduino IDE 2](https://www.arduino.cc/en/software/)。在设置的「其他开发板管理器地址」中新增下面这行稳定版索引。第一次安装需要联网。
-2. 打开开发板管理器，搜索 `esp32`，选发布者 Espressif Systems 的包，安装 **3.x 稳定版**，记下完整版本。下载困难时可按[乐鑫安装指南](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)使用国内镜像。
+先拿一块允许覆盖原程序的练习板，暂时拔掉所有跳线。电脑上要装两样东西。Arduino IDE 是你写代码、上传、看串口消息的地方。开发板包让它知道用哪个编译器、怎样把程序写进 ESP32。一个 Arduino 项目叫一份「草图」，通常住在和主文件同名的目录里。
+
+### 安装开发板包，挑对串口
+
+1. 安装 [Arduino IDE 2](https://www.arduino.cc/en/software/)。打开偏好设置，找到「其他开发板管理器地址」（Additional Boards Manager URLs）。点右侧编辑按钮，把下方地址单独加一行，保留已有的地址，确认保存。第一次安装需要联网。
+2. 打开开发板管理器，搜索 `esp32`，找到 **esp32 by Espressif Systems**，在版本列表选 3.x 的稳定版本。本书按 3.2.1 的接口写，你可以选相同版本。等到出现已安装标记，记下完整版本。下载困难时可按[乐鑫安装指南](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)使用国内镜像。
 3. 打开「工具 → 开发板」，为本例的经典 ESP32 选择 `ESP32 Dev Module`。先看一眼端口列表，裸板只接 USB 数据线，再选刚刚多出来的那个串口。若看不到，先换一条验证过能传数据的线。
 4. 新建草图，保存为 `hello_esp32.ino`，粘贴下面的完整代码。先点「验证」编译，成功后再点「上传」。上传会覆盖板上原程序，请使用允许重写的练习板。
 
 ```text title="开发板管理器地址"
 https://espressif.github.io/arduino-esp32/package_esp32_index.json
 ```
+
+### 端口和板型为什么要分开选
+
+板型决定怎么编译，端口决定发给谁。先拔下裸板，再打开端口菜单。插上 USB，等几秒，关掉菜单再打开。刚多出来的那一项才是要找的端口，Windows 上可能叫 COM5，macOS 上可能以 /dev/cu. 开头，Linux 上可能是 /dev/ttyUSB0。数字会变，别照抄示例。如果显示 Unknown，也可以手动选板型。参见 [Arduino 的开发板和端口图解](https://support.arduino.cc/hc/en-us/articles/4406856349970-Select-board-and-port-in-Arduino-IDE)。
+
+在「文件 → 新建草图」中全选并替换默认内容，保留一对 setup 和 loop。用下方下载按钮得到 .ino 文件也行。IDE 提示创建同名文件夹时同意即可。点工具栏的对勾，只检查代码能否编译。点右箭头才会写入板子。若报错，向上找到第一条具体错误，别只复制最后一行 exit status 1。操作示意见 [Arduino 上传草图指南](https://support.arduino.cc/hc/en-us/articles/4733418441116-Upload-a-sketch-in-Arduino-IDE)。
 
 ```cpp title="hello_esp32.ino"
 constexpr int LED_PIN = 18;
@@ -180,7 +205,7 @@ void loop() {
 
 ### 版本 A：只有串口
 
-上传完成后，打开串口监视器，设为 **115200**，轻按一下 EN 再放开。忽略开头的 ROM 启动信息，寻找以下几行。
+看到上传完成的提示后，从「工具 → 串口监视器」打开接收窗口。确认选中的仍是刚才的串口，速率选 **115200**，轻按一下 EN 再放开。忽略开头的 ROM 启动信息，寻找以下几行。
 
 ```text title="预期输出"
 Hello, ESP32!
@@ -193,12 +218,34 @@ cycle=3
 
 ### 版本 B：接回同一颗红灯
 
+这次先在桌上把两根母对公跳线分开。把带孔的一端轻轻套到开发板排针上，带针的一端插进面包板。不要把整块板硬塞在面包板中央，挤到两边都没有空孔。
+
+<figure class="fig">
+<svg viewBox="0 0 576 166" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="开发板 IO18 到 a4，经 c4 和 c8 之间的 220 欧电阻、e8 和 e10 之间的红 LED，再由 a10 返回 GND">
+  <rect x="14" y="12" width="138" height="132" rx="8" fill="#e3f0ee" stroke="#357168"/>
+  <text x="83" y="43" class="big lb" text-anchor="middle">ESP32 · USB</text>
+  <text x="126" y="74" class="acc lb" text-anchor="end">IO18</text><text x="126" y="125" class="lb" text-anchor="end">GND</text>
+  <g stroke="#718e89" stroke-width="16" opacity=".21"><path d="M225 69V123M359 69V123M484 69V123"/></g>
+  <g fill="none" stroke-width="2.2"><path d="M140 70H225V94H359V122H484V70H547V153H173V121H140" stroke="#36424a"/><path d="M140 70H225" stroke="#0c756a"/></g>
+  <rect x="259" y="81" width="66" height="26" rx="4" fill="#faf5df" stroke="#785829"/>
+  <text x="292" y="99" text-anchor="middle" class="lb">220 Ω</text>
+  <circle cx="421" cy="122" r="14" fill="#c63225"/><text x="421" y="97" class="wrn lb" text-anchor="middle">LED</text>
+  <g text-anchor="middle" class="lb"><text x="225" y="31">第 4 列</text><text x="359" y="31">第 8 列</text><text x="484" y="31">第 10 列</text>
+  <text x="225" y="58">a4</text><text x="484" y="58">a10</text><text x="203" y="99">c4</text><text x="359" y="83">c8</text><text x="359" y="142">e8 (+)</text><text x="484" y="142">e10 (−)</text></g>
+</svg>
+<figcaption>这张图刻意省掉了电源轨。绿色线从 IO18 走到第 4 列。沿黑线找到 LED，再绕回 GND。图中每一条竖向浅色带表示面包板上的一组相通插孔。</figcaption>
+</figure>
+
 :::lab 只改变接线，保留程序
 1. 拔掉 USB。取[第 9 章的面包板](ch9.html#ch9-4)，移除外部电源、两根供电线和原来连接电源轨的红黑跳线。留下 c4 到 c8 的 220 Ω 电阻与 e8 到 e10 的红 LED，阳极在 e8。
 2. 用母对公线从开发板 IO18 接到 a4，从 GND 接到 a10。这一版不用电源轨。回路为 `IO18 → 220 Ω → LED → GND`。复核接线后再插 USB。
 3. 外接红灯应亮半秒、灭半秒，板上的电源灯保持常亮。每出现一条新计数，正好开始一次亮灯。
 4. 把第一个 `delay(500)` 改成 `delay(1500)`，重新上传。先猜现象再按 EN。现在亮 1.5 秒，灭 0.5 秒，计数约两秒加一。
 :::
+
+先观察十秒钟。第一版应该约有十次亮起，改完延时后约有五次。两次之间没有改电线，所以只要数字也从每秒一次变成两秒一次，就很容易判断新程序有没有写进去。如果数字变慢了，眼前那颗红灯却从来没灭过，先用一张纸挡住板上的电源灯，再看面包板上的那颗。
+
+### 卡在哪一步，就从那一步找原因
 
 Table: 根据两条证据排错
 
