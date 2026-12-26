@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 861">
+  <!-- Match the cover's original coordinates. Soften the edge of the curls. -->
+  <filter id="fur" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    <feGaussianBlur stdDeviation="1.6"/>
+  </filter>
+  <path fill="white" filter="url(#fur)" d="
+    M 40 226 Q 52 211 83 197
+    C 59 180 57 146 76 117 S 108 70 145 62
+    Q 197 46 238 66 C 284 83 316 137 319 201
+    Q 349 235 317 273 Q 328 301 381 314
+    C 430 311 480 293 523 303 L 522 278
+    Q 512 285 498 273 C 519 273 501 229 542 224
+    Q 557 222 555 213 L 548 213
+    Q 582 182 617 216 Q 635 197 656 217
+    C 684 229 669 259 693 262 L 686 264
+    Q 711 285 693 317 Q 713 348 684 355
+    Q 687 377 700 373 Q 688 392 659 377
+    C 668 415 701 453 671 537
+    Q 685 579 681 595 C 732 644 708 699 687 749
+    L 677 765 Q 650 782 613 767 Q 611 747 634 740
+    Q 629 676 581 638 Q 575 703 540 718
+    Q 523 750 470 734 Q 465 711 498 704
+    L 505 666 Q 466 614 449 560
+    Q 415 578 350 590 Q 336 672 311 756
+    Q 293 812 223 792 Q 215 771 245 760
+    L 238 720 Q 211 781 130 762 Q 125 735 161 727
+    Q 151 656 157 566 Q 138 551 149 542
+    Q 85 472 104 384 Q 99 371 113 347
+    Q 103 331 122 301 Q 64 295 60 268
+    L 46 258 Z"/>
+</svg>

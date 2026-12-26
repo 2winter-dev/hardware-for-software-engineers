@@ -615,7 +615,23 @@ kbd{display:grid;place-items:center;font:12px var(--mono);border:1px solid var(-
 .plate:before{position:absolute;content:"";inset:-4% -4%;background-image:linear-gradient(currentColor 1px,transparent 1px),linear-gradient(90deg,currentColor 1px, transparent 1px);background-size:23px 23px;opacity:.115;mask-image:radial-gradient(ellipse closest-side,transparent 32%,#000 76%,transparent 116%)}
 .plate img{position:absolute;top:0%;left:17.5%;width:64%;height:auto;mix-blend-mode:multiply;filter:contrast(1.13)}
 .engraving{position:absolute;inset:0;opacity:.84;width:100%;mask-image:radial-gradient(ellipse 32% 43% at 50% 51%, transparent 80%,#000 100%),radial-gradient(ellipse 14% 18% at 32% 20%,transparent 80%,#000 100%),radial-gradient(ellipse 12% 18% at 69% 36%,transparent 80%,#000 100%);mask-composite:intersect}
-[data-theme=night] .plate img{filter:invert(1) contrast(1.18);mix-blend-mode:screen;opacity:.91}
+/* Dark paper, same ink. Apply the silhouette only on screen, never in print. */
+@media screen {
+  [data-theme=night] .plate {
+    background:
+      radial-gradient(ellipse 10% 1.7% at 33% 83.6%, #04060bd9, transparent),
+      radial-gradient(ellipse 11% 1.9% at 41% 87%, #04060bd9, transparent),
+      radial-gradient(ellipse 11% 1.8% at 62% 81%, #04060bd9, transparent),
+      radial-gradient(ellipse 10% 1.8% at 73% 84.5%, #04060bd9, transparent),
+      radial-gradient(ellipse 44% 46% at 50% 45%, #283346, var(--page));
+  }
+  [data-theme=night] .plate img {
+    mix-blend-mode:normal;
+    filter:contrast(.97) sepia(.12) brightness(.89);
+    -webkit-mask:var(--fur-mask) center/100% 100% no-repeat;
+    mask:var(--fur-mask) center/100% 100% no-repeat;
+  }
+}
 .plate-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;font:italic 15px Georgia,serif;color:var(--ink-soft);letter-spacing:.02em}
 .plate-caption span{display:inline-block;width:20px;border-top:1px solid;vertical-align:middle;margin:0 5px}
 @keyframes signal{to{stroke-dashoffset:-186}}

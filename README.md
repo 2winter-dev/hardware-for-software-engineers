@@ -1,6 +1,6 @@
 # 给软件工程师看的硬件入门小册子
 
-**Hardware for Software Engineers** · 比熊工坊 Bichon Works · 开源版 v0.3
+**Hardware for Software Engineers** · 比熊工坊 Bichon Works · 开源版 v0.3.1
 
 [在线阅读](https://bichonworks.2winter.com/) · [章节目录](https://bichonworks.2winter.com/#toc) · [互动实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [参与修订](CONTRIBUTING.md)
 
@@ -8,7 +8,12 @@
 
 这本中文互动小书从一盏没亮的 LED 讲起，写给会编程、还没接过电路的读者。**16 章、9 个互动实验、4 个速查附录**，从读懂电路图到用 ESP32 搭一根会响应白卡距离的桌面指针。所有网页实验都可以直接在浏览器里做，手边没有开发板也能开始。
 
-[![比熊工坊的书籍首页，含比熊犬木刻插图、阅读入口和章节目录](docs/screenshots/home.png)](https://bichonworks.2winter.com/)
+<a href="https://bichonworks.2winter.com/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-night.png">
+    <img src="docs/screenshots/home.png" alt="比熊工坊的书籍首页，含比熊犬木刻插图、阅读入口和章节目录">
+  </picture>
+</a>
 
 ## 先试一个实验
 

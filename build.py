@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.3",
+    "edition": "Early Release · 开源版 v0.3.1",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -426,6 +426,7 @@ def icon(name):
 
 
 def build_cover(src):
+    mask = base64.b64encode((TEMPLATE / "bichon-mask.svg").read_bytes()).decode("ascii")
     return f"""
 <section class="hero" id="top">
   <div class="hero-text">
@@ -438,7 +439,7 @@ def build_cover(src):
       <a class="secondary" href="preface.html">{icon('book')} 阅读前言</a>
     </div>
   </div>
-  <div class="plate">
+  <div class="plate" style="--fur-mask:url(data:image/svg+xml;base64,{mask})">
     {(TEMPLATE/'plate.svg').read_text()}
     <img src="{src}" fetchpriority="high" alt="站立的比熊犬，原书木刻风封面插图" width="760" height="861">
     <div class="plate-caption">Fig. 01 <span></span> Bichon Frisé</div>
