@@ -6,8 +6,9 @@
 | --- | --- |
 | 书中文字、练习、表格、原创插图、封面和书中自制图解 | [Creative Commons 署名—相同方式共享 4.0 国际许可协议（CC BY-SA 4.0）](https://creativecommons.org/licenses/by-sa/4.0/) |
 | 本项目的阅读器、构建与校验工具、交互实验和三维模型的原创程序代码 | 根目录的 [MIT 许可](LICENSE) |
+| 会牌示例 BMP 和编辑器绘制的比熊图案 | 与会牌程序一起采用 [MIT 许可](LICENSE)。下载的 ZIP 内附 LICENSE.txt，许可不涵盖用户自行填入的文字。 |
 | 实物照片 | [每张照片的原名、作者、来源与许可](assets/photos/credits.json)。各图沿用原许可或公有领域标记，使用来源站提供的图像尺寸，未改动照片内容。离线包内见 `photo-credits.json` 和图注 |
-| [两个独立项目](projects/)的原创程序和测试 | 根目录的 [MIT 许可](LICENSE) |
+| [三个独立项目](projects/)的原创程序和测试 | 根目录的 [MIT 许可](LICENSE) |
 | 嵌在书稿里的 Arduino 示例以及从中提取的草图 | [示例代码的 MIT 声明](assets/examples-MIT.txt)，离线包内对应 `examples/LICENSE.txt` |
 | [Three.js](https://github.com/mrdoob/three) | [打包脚本](assets/models.min.js) 开头保留上游 MIT 声明 |
 | 标题字体 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的子集 | [SIL Open Font License 1.1](assets/OFL.txt) |

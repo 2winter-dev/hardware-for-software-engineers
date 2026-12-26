@@ -27,7 +27,7 @@
 
 打开[第 2 章的实际使用图](https://bichonworks.2winter.com/ch2#scene-series)。两只电阻的引脚明明没有碰到，为什么算串联？点照片上的 **2**，看看它们插在面包板的哪两个孔里。再往下翻，一条 RGB 灯带里就能同时找到串联和并联。
 
-全书 8 组图都能在「抽象图」「形象图」「实际使用图」之间切换。想自己找一次，可以先隐藏标记。
+全书 9 组图都能在「抽象图」「形象图」「实际使用图」之间切换。想自己找一次，可以先隐藏标记。
 
 [![第 2 章的实际使用图，点编号 2 找到两只电阻的分压点](docs/screenshots/series.png)](https://bichonworks.2winter.com/ch2#scene-series)
 
@@ -35,7 +35,7 @@
 
 ## 第一次动手，先搭一盏灯
 
-[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **50 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
+[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **53 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
 
 [![面包板的三维剖视图，能看清每个孔下方的金属夹](docs/screenshots/breadboard.png)](https://bichonworks.2winter.com/ch9#lab)
 
@@ -50,7 +50,15 @@
 
 在[第 15 章](https://bichonworks.2winter.com/ch15#lab)依次点 **300 → 221 → 199 → 221 → 250**。同样是 221 毫米，为什么指针第一次没动，第二次却停在了另一个位置？答案就在下面两行记录里。
 
-## 两个可以单独跑的项目
+## 三个可以单独做的项目
+
+### [做一枚可编程电子会牌](https://bichonworks.2winter.com/ch19#badge-lab)
+
+去参加下一次技术聚会，你会在工牌上写什么？先把「小白」换成自己的昵称。按一下右边的 **B**，写上你最近在做的项目。再按一下 **A**，看看刚才写的名字还在不在。
+
+[![第 19 章的电子会牌编辑器，修改昵称和配色，用 A、B 键切换页面](docs/screenshots/badge.png)](https://bichonworks.2winter.com/ch19#badge-lab)
+
+网页能把两张中文图片和程序打成一个 ZIP。手头有 Adafruit PyBadge 标准版，就跟着[实拍拆解](https://bichonworks.2winter.com/ch19#scene-badge)找出主控和按键，再按[配套教程](projects/conference-badge/)用 USB 上板，核对换页日志。手边没有板子，也能在电脑上检查图片，试试[AI Passport 怎样用一根信号线区分三个按键](https://bichonworks.2winter.com/ch19#badge-adc)。
 
 ### [比熊工坊宠物定位器](https://bichonworks.2winter.com/ch17#tracker-lab)
 
@@ -79,9 +87,9 @@ python3 projects/agent-lab/bench.py demo
 - 查[公式和单位](https://bichonworks.2winter.com/appendix-a)、[引脚和协议](https://bichonworks.2winter.com/appendix-b)、[练习答案](https://bichonworks.2winter.com/appendix-c)，或打印一张[工位记录单](https://bichonworks.2winter.com/appendix-d#appendix-d-11)。
 - 按 `/`、`Ctrl + K` 或 `⌘ + K` 搜索。点 `Aa` 调字号、底色和动效。三维实验可以拖着转，浏览器不支持 WebGL 2 时可以看平面图。
 - 选中文字划线，再点划线写笔记。进度、收藏和笔记存在当前浏览器里。换电脑或清理数据前，记得先从笔记面板导出 JSON。
-- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。18 章、11 个互动实验、4 个附录和照片都能离线看。8 份随章草图在 `examples/`，另外两个项目在 `projects/`。
+- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。19 章、12 个互动实验、4 个附录和照片都能离线看。8 份随章草图在 `examples/`，另外三个项目在 `projects/`。
 
-实操用的是经典 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Pololu #2490 测距板和 FS90 位置舵机。[编译记录](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/firmware.yml)使用 Arduino-ESP32 3.3.5 和 Pololu VL53L0X 1.3.1。书里的接线、烧写和动作还没有经过实机验证。
+第 19 章参考 CircuitPython 11.0.1 和 10.2.1 的接口。前面的 ESP32 实操用的是经典 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Pololu #2490 测距板和 FS90 位置舵机。[编译记录](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/firmware.yml)使用 Arduino-ESP32 3.3.5 和 Pololu VL53L0X 1.3.1。书里的接线、烧写和动作还没有经过实机验证。
 
 ## 想一起写这本书
 
@@ -102,6 +110,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 **Winter、BBCat（WorkBuddy）与 Codex（OpenAI）共同创作。** Winter 把握方向，BBCat 编写初稿，Codex 参与修订、图解、互动实验和项目开发。
 
-正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。程序采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
+正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.4.1。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.5.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.4.1",
+    "edition": "Early Release · 开源版 v0.5.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -422,8 +422,9 @@ LABS = {
     15: (2, "测距指针的滞回", "从两侧进入同一距离，指针会指向哪儿？"),
 }
 EXTRA = [(1, "charge-journey", "从电路到一个电子", "合上开关，再放大铜线，找找哪些东西在动。"),
-         (17, "tracker-lab", "宠物定位器的电子围栏", "第 60 秒收到消息，可以说它回家了吗？")]
-EXPERIMENTS = [EXTRA[0], *((n, 'lab', name, hint) for n, (_, name, hint) in LABS.items()), EXTRA[1]]
+         (17, "tracker-lab", "宠物定位器的电子围栏", "第 60 秒收到消息，可以说它回家了吗？"),
+         (19, "badge-lab", "做一枚可编程电子会牌", "填上昵称，按 B 展示项目，再把两页画面和程序一起带走。")]
+EXPERIMENTS = [EXTRA[0], *((n, 'lab', name, hint) for n, (_, name, hint) in LABS.items()), *EXTRA[1:]]
 PART_NAMES = {"I":"电的物理基础", "II":"从开关到计算", "III":"工具与实操", "IV":"从零件到系统"}
 
 
@@ -691,7 +692,8 @@ def build(web_dir=None):
     appendix = [c for c in chapters if c["meta"].get("kind") == "appendix"]
 
     css = (TEMPLATE / "book.css").read_text(encoding="utf-8")
-    css += (TEMPLATE / "features.css").read_text()
+    for stylesheet in ('features.css', 'badge.css', 'badge_adc.css'):
+        css += (TEMPLATE / stylesheet).read_text()
     photo_inline, photo_web = photos.assets(web_dir)
     js = (TEMPLATE / "book.js").read_text(encoding="utf-8")
 
@@ -735,6 +737,13 @@ def build(web_dir=None):
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
     scripts['experiments.js'] = (TEMPLATE / 'experiments.js').read_text().replace(
         '/*__TRACKER__*/[]', json.dumps(features.tracker_data(), separators=(',',':')))
+    # The offline and hosted editors ship the exact same code that CI exercises.
+    files = {'code.py': ROOT / 'projects/conference-badge/code.py', 'LICENSE.txt': ROOT / 'LICENSE'}
+    payload = {name: path.read_text() for name, path in files.items()}
+    scripts['badge.js'] = (TEMPLATE / 'badge.js').read_text().replace(
+        '/*__BADGE_FILES__*/{}', json.dumps(payload, ensure_ascii=False).replace('<', r'\u003c'))
+    scripts['badge.js'] = '\n'.join(((TEMPLATE / 'badge_export.js').read_text(),
+                                   scripts['badge.js'], (TEMPLATE / 'badge_adc.js').read_text()))
     if web_dir:
         font_url = site.asset(web_dir, 'title.woff2', font)
         cover_url = site.asset(web_dir, 'bichon.jpg', cover)
@@ -764,7 +773,9 @@ def build(web_dir=None):
             needed.append('models.js')
         if 'class="sim"' in body:
             needed.append('labs.js')
-        if 'class="extra-lab"' in body:
+        if 'id="badge-lab"' in body:
+            needed.append('badge.js')
+        elif 'class="extra-lab"' in body:
             needed.append('experiments.js')
         inline_js = '<script>' + "\n".join(scripts[name] for name in needed) + '</script>'
         outputs[fname] = page_shell(info[fname], current, photos.resolve(body, photo_inline), nav, inline_style, inline_js)

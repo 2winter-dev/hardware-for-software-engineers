@@ -19,7 +19,7 @@
 
 [第 16 章](https://bichonworks.2winter.com/ch16#ch16-4)有一份完整示例。报告第 15 章测距指针的问题时，可以这样写。
 
-> 使用 v0.4.1 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
+> 使用 v0.5.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
 
 - **网页问题**请提供访问地址、操作顺序、浏览器和屏幕尺寸。说明是在网站、解压文件还是本地服务里复现，涉及图例时也请注明主题和动效设置。
 - **硬件问题**请列出板型与修订号、库和工具链版本、接线、输入、预期结果与实际读数。注明哪些来自手册、哪些是模拟或实测。涉及数值变化时附上资料版本和核对日期。
@@ -38,7 +38,8 @@
 | 阅读器、全书搜索、收藏和笔记 | [template/book.html](template/book.html)、[book.css](template/book.css)、[book.js](template/book.js) |
 | 实物照片、许可和章节图注 | [照片清单](assets/photos/credits.json)和 [template/photos.py](template/photos.py) |
 | 电子模型、定位器回放和比熊提示 | [template/experiments.js](template/experiments.js)、[template/features.py](template/features.py) 和 [models/charge.js](models/charge.js) |
-| 桌面项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/) |
+| 配套项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/)、[电子会牌](projects/conference-badge/) |
+| 会牌编辑器、文件导出与分压按键 | [badge.js](template/badge.js)、[badge_export.js](template/badge_export.js)、[badge_adc.js](template/badge_adc.js)，样式在 badge.css 和 badge_adc.css |
 | 实验参数、计算、二维图与读数对照 | [template/labs.js](template/labs.js) |
 | 三维面包板、测距指针和相机控制 | [models/](models/) |
 | 分部插画、图标、封面电路 | [template/parts.py](template/parts.py)、[icons.svg](template/icons.svg)、[plate.svg](template/plate.svg) |
@@ -65,6 +66,12 @@
 Pull Request 由 [GitHub Actions](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/check.yml) 检查阅读器脚本、两版书稿、站内链接和反馈入口。请勿在提交中加入访问令牌或本地配置。
 
 合并到 `main` 后，Cloudflare Workers Builds 从仓库根目录运行 `python3 release.py`，检查通过后运行 `npx wrangler deploy`，将 `site/` 发布到[阅读站](https://bichonworks.2winter.com/)。仓库不跟踪生成的页面。HTTP 跳转服务位于 `http-redirect/`，与书稿分开维护。离线版按版本发布到 [Releases](https://github.com/2winter-dev/hardware-for-software-engineers/releases)。
+
+### 修改电子会牌
+
+在 [第 19 章](http://127.0.0.1:8000/ch19.html#badge-lab)修改两页中文，按 B、B、A，看第二次 B 是否保持画面。下载 ZIP，解压后用 `python3 projects/conference-badge/check_badge.py "解压目录"` 核对两张图片。重做默认样图时先点「恢复示例」，只把导出的两张 BMP 放回项目目录。编辑器打包的程序直接取自项目里的 `code.py`。
+
+用 `node tests/badge_export.cjs` 检查导出文件和像素方向，用 `python3 -B -m unittest discover -s projects/conference-badge` 检查按键、换页和文件格式。另在分压图上点 446 和 447 mV，候选键应从「下」变成「确定」。
 
 ### 修改三维模型
 

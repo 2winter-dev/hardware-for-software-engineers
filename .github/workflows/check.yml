@@ -21,9 +21,12 @@ jobs:
           for file in template/*.js models/*.js models/*.mjs http-redirect/*.mjs; do
             node --check "$file"
           done
-      - name: Exercise the two desktop projects
+      - name: Test the book projects
         run: |
           python3 -B -m unittest discover -s projects/pet-tracker
           python3 -B -m unittest discover -s projects/agent-lab
+          python3 -B -m unittest discover -s projects/conference-badge
+          python3 -B projects/conference-badge/check_badge.py
+          node tests/badge_export.cjs
       - name: Check links, metadata, contribution forms and offline package
         run: python3 release.py

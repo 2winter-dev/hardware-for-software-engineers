@@ -17,6 +17,33 @@
     "url": "https://creativecommons.org/licenses/by/2.0",
     "width": 504
   },
+  "badgeback": {
+    "artist": "Kattni Rembor",
+    "height": 604,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/75102",
+    "title": "adafruit_products_PyBadge_Bottom_Pinouts.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 900
+  },
+  "badgeevent": {
+    "artist": "Kattni Rembor",
+    "height": 683,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/77785",
+    "title": "circuitpython_PyBadger_Hello_My_Name_Is.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 1024
+  },
+  "badgefront": {
+    "artist": "Kattni Rembor",
+    "height": 656,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/75101",
+    "title": "adafruit_products_PyBadge_Top_Pinouts.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 975
+  },
   "board": {
     "artist": "SparkFun Electronics",
     "height": 600,

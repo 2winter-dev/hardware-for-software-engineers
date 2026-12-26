@@ -202,7 +202,8 @@ def release():
 """
     for name, (num, _) in examples.items():
         note += f"第 {num} 章    examples/{name}/{name}.ino\n"
-    note += "\n第 17、18 章配套程序在 projects/pet-tracker 和 projects/agent-lab，运行方法见各自的 README.md。\n"
+    note += "\n第 17–19 章配套项目在 projects/ 下的 pet-tracker、agent-lab 和 conference-badge。运行方法见各自的 README.md。\n"
+    note += "第 19 章可离线制作中文会牌。实机用标准版 PyBadge 和 CircuitPython，首次安装固件需另行下载。未在开发板上验证。\n"
     note += "实拍照片各自的作者与许可见图注和 photo-credits.json，原图未经内容修改。\n"
     note += "\n正文和原作插图按 CC BY-SA 4.0 共享。示例代码许可见 examples/LICENSE.txt。\n"
     note += "阅读器及构建工具的 MIT 许可见 LICENSE.txt。字体许可见 OFL.txt。Three.js 的 MIT 许可内嵌在含三维模型的章节。\n"
@@ -216,7 +217,9 @@ def release():
             for project, files in {
                 "pet-tracker": ("README.md", "tracker.py", "remote_demo.py", "route.jsonl",
                                 "PetReplay/PetReplay.ino", "test_tracker.py", "test_remote_demo.py"),
-                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "test_bench.py")
+                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "test_bench.py"),
+                "conference-badge": ("README.md", "code.py", "check_badge.py", "test_badge.py",
+                                     "name.bmp", "project.bmp"),
             }.items():
                 for name in files:
                     file = Path("projects") / project / name

@@ -1,0 +1,15 @@
+#badge-adc figure{margin:24px 0;padding:clamp(12px,3vw,22px);border:1px solid var(--rule-strong);border-radius:10px;background:var(--panel);font:15px/1.6 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-soft);break-inside:avoid}
+#badge-adc .adc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#badge-adc button{border:1px solid var(--rule);background:var(--page);min-height:40px}
+#badge-adc button:hover{border-color:var(--accent)}
+#badge-adc button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--page);font-weight:600}
+#badge-adc .adc-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:center;gap:12px 18px;margin:18px 0 14px}
+#badge-adc svg{width:100%;max-width:310px;justify-self:center;display:block;fill:var(--ink);font:14px var(--sans)}
+#badge-adc .adc-nominal{font-weight:600;margin-bottom:9px;color:var(--ink)}
+#badge-adc label b{color:var(--accent);white-space:nowrap}
+#badge-adc input{width:100%;display:block;height:30px;margin:0;accent-color:var(--accent);cursor:ew-resize}
+#badge-adc output{display:block;padding:6px 9px;border-radius:5px;font-size:14px;background:var(--soft);color:var(--accent)}
+#badge-adc .adc-test{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px}
+#badge-adc .adc-test button{min-height:34px;padding:3px 7px}
+#badge-adc figcaption{padding-top:12px;border-top:1px dashed var(--rule);font-size:14px;color:var(--muted)}
+@media print{#badge-adc :is(input,.adc-test,.adc-keys){display:none}}

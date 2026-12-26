@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.5.0 · 2026-12-27
+
+- 新增[第 19 章，做一枚可编程电子会牌](https://bichonworks.2winter.com/ch19)。在[会牌编辑器](https://bichonworks.2winter.com/ch19#badge-lab)里填上中文昵称，按 B 展示项目，再把两张图和 CircuitPython 程序一起下载。
+- [看 PyBadge 的正反面](https://bichonworks.2winter.com/ch19#scene-badge)，跟着按键找主控、闪存和屏幕。试着把两张图换成同一张，学会用日志找出为什么按键后画面没变。全书现在有 53 张实拍。
+- [试试 AI Passport 的三个按键](https://bichonworks.2winter.com/ch19#badge-adc)，比较 446 和 447 mV 的读数。再去[电子纸会牌](https://bichonworks.2winter.com/ch19#ch19-8)的源码里找出哪一行让画面刷新。
+- 离线版也能导出会牌。配套项目含两张示例图、图片检查器和模拟按键测试。板端程序尚未在实物上验证。
+
 ## v0.4.1 · 2026-12-27
 
 - 8 组对照图都加了「实际使用图」，新增 9 张场景实拍。点照片上的编号，就能找到和它对应的说明。隐藏标记后，可以自己认一遍。

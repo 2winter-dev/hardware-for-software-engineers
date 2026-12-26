@@ -210,7 +210,7 @@ git commit -m "docs(ch15): 补充两处滞回边界的练习"
 
 提交后看 Checks 里哪一项通过、哪一项失败。维护者若请你换一个例子，继续在同一个分支修改、重测、提交并推送，原 PR 就会更新。回复时说明改在哪一行、怎样核对。合并后等网站更新，再从正式地址读一遍对应段落。具体文件位置和授权要求见[本书贡献指南](https://github.com/2winter-dev/hardware-for-software-engineers/blob/main/CONTRIBUTING.md)，也可参考 [GitHub 如何处理评审反馈](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/incorporating-feedback-in-your-pull-request)。
 
-下一章要做一个桌面宠物定位器原型。把今天这张记录表带过去。先写清楚准备观察什么、怎么判断一次成功，再决定让哪些器件上桌。到了第 18 章，还可以把这份记录交给 Agent，看看它能帮你核查哪些地方。
+下一章要做一个桌面宠物定位器原型。把今天这张记录表带过去。先写清楚准备观察什么、怎么判断一次成功，再决定让哪些器件上桌。到了第 18 章，还可以把这份记录交给 Agent，看看它能帮你核查哪些地方。想试试拆解活动现场发的电子徽章，可以直接去[第 19 章看 AI Passport 的按键](ch19.html#ch19-7)，跟着电阻值找到处理按键的那几行代码。
 
 ## 本章小结
 
