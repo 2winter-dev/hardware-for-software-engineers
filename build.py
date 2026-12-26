@@ -487,7 +487,10 @@ def build_toc(parts, appendix):
     <p>封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。</p>
     <p>正文与原作插图采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。阅读器和示例代码采用 MIT 许可，见<a href="{REPOSITORY}/blob/main/LICENSE.md">分项许可说明</a>。标题字体为 Noto Serif SC 子集，采用 <a href="OFL.txt">SIL OFL 1.1</a>。</p>
     <p>互动实验使用简化模型。实际接线前请核对器件版本、额定值与供电方式，先阅读<a href="ch10.html">第 10 章</a>。</p>
-  </details>{repository_link()}<span>Bichon Works · No. 001</span>
+  </details>
+  <div class="book-links">{repository_link()}
+    <a class="repo-link" href="{REPOSITORY}/releases/latest" target="_blank" rel="noopener">{icon('book')} 下载离线版</a>
+  </div><span>Bichon Works · No. 001</span>
 </footer>"""
 
 

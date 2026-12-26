@@ -59,7 +59,9 @@
 4. 运行 `python3 release.py`，检查链接、锚点、练习与答案、实验入口和网页元数据。脚本同时重建 `dist/`、`site/`，在仓库的上一级目录下创建 `output/` 并写入离线 ZIP。
 5. 检查改动范围并提交。标题可用 `fix(ch9): 修正 LED 回路标注`。向上游 `main` 发起 Pull Request，说明改动位置、原先的问题、依据、验证步骤及未验证的部分。有关联 Issue 时写上编号，改动交互或排版时附前后截图。
 
-PR 会运行构建检查。合并到 `main` 后，线上版自动部署。贡献者可在本地完成上述检查，无需生产站点权限。
+Pull Request 由 [GitHub Actions](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/check.yml) 检查阅读器脚本、两版书稿、站内链接和反馈入口。请勿在提交中加入访问令牌或本地配置。
+
+合并到 `main` 后，Cloudflare Workers Builds 从仓库根目录运行 `python3 release.py`，检查通过后运行 `npx wrangler deploy`，将 `site/` 发布到[阅读站](https://bichonworks.2winter.com/)。仓库不跟踪生成的页面。HTTP 跳转服务位于 `http-redirect/`，与书稿分开维护。离线版按版本发布到 [Releases](https://github.com/2winter-dev/hardware-for-software-engineers/releases)。
 
 ### 修改三维模型
 
