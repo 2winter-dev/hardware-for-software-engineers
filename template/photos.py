@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from . import site
+from . import scenes, site
 
 DIRECTORY = Path(__file__).resolve().parents[1] / 'assets' / 'photos'
 CREDITS = json.loads((DIRECTORY/'credits.json').read_text())
@@ -68,7 +68,24 @@ CAPTIONS = {
 }
 
 
+def citation(c):
+    source = escape(c['source'])
+    name = {'Public domain':'公有领域', 'Copyrighted free use':'允许自由使用'}.get(c['license'],c['license'])
+    return (f'<a href="{source}" target="_blank" rel="noopener" title="{escape(c["title"])}">{escape(c["artist"])}</a>'
+            f' · <a href="{escape(c["url"])}" target="_blank" rel="noopener">{escape(name)}</a>')
+
+
 def insert(num, body):
+    def application(match):
+        cards = []
+        for key in match[1].split(','):
+            item = CREDITS[scenes.SCENES[key][0]]
+            cards.append(scenes.render_card(key, item, citation(item)))
+        return ('<div class="pair-pane application"><span class="pair-tag">实际使用图</span>'
+                + ''.join(cards) + '</div>')
+
+    body = re.sub(r'<!--scene:([a-z,]+)-->', application, body)
+
     def gallery(match):
         keys = LAYOUT.get(match[1])
         if not keys:
@@ -77,12 +94,10 @@ def insert(num, body):
         for key in keys.split():
             title, caption = CAPTIONS[key]
             c = CREDITS[key]
-            source = escape(c['source'])
-            license_name = c['license'].replace('Public domain', '公有领域')
             cards.append(f'''<figure class="photo">
               <button type="button" aria-label="放大照片 · {title}"><img src="@photo/{key}" width="{c['width']}" height="{c['height']}" alt="{title}" loading="lazy" decoding="async"><span>放大 ↗</span></button>
               <figcaption><strong>{title}</strong>{caption}
-              <small><a href="{source}" target="_blank" rel="noopener" title="{escape(c['title'])}">{escape(c['artist'])}</a> · <a href="{escape(c['url'])}" target="_blank" rel="noopener">{license_name}</a></small></figcaption>
+              <small>{citation(c)}</small></figcaption>
               </figure>''')
         return match[0] + '<div class="photos">' + ''.join(cards) + '</div>'
     return re.sub(r'<h[23] id="ch(' + str(num) + r'-h?\d+)">.*?</h[23]>', gallery, body)
@@ -91,9 +106,10 @@ def insert(num, body):
 def assets(web_dir):
     inline, online = {}, {}
     used = set(' '.join(LAYOUT.values()).split())
-    if used != CREDITS.keys() or used != CAPTIONS.keys():
+    scene_photos = {scene[0] for scene in scenes.SCENES.values()}
+    if used != CAPTIONS.keys() or used | scene_photos != CREDITS.keys():
         raise ValueError("Every photo needs a caption, credit and place in the book")
-    for name in sorted(used):
+    for name in sorted(used | scene_photos):
         data = (DIRECTORY/(name+'.jpg')).read_bytes()
         inline[name] = 'data:image/jpeg;base64,' + base64.b64encode(data).decode()
         if web_dir:

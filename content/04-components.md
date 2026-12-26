@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 增加实物对照、色环读法和四脚按键的断电测试。
+change: 看风扇实拍，分清 MOSFET 的控制信号和负载电流。
 part: II
 part_cn: 二
 part_title: 电子：从开关到计算
@@ -147,7 +147,7 @@ description: 对照原理图符号，认识电阻、电容、电感、二极管�
 
 MOSFET 的栅极 G 与沟道间有绝缘层。对下图的增强型 N 沟道器件，真正决定导通程度的是栅极**相对源极**的电压 `VGS = VG − VS`。稳定后栅极电流很小，开关时仍要给栅极电容充放电。栅极不能悬空。
 
-<figure class="fig fig-pair-fig">
+<figure class="fig fig-pair-fig" id="scene-mosfet">
 <div class="pair">
 <div class="pair-pane abstract">
 <span class="pair-tag">抽象电路图</span>
@@ -175,6 +175,7 @@ MOSFET 的栅极 G 与沟道间有绝缘层。对下图的增强型 N 沟道器�
 <span class="pair-tag">形象对照图</span>
 <svg viewBox="0 0 660 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="形象对照：MOSFET 像一只由旋钮开度控制的水龙头阀门"><text x="36" y="26" class="sml mut">水塔 = 漏极上方的电源（5 V）</text><rect x="39" y="48" width="104" height="43" rx="2" fill="#cfe6ea"/><line x1="39" y1="48" x2="143" y2="48" stroke="#9fc9d1" stroke-width="2"/><rect x="36" y="36" width="110" height="58" rx="3" fill="none" stroke="#6f6a5f" stroke-width="1.8"/><path d="M91 94 L91 148 L252 148" fill="none" stroke="#86b6c0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M91 94 L91 148 L250 148" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M91 94 L91 148 L250 148" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><polygon points="0,0 -10.5,-7 -10.5,7" fill="#0c5563" transform="translate(178,148) rotate(0)"/><text x="104" y="138" class="sml lb">漏极 D（进水口）</text><polygon points="252,126 252,170 296,148" fill="#9fc9d1" stroke="#0c5563" stroke-width="1.8" stroke-linejoin="round"/><polygon points="340,126 340,170 296,148" fill="#9fc9d1" stroke="#0c5563" stroke-width="1.8" stroke-linejoin="round"/><line x1="296" y1="128" x2="296" y2="92" stroke="#151515" stroke-width="3.2"/><line x1="272" y1="90" x2="320" y2="90" stroke="#151515" stroke-width="6" stroke-linecap="round"/><circle cx="296" cy="90" r="6" fill="#fbfaf6" stroke="#151515" stroke-width="1.8"/><path d="M326 78 A 34 34 0 0 1 324 104" fill="none" stroke="#0c5563" stroke-width="1.8" marker-end="url(#p5a)"/><text x="334" y="30" class="sml mut">闸杆不碰水 → 栅极稳态电流很小</text><text x="334" y="60" class="sml lb">手轮 = 栅极 G</text><text x="334" y="76" class="sml mut">拧的力度 = V_GS</text><text x="334" y="92" class="tiny"></text><path d="M340 148 L474 148 L474 204" fill="none" stroke="#86b6c0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M342 148 L474 148 L474 200" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M342 148 L474 148 L474 200" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><polygon points="0,0 -10.5,-7 -10.5,7" fill="#0c5563" transform="translate(400,148) rotate(0)"/><polygon points="0,0 -10.5,-7 -10.5,7" fill="#0c5563" transform="translate(474,180) rotate(90)"/><text x="356" y="136" class="sml lb">源极 S（出水口）</text><rect x="424" y="204" width="200" height="26" rx="2" fill="#cfe6ea"/><line x1="424" y1="204" x2="624" y2="204" stroke="#9fc9d1" stroke-width="2"/><text x="436" y="222" class="sml mut">低处水池 = GND（0 V）</text><text x="486" y="62" class="sml lb">① 拧不到阈值 Vth</text><text x="486" y="76" class="tiny mut">阀门近乎关闭，电流很小</text><text x="486" y="100" class="sml lb">② 拧过 Vth</text><text x="486" y="114" class="tiny mut">阀口开始打开，仍有阻力</text><text x="486" y="138" class="sml lb">③ 拧到底</text><text x="486" y="152" class="tiny mut">仍有阻力 → R_DS(on)</text><text x="36" y="244" class="sml mut">MOSFET 是一只「用电压拧的阀门」：旋钮只决定开度、静态电流很小；真正流淌的，是漏极到源极的水。</text><defs><marker id="p5a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0c5563"/></marker></defs></svg>
 </div>
+<!--scene:mosfet-->
 </div>
 <figcaption>开阀不等于开足。跨过阈值 VGS(th) 只表示开始有小电流流过，实际带负载要查导通电阻 RDS(on)。</figcaption>
 </figure>

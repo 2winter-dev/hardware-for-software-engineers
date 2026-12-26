@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 新添了按器材选读的路线。
+change: 新增「实际使用图」的读图方法。
 kind: preface
 anchor: preface
 title: 前言：为什么软件工程师要懂一点硬件
@@ -98,10 +98,10 @@ Table: 把调试经验带到工作台
 ## 怎么用这本 HTML 书
 
 - **找一段话。** 按 `/` 搜索全书。选中正文可以划线，再点划线就能写笔记。阅读设置里能改字号、纸色和动效。
-- **看清一根线。** 实拍照片帮你认器件，图注会提醒你看哪里。接线时再与图里的引脚名、孔号逐一核对。第 1、9、15 章的三维模型可以拖着转，浏览器无法显示三维画面时也有平面示意。
+- **看清一根线。** 打开[串联与并联](ch2.html#scene-series)的「实际使用图」，点照片上的编号，看看两只电阻的脚插在哪儿。也可以先隐藏标记，找到分压点再对答案。接线时再与图里的引脚名、孔号逐一核对。第 1、9、15 章的三维模型可以拖着转，浏览器无法显示三维画面时也有平面示意。
 - **重做一个实验。** [11 个互动实验](index.html#labs)里，9 个能保存一组读数作对照。先保存，再只动一个参数。另两个可以放大铜线观察电子，或拖动时间轴，比较两条轨迹何时触发告警。
 - **做题和查表。** 每章末尾都有练习，先写下自己的推导，再展开参考过程。需要时查[公式](appendix-a.html)、[引脚](appendix-b.html)、[答案](appendix-c.html)或[工位速查表](appendix-d.html)。
-- **带走代码。** 从 [GitHub 发布页](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.4.0)下载 v0.4.0 离线阅读包，选 `hardware-for-software-engineers-v0.4.0.zip`。完整解压后打开 `index.html`。前 8 份 Arduino 示例程序放在 `examples/`，最后两章的项目分别在 `projects/pet-tracker/` 和 `projects/agent-lab/`。想知道这一版改了哪里，可以翻[更新记录](index.html#updates)。
+- **带走代码。** 从 [GitHub 发布页](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.4.1)下载 v0.4.1 离线阅读包，选 `hardware-for-software-engineers-v0.4.1.zip`。完整解压后打开 `index.html`。前 8 份 Arduino 示例程序放在 `examples/`，最后两章的项目分别在 `projects/pet-tracker/` 和 `projects/agent-lab/`。想知道这一版改了哪里，可以翻[更新记录](index.html#updates)。
 - **留好笔记。** 收藏和笔记留在当前浏览器里。直接打开本地文件时，有些浏览器会把每页的记录分开存。换浏览器、搬文件或更新离线版前，先在笔记面板导出记录。
 
 ## 为什么是比熊

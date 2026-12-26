@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import build
-from template import site
+from template import scenes, site
 
 
 class Page(HTMLParser):
@@ -24,12 +24,23 @@ class Page(HTMLParser):
         self.h1_count = 0
         self.canonical = []
         self.ids = set()
+        self.scenes = []
+        self.pairs = self.applications = 0
         self.links = []
         self.feed(file.read_text(encoding="utf-8"))
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        classes = attrs.get("class", "").split()
+        if "fig-pair-fig" in classes:
+            self.pairs += 1
+            if not attrs.get("id", "").startswith("scene-"):
+                raise ValueError(f"{self.file.name}: a comparison needs a scene anchor")
+        if "pair-pane" in classes and "application" in classes:
+            self.applications += 1
+        if "scene-card" in classes:
+            self.scenes.append(attrs["data-scene"])
         if "id" in attrs:
             anchor = attrs["id"]
             if anchor in self.ids:
@@ -83,7 +94,12 @@ def check_pages(directory, stats, online=False):
     routes = {site.path(f): f for f in pages}
     if len(pages) != stats["pages"]:
         raise ValueError("Unexpected page count")
+    scene_keys = [key for page in pages.values() for key in page.scenes]
+    if sorted(scene_keys) != sorted(scenes.SCENES):
+        raise ValueError("Each application photo must appear exactly once")
     for name, page in pages.items():
+        if page.pairs != page.applications:
+            raise ValueError(f"{name}: missing application photo in comparison")
         check_contributions(name, page)
         for href in page.links:
             link = urlsplit(href)

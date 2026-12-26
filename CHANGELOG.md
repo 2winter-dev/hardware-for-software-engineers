@@ -1,5 +1,11 @@
 # 更新日志
 
+## v0.4.1 · 2026-12-27
+
+- 8 组对照图都加了「实际使用图」，新增 9 张场景实拍。点照片上的编号，就能找到和它对应的说明。隐藏标记后，可以自己认一遍。
+- [第 2 章](https://bichonworks.2winter.com/ch2#scene-series)用面包板找出两只电阻的分压点，再用同一条 RGB 灯带看串联和并联。还有[电容充放电实验台](https://bichonworks.2winter.com/ch2#scene-rc)供你练习读参数。
+- 从[第 4 章的小风扇](https://bichonworks.2winter.com/ch4#scene-mosfet)到[第 8 章的电机换向](https://bichonworks.2winter.com/ch8#scene-bridge)，看看程序发出的控制信号最后到哪里。照片和编号在离线版里也能用。
+
 ## v0.4.0 · 2026-12-27
 
 - [第 1 章](https://bichonworks.2winter.com/ch1#charge-journey)可以从一盏灯一路放大到铜线里的电子。试着断开开关，看看什么停了，什么还在动。

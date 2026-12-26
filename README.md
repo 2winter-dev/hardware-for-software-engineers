@@ -23,9 +23,19 @@
 
 试完再去看[这盏灯里流过多大电流](https://bichonworks.2winter.com/ch1#lab)。先保存一组读数，把 220 Ω 换成 1 kΩ，看看电流小了多少。等你拿到实物，就能用万用表检查自己算得准不准。
 
+## 电路图里的一个点，在桌上长什么样？
+
+打开[第 2 章的实际使用图](https://bichonworks.2winter.com/ch2#scene-series)。两只电阻的引脚明明没有碰到，为什么算串联？点照片上的 **2**，看看它们插在面包板的哪两个孔里。再往下翻，一条 RGB 灯带里就能同时找到串联和并联。
+
+全书 8 组图都能在「抽象图」「形象图」「实际使用图」之间切换。想自己找一次，可以先隐藏标记。
+
+[![第 2 章的实际使用图，点编号 2 找到两只电阻的分压点](docs/screenshots/series.png)](https://bichonworks.2winter.com/ch2#scene-series)
+
+截图中的照片来自 [Toluaj 的面包板](https://commons.wikimedia.org/wiki/File:Breadboard_and_resistors.jpg)和 [Tyler Cooper 的 RGB 灯带](https://learn.adafruit.com/assets/2681)，均按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 共享。书中在照片上叠加了可隐藏的编号。
+
 ## 第一次动手，先搭一盏灯
 
-[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **41 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
+[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **50 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
 
 [![面包板的三维剖视图，能看清每个孔下方的金属夹](docs/screenshots/breadboard.png)](https://bichonworks.2winter.com/ch9#lab)
 
@@ -94,4 +104,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。程序采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.4.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.4.1。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

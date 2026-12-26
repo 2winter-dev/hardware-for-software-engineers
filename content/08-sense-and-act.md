@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 用一组样本做标定，分清调光和舵机控制。
+change: 在电机换向实拍里找到按键、驱动芯片和电机。
 part: II
 num: 8
 title: 感知与动作
@@ -173,7 +173,7 @@ PWM（脉冲宽度调制）就是快速开关：固定周期，改变高电平�
 
 直流电机要正反转，需要把电机的两端电压「掉个头」。四个开关组成 H 桥：
 
-<figure class="fig fig-pair-fig">
+<figure class="fig fig-pair-fig" id="scene-bridge">
 <div class="pair">
 <div class="pair-pane abstract">
 <span class="pair-tag">抽象电路图</span>
@@ -212,8 +212,9 @@ PWM（脉冲宽度调制）就是快速开关：固定周期，改变高电平�
 <marker id="p8b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0c5563"/></marker>
 </defs></svg>
 </div>
+<!--scene:bridge-->
 </div>
-<figcaption>沿导通的开关描线。S1 和 S4 导通时，电机电流从左向右。换成 S2 和 S3，方向反过来。同侧上下两管若同时导通，电流会绕过电机直接短接电源。</figcaption>
+<figcaption>抽象图里的 S1 和 S4 导通时，电流从左向右穿过电机。换成 S2 和 S3，电流反向。实际电路里，驱动芯片负责切换，不能让同侧上下两管同时导通。</figcaption>
 </figure>
 
 :::warn 关断时，电流还得有路走

@@ -210,30 +210,77 @@
     target.replaceChildren(img,button.nextElementSibling.cloneNode(true));
     $('#zoom').showModal();target.scrollTo(0,0);
   });
+  // The inline photo and its enlarged copy work independently.
+  function bindScene(card, enlarged=false){
+    const toggle=$('.scene-toggle',card), picture=$('.scene-open',card);
+    const points=all('[data-point]',card);
+    const showPins=visible=>{
+      toggle.setAttribute('aria-pressed',visible);
+      toggle.textContent=visible?'隐藏标记':'显示标记';
+      all('.scene-pin',card).forEach(b=>b.hidden=!visible);
+      if(!visible)points.forEach(b=>b.setAttribute('aria-pressed',false));
+    };
+    toggle.onclick=()=>showPins(toggle.getAttribute('aria-pressed')!=='true');
+    points.forEach(button=>button.onclick=()=>{
+      const point=button.getAttribute('aria-pressed')==='true'?'':button.dataset.point;
+      showPins(true);
+      points.forEach(b=>b.setAttribute('aria-pressed',b.dataset.point===point));
+      if(point && enlarged && button.classList.contains('scene-step')){
+        $('.scene-pin[data-point="'+point+'"]',card).scrollIntoView({block:'nearest',inline:'center'});
+      }
+    });
+    if(enlarged){
+      $('img',card).loading='eager';
+      picture.replaceWith($('img',picture));
+    }else{
+      picture.onclick=()=>showZoom([], [card]);
+    }
+  }
+  function showZoom(drawings,cards){
+    const target=$('#zoom .fig');target.replaceChildren();
+    drawings.forEach(svg=>{
+      const clone=svg.cloneNode(true);
+      clone.innerHTML=clone.innerHTML.replaceAll('id="','id="zoom-').replaceAll('url(#','url(#zoom-').replaceAll('href="#','href="#zoom-');
+      target.append(clone);
+    });
+    cards.forEach(card=>{
+      const clone=card.cloneNode(true);
+      bindScene(clone,true);target.append(clone);
+    });
+    $('#zoom').showModal();target.scrollTo(0,0);
+    if(!drawings.length && cards.length===1){
+      const pin=$('.scene-pin[aria-pressed=true]',target);
+      if(pin)pin.scrollIntoView({block:'nearest',inline:'center'});
+    }
+  }
   all('figure.fig').forEach(figure=>{
     const tools=document.createElement('div');tools.className='figure-bar';
     if($('.pair',figure)){
-      for(const [mode,text] of [['both','对照'],['abstract','抽象图'],['concrete','形象图']]){
-        const btn=document.createElement('button');btn.textContent=text;btn.setAttribute('aria-pressed',mode==='both');
-        btn.onclick=()=>{
-          all('.pair-pane',figure).forEach(el=>el.hidden=mode!=='both'&&!el.classList.contains(mode));
-          all('[aria-pressed]',tools).forEach(b=>b.setAttribute('aria-pressed',b===btn));
-        };tools.append(btn);
+      const modes=[['both','对照'],['abstract','抽象图'],['concrete','形象图'],['application','实际使用图']];
+      const panes=all('.pair-pane',figure);
+      tools.setAttribute('role','group');tools.setAttribute('aria-label','切换插图和实拍');
+      const select=mode=>{
+        panes.forEach(el=>el.hidden=mode!=='both'&&!el.classList.contains(mode));
+        all('[data-mode]',tools).forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+      };
+      for(const [mode,text] of modes){
+        const btn=document.createElement('button');
+        btn.textContent=text;btn.dataset.mode=mode;btn.onclick=()=>select(mode);
+        tools.append(btn);
       }
+      all('.scene-card',figure).forEach(card=>bindScene(card));
+      const linked=()=>location.hash==='#'+figure.id;
+      select(linked()?'application':'both');
+      addEventListener('hashchange',()=>{if(linked())select('application')});
     }
     const zoom=document.createElement('button');zoom.innerHTML=icon('max')+'放大';tools.append(zoom);
     figure.prepend(tools);
-    function showZoom(){
-      const target=$('#zoom .fig');target.replaceChildren();
-      all('svg',figure).filter(s=>!s.closest('.figure-bar,[hidden]')).forEach(svg=>{
-        const clone=svg.cloneNode(true);
-        clone.innerHTML=clone.innerHTML.replaceAll('id="','id="zoom-').replaceAll('url(#','url(#zoom-').replaceAll('href="#','href="#zoom-');
-        target.append(clone);
-      });
-      $('#zoom').showModal();target.scrollTo(0,0);
-    }
-    zoom.onclick=showZoom;
-    all('svg:not(.ico)',figure).forEach(s=>s.onclick=showZoom);
+    const enlarge=()=>showZoom(
+      all('svg:not(.ico)',figure).filter(s=>!s.closest('[hidden]')),
+      all('.scene-card',figure).filter(s=>!s.closest('[hidden]'))
+    );
+    zoom.onclick=enlarge;
+    all('svg:not(.ico)',figure).forEach(s=>s.onclick=enlarge);
   });
   $('#zoom').onclose=()=>$('#zoom .fig').replaceChildren();
   /* ---------- 标注存储 ---------- */

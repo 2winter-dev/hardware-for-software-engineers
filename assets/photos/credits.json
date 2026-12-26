@@ -35,6 +35,15 @@
     "url": "https://commons.wikimedia.org/wiki/File:Electronics-White-Breadboard.jpg",
     "width": 960
   },
+  "breadresi": {
+    "artist": "Toluaj",
+    "height": 720,
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Breadboard_and_resistors.jpg",
+    "title": "Breadboard and resistors.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 960
+  },
   "cap": {
     "artist": "Suyash Dwivedi",
     "height": 640,
@@ -52,6 +61,15 @@
     "title": "LR6 battery.JPG",
     "url": "https://creativecommons.org/licenses/by-sa/3.0",
     "width": 960
+  },
+  "celltest": {
+    "artist": "lady ada",
+    "height": 472,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/1057",
+    "title": "instruments_masaaa_t.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 500
   },
   "ceramic": {
     "artist": "Evan-Amos",
@@ -142,6 +160,24 @@
     "title": "Electronic-Component-Red-LED.jpg",
     "url": "https://commons.wikimedia.org/wiki/File:Electronic-Component-Red-LED.jpg",
     "width": 960
+  },
+  "ledbuttons": {
+    "artist": "Ilikefood",
+    "height": 720,
+    "license": "Copyrighted free use",
+    "source": "https://commons.wikimedia.org/wiki/File:Solderless_Breadboard_with_LEDs.jpg",
+    "title": "Solderless Breadboard with LEDs.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Solderless_Breadboard_with_LEDs.jpg#Summary",
+    "width": 960
+  },
+  "levelshift": {
+    "artist": "lady ada",
+    "height": 866,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/3099",
+    "title": "lcds___displays_wired.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 1000
   },
   "limit": {
     "artist": "Sonett72",
@@ -251,6 +287,15 @@
     "url": "https://commons.wikimedia.org/wiki/File:Mastech_test_leads.JPG",
     "width": 960
   },
+  "rcbench": {
+    "artist": "2007siddharthsingh2006",
+    "height": 720,
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Charging_and_discharging_of_a_capacitor_in_an_RC_circuit.jpg",
+    "title": "Charging and discharging of a capacitor in an RC circuit.jpg",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 960
+  },
   "reg": {
     "artist": "Anonimski",
     "height": 641,
@@ -277,6 +322,33 @@
     "title": "3 Resistors.jpg",
     "url": "https://creativecommons.org/licenses/by-sa/2.5",
     "width": 960
+  },
+  "rgbstrip": {
+    "artist": "Tyler Cooper",
+    "height": 164,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/2681",
+    "title": "led_strips_analogstrip_t.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 500
+  },
+  "sceneMosfet": {
+    "artist": "Liz Clark",
+    "height": 600,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/123235",
+    "title": "adafruit_products_5648-07.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 800
+  },
+  "sceneMotor": {
+    "artist": "Simon Monk",
+    "height": 905,
+    "license": "CC BY 3.0",
+    "source": "https://learn.adafruit.com/assets/2473",
+    "title": "learn_arduino_overview.jpg",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "width": 1024
   },
   "scope": {
     "artist": "Draconichiaro",
@@ -358,6 +430,15 @@
     "title": "Transistorer (cropped).jpg",
     "url": "https://creativecommons.org/licenses/by-sa/3.0/",
     "width": 960
+  },
+  "uartpower": {
+    "artist": "Carter Nelson",
+    "height": 504,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/41604",
+    "title": "raspberry_pi_power_options.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 1000
   },
   "uno": {
     "artist": "SparkFun Electronics from Boulder, USA",

@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 用节点表读电路，跟着分压和充电实验练习估算。
+change: 从实拍里找分压点、看懂灯带串并联，再读 RC 实验台的刻度。
 part: I
 num: 2
 title: 电路的语言
@@ -37,7 +37,7 @@ R2 和 R3 两头都相同，所以它们并联。R1 和 R2 虽然首尾相连，
 
 ## 2.2 串联与并联：两种基本组合
 
-<figure class="fig fig-pair-fig">
+<figure class="fig fig-pair-fig" id="scene-series">
 <div class="pair">
 <div class="pair-pane abstract">
 <span class="pair-tag">抽象电路图</span>
@@ -85,8 +85,9 @@ R2 和 R3 两头都相同，所以它们并联。R1 和 R2 虽然首尾相连，
 <span class="pair-tag">形象对照图</span>
 <svg viewBox="0 0 660 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="形象对照：串联像两级水轮依次吃落差，并联像粗细两条支管分水"><text x="168" y="16" class="sml lb" text-anchor="middle">串联：同一股水依次过两个轮子</text><text x="496" y="16" class="sml lb" text-anchor="middle">并联：同一落差，水分两路</text><line x1="330" y1="26" x2="330" y2="236" stroke="#b9b2a2" stroke-width="1" stroke-dasharray="4 4"/><rect x="43" y="38" width="94" height="21" rx="2" fill="#cfe6ea"/><line x1="43" y1="38" x2="137" y2="38" stroke="#9fc9d1" stroke-width="2"/><rect x="40" y="30" width="100" height="32" rx="3" fill="none" stroke="#6f6a5f" stroke-width="1.8"/><path d="M90 62 L90 220" fill="none" stroke="#86b6c0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 62 L90 220" fill="none" stroke="#cfe6ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 62 L90 220" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><g class="anim-spin"><circle cx="90" cy="122" r="15" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="90" y1="122" x2="102.0" y2="122.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="96.0" y2="132.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="84.0" y2="132.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="78.0" y2="122.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="84.0" y2="111.6" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="96.0" y2="111.6" stroke="#0c5563" stroke-width="1.4"/><circle cx="90" cy="122" r="3.3" fill="#0c5563"/></g><g class="anim-spin"><circle cx="90" cy="190" r="15" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="90" y1="190" x2="102.0" y2="190.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="96.0" y2="200.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="84.0" y2="200.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="78.0" y2="190.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="84.0" y2="179.6" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="96.0" y2="179.6" stroke="#0c5563" stroke-width="1.4"/><circle cx="90" cy="190" r="3.3" fill="#0c5563"/></g><polygon points="0,0 -9.0,-6 -9.0,6" fill="#0c5563" transform="translate(90,154) rotate(90)"/><text x="114" y="120" class="sml lb">轮 A</text><text x="114" y="134" class="tiny mut">吃掉 1/3 落差</text><text x="114" y="188" class="sml lb">轮 B</text><text x="114" y="202" class="tiny mut">吃掉 2/3 落差</text><rect x="52" y="220" width="76" height="14" rx="2" fill="#cfe6ea" stroke="#9fc9d1" stroke-width="1"/><text x="44" y="36" class="tiny"></text><text x="168" y="250" class="sml acc" text-anchor="middle">水处处一样多 → 电流处处相等</text><rect x="433" y="38" width="94" height="21" rx="2" fill="#cfe6ea"/><line x1="433" y1="38" x2="527" y2="38" stroke="#9fc9d1" stroke-width="2"/><rect x="430" y="30" width="100" height="32" rx="3" fill="none" stroke="#6f6a5f" stroke-width="1.8"/><path d="M480 62 L480 86" fill="none" stroke="#86b6c0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M480 86 L560 86 L560 220" fill="none" stroke="#86b6c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M480 86 L420 86 L420 220" fill="none" stroke="#86b6c0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M560 86 L560 118" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M480 86 L560 86 L560 118" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><path d="M480 86 L420 86 L420 139" fill="none" stroke="#0c5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><path d="M560 174 L560 220" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><path d="M560 174 L560 220" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g class="anim-spin"><circle cx="560" cy="146" r="19" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="560" y1="146" x2="576.0" y2="146.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="571.3" y2="157.3" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="560.0" y2="162.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="548.7" y2="157.3" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="544.0" y2="146.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="548.7" y2="134.7" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="560.0" y2="130.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="571.3" y2="134.7" stroke="#0c5563" stroke-width="1.4"/><circle cx="560" cy="146" r="4.2" fill="#0c5563"/></g><g class="anim-spin"><circle cx="420" cy="150" r="11" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="420" y1="150" x2="428.0" y2="150.0" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="424.0" y2="156.9" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="416.0" y2="156.9" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="412.0" y2="150.0" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="416.0" y2="143.1" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="424.0" y2="143.1" stroke="#0c5563" stroke-width="1.4"/><circle cx="420" cy="150" r="3.0" fill="#0c5563"/></g><polygon points="0,0 -10.5,-7 -10.5,7" fill="#0c5563" transform="translate(560,104) rotate(90)"/><polygon points="0,0 -7.5,-5 -7.5,5" fill="#0c5563" transform="translate(420,112) rotate(90)"/><text x="584" y="140" class="sml lb">轮 D</text><text x="584" y="155" class="tiny mut">粗管：水多</text><text x="438" y="146" class="sml lb">轮 C</text><text x="438" y="160" class="tiny mut">细管：水少</text><text x="494" y="110" class="sml lb acc" text-anchor="middle">落差相同</text><text x="494" y="124" class="tiny acc" text-anchor="middle">→ 并联电压相等</text><rect x="384" y="220" width="236" height="14" rx="2" fill="#cfe6ea" stroke="#9fc9d1" stroke-width="1"/><text x="494" y="250" class="sml acc" text-anchor="middle">电阻越小，分到的电流越多</text></svg>
 </div>
+<!--scene:series,strip-->
 </div>
-<figcaption>串联时，经过两个电阻的电流相等。并联时，每个支路两端的电压相等。切换到水路图，看一股水流在哪个位置分成了两股。</figcaption>
+<figcaption>串联时，各元件中的电流相等。并联时，各支路两端的电压相等。画电路图也好，看实物也好，先找电流在哪里分岔。</figcaption>
 </figure>
 
 Table: 串并联速查与典型用法
@@ -140,7 +141,7 @@ Table: 串并联速查与典型用法
 
 `τ = R × C` 叫时间常数：经过 1τ 充到 63%，3τ 到 95%，5τ 到 99%，之后基本不再变化。
 
-<figure class="fig fig-pair-fig">
+<figure class="fig fig-pair-fig" id="scene-rc">
 <div class="pair">
 <div class="pair-pane abstract">
 <span class="pair-tag">抽象电路图</span>
@@ -187,8 +188,9 @@ Table: 串并联速查与典型用法
   <text x="464" y="171" class="sml lb">经过 5τ</text><text x="464" y="192" class="sml mut">接近齐平，流量很小</text>
 </svg>
 </div>
+<!--scene:rc-->
 </div>
-<figcaption>RC 充电曲线上 1τ 处的圆点，对应水桶水位升到约 63%。假设细管流量与液面高度差成正比，水桶截面积固定，那么每过一个 τ，距目标的差距都会缩小约 63%。</figcaption>
+<figcaption>电容从零开始充电，经过一个时间常数，电压约为最终值的 63%。水桶模型里，假设截面积固定、流量与液面高度差成正比，水位也会按同样的规律上升。</figcaption>
 </figure>
 
 ### 给它 10 毫秒，够不够读成高电平

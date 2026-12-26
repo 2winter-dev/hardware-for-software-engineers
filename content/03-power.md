@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 补充电池标称值、线损和带载压降的排查方法。
+change: 跟着万用表实拍，区分空载电压和带载电压。
 part: I
 num: 3
 title: 电源与储能
@@ -15,13 +15,13 @@ description: 舵机一动，主控就重启？在模拟电路里调大负载电�
 
 用电压档量一节干电池，它只需给仪表提供很小的电流。换成电机，特别是刚启动的那一刻，电池可能要提供大得多的电流。此时再量同一对端子，读数可能低了不少。把负载断开，读数又回升。要解释这个现象，得给电池内部的损耗留个位置。
 
-先画一个能维持电压 E 的理想电源，再在它的一端串入小电阻 r，最后把这两件东西一起圈在电池外壳里。E 叫电动势，可以用静置后的开路电压近似。r 叫等效内阻。放电电流为 I 时，内部先降了 `I × r` 伏，外面能量到的端电压只剩
+先画一个能维持电压 E 的理想电源，再在它的一端串入小电阻 r，最后把这两件东西一起圈在电池外壳里。E 叫电动势，可以用静置后的开路电压近似。r 叫等效内阻。放电电流为 I 时，内部先降了 `I × r` 伏，在电池两端测到的电压只剩
 
 > `U = E − I × r`
 
 假如空载量到 4.2 V，带 2 A 负载时只有 3.6 V，等效内阻约为 `0.6 V / 2 A = 0.3 Ω`。如果这次电压量在负载端，算出来的数还包括导线和连接器。内阻随温度、荷电状态和老化而变。下面只做纸上推演，不接大电流负载。
 
-<figure class="fig fig-pair-fig">
+<figure class="fig fig-pair-fig" id="scene-battery">
 <div class="pair">
 <div class="pair-pane abstract">
 <span class="pair-tag">抽象电路图</span>
@@ -47,8 +47,9 @@ description: 舵机一动，主控就重启？在模拟电路里调大负载电�
 <span class="pair-tag">形象对照图</span>
 <svg viewBox="0 0 660 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="形象对照：高架水塔恒定水位，细出水管吃掉水头，水龙头开得越大水压越低"><polygon points="52,40 128,14 206,40" fill="#e6dfcf" stroke="#6f6a5f" stroke-width="1.6"/><rect x="63" y="54" width="134" height="39" rx="2" fill="#cfe6ea"/><line x1="63" y1="54" x2="197" y2="54" stroke="#9fc9d1" stroke-width="2"/><rect x="60" y="40" width="140" height="56" rx="3" fill="none" stroke="#6f6a5f" stroke-width="1.8"/><text x="128" y="80" class="tiny mut" text-anchor="middle">塔里水位恒定</text><line x1="84" y1="96" x2="74" y2="192" stroke="#6f6a5f" stroke-width="2.4"/><line x1="176" y1="96" x2="186" y2="192" stroke="#6f6a5f" stroke-width="2.4"/><line x1="80" y1="150" x2="182" y2="168" stroke="#6f6a5f" stroke-width="1.4"/><line x1="182" y1="150" x2="80" y2="168" stroke="#6f6a5f" stroke-width="1.4"/><line x1="34" y1="192" x2="340" y2="192" stroke="#151515" stroke-width="1.8"/><path d="M130 96 L130 138" fill="none" stroke="#86b6c0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 164 L130 180 L262 180" fill="none" stroke="#86b6c0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 96 L130 134" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 168 L130 180 L260 180" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 134 L130 168" stroke="#86b6c0" stroke-width="4"/><path d="M125 136 Q 136 151 125 166" fill="none" stroke="#0c5563" stroke-width="1.4"/><path d="M135 136 Q 124 151 135 166" fill="none" stroke="#0c5563" stroke-width="1.4"/><rect x="14" y="138" width="98" height="24" rx="3" fill="#fbfaf6" opacity="0.92"/><text x="20" y="154" class="sml lb wrn">细管 = 内阻 r</text><line x1="112" y1="150" x2="122" y2="150" stroke="#a62d1d" stroke-width="1" stroke-dasharray="2 2"/><rect x="256" y="170" width="30" height="22" rx="3" fill="#c9c2b2" stroke="#6f6a5f" stroke-width="1.6"/><line x1="271" y1="170" x2="271" y2="158" stroke="#151515" stroke-width="2.4"/><line x1="259" y1="157" x2="283" y2="157" stroke="#151515" stroke-width="3.4" stroke-linecap="round"/><path d="M270 192 Q 264 204 270 214" fill="none" stroke="#9fc9d1" stroke-width="3" stroke-linecap="round"/><path d="M278 192 Q 284 204 278 214" fill="none" stroke="#9fc9d1" stroke-width="3" stroke-linecap="round"/><circle cx="274" cy="222" r="14" fill="none" stroke="#9fc9d1" stroke-width="1.4" stroke-dasharray="3 3"/><text x="231" y="118" class="sml lb">水龙头 = 负载</text><text x="231" y="133" class="tiny mut">开得越大 → 电流越大</text><text x="430" y="22" class="sml lb" text-anchor="middle">水龙头关着（电流 = 0）</text><circle cx="430" cy="86" r="36" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="401.8" y1="96.3" x2="398.1" y2="97.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="400.3" y1="82.1" x2="396.3" y2="81.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="405.4" y1="68.8" x2="402.1" y2="66.5" stroke="#6f6a5f" stroke-width="1.2"/><line x1="416.1" y1="59.4" x2="414.3" y2="55.8" stroke="#6f6a5f" stroke-width="1.2"/><line x1="430.0" y1="56.0" x2="430.0" y2="52.0" stroke="#6f6a5f" stroke-width="1.2"/><line x1="443.9" y1="59.4" x2="445.7" y2="55.8" stroke="#6f6a5f" stroke-width="1.2"/><line x1="454.6" y1="68.8" x2="457.9" y2="66.5" stroke="#6f6a5f" stroke-width="1.2"/><line x1="459.7" y1="82.1" x2="463.7" y2="81.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="458.2" y1="96.3" x2="461.9" y2="97.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="430" y1="86" x2="455.1" y2="79.2" stroke="#0c5563" stroke-width="2.4" stroke-linecap="round"/><circle cx="430" cy="86" r="3" fill="#0c5563"/><text x="430" y="112" text-anchor="middle" class="sml lb" fill="#0c5563">4.2 V</text><text x="430" y="138" class="tiny mut" text-anchor="middle">细管里没水流，不吃水头</text><text x="430" y="152" class="tiny mut" text-anchor="middle">→ 龙头口水压 = 塔里水位</text><text x="572" y="22" class="sml lb" text-anchor="middle">水龙头全开（电流很大）</text><circle cx="572" cy="86" r="36" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="543.8" y1="96.3" x2="540.1" y2="97.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="542.3" y1="82.1" x2="538.3" y2="81.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="547.4" y1="68.8" x2="544.1" y2="66.5" stroke="#6f6a5f" stroke-width="1.2"/><line x1="558.1" y1="59.4" x2="556.3" y2="55.8" stroke="#6f6a5f" stroke-width="1.2"/><line x1="572.0" y1="56.0" x2="572.0" y2="52.0" stroke="#6f6a5f" stroke-width="1.2"/><line x1="585.9" y1="59.4" x2="587.7" y2="55.8" stroke="#6f6a5f" stroke-width="1.2"/><line x1="596.6" y1="68.8" x2="599.9" y2="66.5" stroke="#6f6a5f" stroke-width="1.2"/><line x1="601.7" y1="82.1" x2="605.7" y2="81.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="600.2" y1="96.3" x2="603.9" y2="97.6" stroke="#6f6a5f" stroke-width="1.2"/><line x1="572" y1="86" x2="583.6" y2="62.7" stroke="#a62d1d" stroke-width="2.4" stroke-linecap="round"/><circle cx="572" cy="86" r="3" fill="#a62d1d"/><text x="572" y="112" text-anchor="middle" class="sml lb" fill="#a62d1d">3.6 V</text><text x="572" y="138" class="tiny mut" text-anchor="middle">细管吃掉 0.6 的水头（I·r）</text><text x="572" y="152" class="tiny mut" text-anchor="middle">→ 水压跌到 3.6，舵机没力气</text><text x="337" y="178" class="mono" text-anchor="middle" font-size="14" font-weight="700" fill="#0c5563">U端 = E − I · r</text><text x="504" y="184" class="sml mut" text-anchor="middle">电流越大，细管吃掉的水头 I·r 越多</text><text x="504" y="200" class="sml mut" text-anchor="middle">→ 龙头口水压（端电压）越低</text><text x="40" y="238" class="sml mut">水塔对应电池，液面高度对应电动势 E。</text></svg>
 </div>
+<!--scene:battery-->
 </div>
-<figcaption>电流每增加 1 A，图中这块电池的端电压就降低 0.3 V。对照水塔看，水塔高度没变，流量变大时细管两端的压差增加了。</figcaption>
+<figcaption>抽象图假设内阻为 0.3 Ω，所以电流每增加 1 A，端电压就降低 0.3 V。只看实拍里的空载读数，没法算出那节干电池的内阻。</figcaption>
 </figure>
 
 ### 是电池不行，还是线太细

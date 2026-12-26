@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 增加串口逐位验算和常见接口的排查顺序。
+change: 对照树莓派的两种串口接法，分清信号线和电源线。
 part: II
 num: 7
 title: 通信：芯片之间的语言
@@ -28,7 +28,7 @@ UART 常见于调试口、GPS 和蓝牙模块。先确认接口电气规格，�
 
 一帧的数据格式（8N1，最常见的配置）：空闲为高 → 1 位起始位（低）→ 8 位数据（**低位在前**）→ 无校验 → 1 位停止位（高）。
 
-<figure class="fig fig-pair-fig">
+<figure class="fig fig-pair-fig" id="scene-uart">
 <div class="pair">
 <div class="pair-pane abstract">
 <span class="pair-tag">抽象电路图</span>
@@ -68,8 +68,9 @@ UART 常见于调试口、GPS 和蓝牙模块。先确认接口电气规格，�
 <span class="pair-tag">形象对照图</span>
 <svg viewBox="0 0 660 212" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="形象对照：两个人按节拍举牌传比特，演示 UART 帧的起始位、8 个数据位与停止位"><line x1="20" y1="178" x2="640" y2="178" stroke="#151515" stroke-width="1.8"/><path d="M62 178 L64 132 Q 66 120 84 120 L96 120 Q 114 120 116 132 L118 178 Z" fill="#e9f0ee" stroke="#0c5563" stroke-width="1.8"/><circle cx="90" cy="96" r="17" fill="#fbfaf6" stroke="#0c5563" stroke-width="1.8"/><path d="M110 102 L140 90 L140 114 L110 106 Z" fill="#0c5563" stroke="#0c5563" stroke-width="1.4" stroke-linejoin="round"/><text x="90" y="194" class="sml lb" text-anchor="middle">甲：发送方 TX</text><path d="M548 178 L550 132 Q 552 120 570 120 L582 120 Q 600 120 602 132 L604 178 Z" fill="#f4ead6" stroke="#8a6508" stroke-width="1.8"/><circle cx="576" cy="96" r="17" fill="#fbfaf6" stroke="#8a6508" stroke-width="1.8"/><rect x="542" y="100" width="12" height="22" rx="2" fill="#151515" stroke="#151515" stroke-width="0"/><line x1="548" y1="111" x2="540" y2="106" stroke="#151515" stroke-width="1.6"/><text x="576" y="194" class="sml lb" text-anchor="middle">乙：接收方 RX</text><path d="M28 32 Q 28 24 36 24 L172 24 Q 180 24 180 32 L180 58 Q 180 66 172 66 L104 66 L86 78 L90 66 L36 66 Q 28 66 28 58 Z" fill="#fbfaf6" stroke="#0c5563" stroke-width="1.4"/><text x="104" y="51" class="sml lb" text-anchor="middle" fill="#0c5563">预备 —— 开始！</text><path d="M556 32 Q 556 24 564 24 L636 24 Q 644 24 644 32 L644 58 Q 644 66 636 66 L564 66 Q 556 66 556 58 Z" fill="#fbfaf6" stroke="#2f5a37" stroke-width="1.4"/><text x="600" y="51" text-anchor="middle" class="sml lb" fill="#2f5a37">0x41 = A ✓</text><text x="360" y="80" class="sml mut" text-anchor="middle">一张牌 = 一个比特的时间，从低位（LSB）开始举</text><rect x="206" y="92" width="26" height="30" rx="3" fill="#dcebea" stroke="#0c5563" stroke-width="1.5"/><text x="219.0" y="112" text-anchor="middle" class="sml lb" fill="#0c5563">起</text><rect x="236" y="86" width="26" height="30" rx="3" fill="#0c5563" stroke="#0c5563" stroke-width="1.5"/><text x="249.0" y="106" text-anchor="middle" class="sml lb" fill="#fbfaf6">1</text><rect x="266" y="98" width="26" height="30" rx="3" fill="#fbfaf6" stroke="#6f6a5f" stroke-width="1.5"/><text x="279.0" y="118" text-anchor="middle" class="sml lb" fill="#6f6a5f">0</text><rect x="296" y="98" width="26" height="30" rx="3" fill="#fbfaf6" stroke="#6f6a5f" stroke-width="1.5"/><text x="309.0" y="118" text-anchor="middle" class="sml lb" fill="#6f6a5f">0</text><rect x="326" y="98" width="26" height="30" rx="3" fill="#fbfaf6" stroke="#6f6a5f" stroke-width="1.5"/><text x="339.0" y="118" text-anchor="middle" class="sml lb" fill="#6f6a5f">0</text><rect x="356" y="98" width="26" height="30" rx="3" fill="#fbfaf6" stroke="#6f6a5f" stroke-width="1.5"/><text x="369.0" y="118" text-anchor="middle" class="sml lb" fill="#6f6a5f">0</text><rect x="386" y="98" width="26" height="30" rx="3" fill="#fbfaf6" stroke="#6f6a5f" stroke-width="1.5"/><text x="399.0" y="118" text-anchor="middle" class="sml lb" fill="#6f6a5f">0</text><rect x="416" y="86" width="26" height="30" rx="3" fill="#0c5563" stroke="#0c5563" stroke-width="1.5"/><text x="429.0" y="106" text-anchor="middle" class="sml lb" fill="#fbfaf6">1</text><rect x="446" y="98" width="26" height="30" rx="3" fill="#fbfaf6" stroke="#6f6a5f" stroke-width="1.5"/><text x="459.0" y="118" text-anchor="middle" class="sml lb" fill="#6f6a5f">0</text><rect x="476" y="86" width="26" height="30" rx="3" fill="#0c5563" stroke="#0c5563" stroke-width="1.5"/><text x="489.0" y="106" text-anchor="middle" class="sml lb" fill="#fbfaf6">停</text><rect x="0" y="82" width="2.8" height="50" rx="1.4" fill="#0c5563" opacity="0.55" class="anim-sweep"/><text x="219.0" y="140" class="tiny mut" text-anchor="middle">起始位</text><text x="489.0" y="140" class="tiny mut" text-anchor="middle">停止位</text><text x="356" y="140" class="tiny lb" text-anchor="middle">8 个数据位</text><text x="356" y="153" class="tiny mut" text-anchor="middle">0x41 = 0100 0001（低位先发）</text><text x="360" y="170" class="tiny mut" text-anchor="middle">拍子 = 波特率：9600 时一拍 ≈ 104 µs；两边时钟偏差过大 → 出现乱码</text></svg>
 </div>
+<!--scene:uart-->
 </div>
-<figcaption>从起始位的下降沿往右走。波形一直保持低时，可能已经连续传输了几个零。用位宽划分每个格子，别靠数跳变次数来数位。</figcaption>
+<figcaption>实拍里先找发送端的 TX。再切到「抽象图」，从起始位的下降沿开始，按每一位占用的时间读出字母 A。</figcaption>
 </figure>
 
 :::sw 在纸上解码一帧
