@@ -23,7 +23,7 @@ def path(file):
 
 def web_links(text):
     """Only rewrite reader navigation, never code examples or off-site links."""
-    return re.sub(r'(<a\b[^>]*?\bhref=")([a-z0-9-]+\.html)(?=#|")',
+    return re.sub(r'(<a\b[^>]*?\bhref=")([a-z0-9-]+\.html)(?=[#?"])',
                   lambda m: m[1] + path(m[2]), text)
 
 
@@ -32,7 +32,7 @@ def page_info(book, parts, chapters, lab_count):
     count = sum(len(p['chapters']) for p in parts)
     intro = (f'写给程序员的零基础硬件教程。用 {count} 章和 {lab_count} 个浏览器互动实验，'
              '从铜线里的电子学起，对照实物照片认元件，跟着 ESP32 示例点亮 LED、搭测距指针，模拟宠物定位和电子围栏告警，再做一枚可编程电子会牌。')
-    info = {'index.html': (name, intro, [], max(c["meta"]["updated"] for c in chapters))}
+    info = {'index.html': (name, intro + ' 在 3D 电路实验室里自由接线和测量。', [], max(c["meta"]["updated"] for c in chapters))}
     sections = {
         'I': '从一盏 LED 开始，沿着回路学习电压、电流和电阻。用欧姆定律、RC 充电和带载压降实验，理解分压、储能与电源内阻。',
         'II': '从元件符号读到数字电路，看看引脚电压怎样表示 0 和 1。跟着 UART 波形读一帧数据，再用 ADC 和 PWM 连接传感器与执行器。',
@@ -47,7 +47,7 @@ def page_info(book, parts, chapters, lab_count):
     for ch in chapters:
         m, file = ch['meta'], ch['anchor'] + '.html'
         trail = [by_part[m['part']]] if m.get('part') else []
-        label = '第 ' + m['num'] + ' 章' if 'num' in m else '附录 ' + m['letter'] if 'letter' in m else '前言'
+        label = '第 ' + m['num'] + ' 章' if 'num' in m else '附录 ' + m['letter'] if 'letter' in m else '实验室' if m.get('kind')=='lab' else '前言'
         trail.append((file, m['title']))
         info[file] = (m.get('seo_title', m['title']) + ' · ' + label,
                       m.get('description') or m.get('lead') or m['subtitle'], trail, m['updated'])

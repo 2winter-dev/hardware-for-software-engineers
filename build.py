@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.5.0",
+    "edition": "Early Release · 开源版 v0.6.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -333,6 +333,14 @@ def revision_panel(page):
 
 def chapter_html(ch: dict, html_body: str) -> str:
     kind = ch["meta"].get("kind", "chapter")
+    if kind == "lab":
+        return f'''<header class="work-title"><h1>{render_inline(ch["meta"]["title"])}</h1>
+            <a href="#lab-2">怎么接线？</a>{revision_menu(ch)}</header>
+          <section id="dc-lab" aria-label="自由接线实验台">
+            <noscript>请打开 JavaScript 启动实验台。下方有接线表和计算示例。</noscript>
+          </section>
+          <article class="chapter work-copy">{features.dateline(ch)}
+          <div class="chapter-body">{html_body}</div></article>'''
     if kind == "preface":
         label = ch["meta"].get("label", "前言 · PREFACE")
         head = (
@@ -439,7 +447,7 @@ def build_cover(src):
   <div class="hero-text">
     <div class="eyebrow">{BOOK["en_title"]}</div>
     <h1>给软件工程师看的<br><em>硬件入门小册子</em></h1>
-    <p>从一颗 LED 学起，动手做个宠物定位器。</p>
+    <p>在 <a href="lab.html">3D 实验室</a> 点亮 LED，再做个宠物定位器。</p>
     <div class="byline"><b>{html.escape(BOOK['cover_authors'])}</b><i></i><a href="#updates">{BOOK['edition'].split(' · ')[-1]} · 更新日志</a><i></i>CC BY-SA 4.0</div>
     <div class="hero-actions">
       <a class="primary" id="start" href="ch1.html">开始阅读 {icon('arrow')}</a>
@@ -462,7 +470,7 @@ def section_head(title, small, right=""):
 def changelog():
     content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
     content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
-    content = re.sub(r'\]\((ch\d+)(?=#|\))', r'](\1.html', content)
+    content = re.sub(r'\]\((ch\d+|lab)(?=[#?)]|$)', r'](\1.html', content)
     items = []
     for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
         title, text = section.split('\n', 1)
@@ -496,6 +504,8 @@ def build_toc(parts, appendix):
   <div id="parts">{"".join(cards)}</div>
 </section>
 <section class="home-section" id="labs">{section_head('互动实验','Labs','无需开发板 · 浏览器内模拟')}
+  <a class="open-bench" href="lab.html">{icon('lab')}<div><strong>3D 电路实验室</strong>
+    <span>自由接线，拿万用表测一测。试试短路时，限流电源会怎么做。</span></div>{icon('arrow')}</a>
   <div class="lab-index">{labs}</div>
 </section>
 <section class="home-section" id="reference">{section_head('附录速查','Reference')}
@@ -526,6 +536,7 @@ def build_nav(parts, preface, appendix, current):
         return (f'<a href="{href}"{act}><small>{num.zfill(2) if num.isdigit() else num}</small>'
                 f'<span>{render_inline(m["title"])}</span></a>')
     items = [f'<a href="preface.html" {"aria-current=page" if current=="preface.html" else ""}>前言</a>']
+    items.append(f'<a class="nav-part" href="lab.html" {"aria-current=page" if current=="lab.html" else ""}>{icon("lab")} 3D 电路实验室</a>')
     for part in parts:
         k = part["id"]
         items.append(f'<a class="nav-part" href="{part["anchor"]}.html"><small>{k}</small>{PART_NAMES.get(k,part["title"])}</a>')
@@ -715,6 +726,8 @@ def build(web_dir=None):
         m = ch["meta"]
         if m.get("kind") == "preface":
             return "前言"
+        if m.get("kind") == "lab":
+            return m["title"]
         if m.get("kind") == "appendix":
             return f'附录 {m.get("letter", "")}　{render_inline(m["title"])}'.strip()
         if short:
@@ -727,6 +740,9 @@ def build(web_dir=None):
         pages.append((f'{part["anchor"]}.html', f'第{part["cn"]}部分　{render_inline(part["title"])}', "part"))
         for ch in part["chapters"]:
             pages.append((f'{ch["anchor"]}.html', label_of(ch), "chapter"))
+    for ch in chapters:
+        if ch["meta"].get("kind") == "lab":
+            pages.append((ch["anchor"] + ".html", label_of(ch), "lab"))
     for ch in appendix:
         pages.append((f'{ch["anchor"]}.html', label_of(ch), "appendix"))
 
@@ -735,6 +751,8 @@ def build(web_dir=None):
 
     info = site.page_info(BOOK, parts, chapters, len(EXPERIMENTS))
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
+    scripts['workshop.js'] = (ROOT / 'assets/workshop.min.js').read_text()
+    workshop_css = (TEMPLATE / 'workshop.css').read_text()
     scripts['experiments.js'] = (TEMPLATE / 'experiments.js').read_text().replace(
         '/*__TRACKER__*/[]', json.dumps(features.tracker_data(), separators=(',',':')))
     # The offline and hosted editors ship the exact same code that CI exercises.
@@ -748,6 +766,7 @@ def build(web_dir=None):
         font_url = site.asset(web_dir, 'title.woff2', font)
         cover_url = site.asset(web_dir, 'bichon.jpg', cover)
         css_url = site.asset(web_dir, 'book.css', css.replace('FONT_URL', font_url))
+        workshop_url = site.asset(web_dir, 'workshop.css', workshop_css)
         web_style = (f'<link rel="preload" as="font" href="{font_url}" type="font/woff2" crossorigin>\n'
                      f'<link rel="stylesheet" href="{css_url}">')
         web_scripts = {name: f'<script defer src="{site.asset(web_dir, name, code)}"></script>'
@@ -769,6 +788,8 @@ def build(web_dir=None):
             ch = next(c for c in chapters if c["anchor"] == current)
             body = rendered[ch["file"]] + revision_panel(ch) + pager
         needed = ['reader.js']
+        if kind == 'lab':
+            needed.append('workshop.js')
         if fname in ("ch1.html", "ch9.html", "ch15.html"):
             needed.append('models.js')
         if 'class="sim"' in body:
@@ -778,12 +799,14 @@ def build(web_dir=None):
         elif 'class="extra-lab"' in body:
             needed.append('experiments.js')
         inline_js = '<script>' + "\n".join(scripts[name] for name in needed) + '</script>'
-        outputs[fname] = page_shell(info[fname], current, photos.resolve(body, photo_inline), nav, inline_style, inline_js)
+        style = inline_style + ('<style>' + workshop_css + '</style>' if kind == 'lab' else '')
+        outputs[fname] = page_shell(info[fname], current, photos.resolve(body, photo_inline), nav, style, inline_js)
         if web_dir:
             if current == 'index':
                 body = body.replace(inline_cover, cover_url)
             web_js = '\n'.join(web_scripts[name] for name in needed)
-            page = page_shell(info[fname], current, photos.resolve(body, photo_web), nav, web_style, web_js, online=True)
+            style = web_style + (f'<link rel="stylesheet" href="{workshop_url}">' if kind == 'lab' else '')
+            page = page_shell(info[fname], current, photos.resolve(body, photo_web), nav, style, web_js, online=True)
             (web_dir / fname).write_text(page, encoding='utf-8')
 
     if web_dir:

@@ -1023,3 +1023,13 @@ dialog::backdrop,#scrim{background:#0b152962;backdrop-filter:blur(3px)}
  .check-row button{display:none}
  #appendix-d-11{break-before:page}
 }
+
+.hero p a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+.open-bench{display:flex;align-items:center;gap:18px;padding:18px 22px;background:var(--soft);border:1px solid var(--rule);border-radius:9px;text-decoration:none;color:var(--accent);margin:0 0 10px}
+.open-bench strong,.open-bench span{display:block}
+.open-bench strong{font-size:19px}
+.open-bench span{font-size:14px;color:var(--ink-soft)}
+.open-bench>.ico:first-child{width:32px;height:32px}
+.open-bench>.ico:last-child{margin-left:auto}
+.open-bench:hover{border-color:var(--accent)}
+@media(max-width:560px){.open-bench{padding:12px;gap:12px}.open-bench strong{font-size:16px}.open-bench span{font-size:13px}}

@@ -19,7 +19,7 @@
 
 [第 16 章](https://bichonworks.2winter.com/ch16#ch16-4)有一份完整示例。报告第 15 章测距指针的问题时，可以这样写。
 
-> 使用 v0.5.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
+> 使用 v0.6.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
 
 - **网页问题**请提供访问地址、操作顺序、浏览器和屏幕尺寸。说明是在网站、解压文件还是本地服务里复现，涉及图例时也请注明主题和动效设置。
 - **硬件问题**请列出板型与修订号、库和工具链版本、接线、输入、预期结果与实际读数。注明哪些来自手册、哪些是模拟或实测。涉及数值变化时附上资料版本和核对日期。
@@ -41,6 +41,8 @@
 | 配套项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/)、[电子会牌](projects/conference-badge/) |
 | 会牌编辑器、文件导出与分压按键 | [badge.js](template/badge.js)、[badge_export.js](template/badge_export.js)、[badge_adc.js](template/badge_adc.js)，样式在 badge.css 和 badge_adc.css |
 | 实验参数、计算、二维图与读数对照 | [template/labs.js](template/labs.js) |
+| 3D 电路实验室的接线、求解、操作和教程 | [kit.mjs](models/kit.mjs)、[dc.mjs](models/dc.mjs)、[workshop.js](models/workshop.js)、[教程](content/80-lab.md) |
+| 实验室的场景、元件、平面图和样式 | [bench3d.js](models/bench3d.js)、[bench-parts.js](models/bench-parts.js)、[panel2d.js](models/panel2d.js)、[workshop.css](template/workshop.css) |
 | 三维面包板、测距指针和相机控制 | [models/](models/) |
 | 分部插画、图标、封面电路 | [template/parts.py](template/parts.py)、[icons.svg](template/icons.svg)、[plate.svg](template/plate.svg) |
 | 字体、封面、分享图与已打包的三维资源 | [assets/](assets/) |
@@ -85,7 +87,9 @@ cd ..
 python3 release.py
 ```
 
-请一并提交模型源码和 `assets/models.min.js`，保留其开头的 Three.js 许可。第 1 章要分别看断开和闭合状态，检查四档放大和电流方向。再打开第 9、15 章，检查拖动、键盘操作、俯视、复位和切换平面图，并核对模型动作与实验读数是否一致。
+请一并提交模型源码和对应的构建产物。随章实验用 `assets/models.min.js`，独立实验室用 `assets/workshop.min.js`。两个文件开头都要保留 Three.js 的许可。第 1 章要分别看断开和闭合状态，检查四档放大和电流方向。再打开第 9、15 章，检查拖动、键盘操作、俯视、复位和切换平面图，并核对模型动作与实验读数是否一致。
+
+修改直流模型时，先运行 `node tests/dc.mjs` 和 `node tests/kit.mjs`。新增器件请写明参数来源、近似方法和适用范围，补一组能手算的电路和一组容易接错的电路。打开[本地实验室](http://127.0.0.1:8000/lab.html)，验证换孔、测阻、切换视图和导出再导入。跳线短路示例在 100 mA 限流下应显示约 15 mV。报告异常时可以附上导出的接线 JSON、操作步骤和预期读数。
 
 ### 检查线上版路径
 

@@ -154,7 +154,7 @@
     if(home && scrollY+h*0.001>=h)id=['labs','reference','updates'].includes(location.hash.slice(1))?location.hash.slice(1):'reference';
     if(id===activeId)return;
     activeId=id;
-    all('.site-nav a').forEach(a=>a.classList.toggle('on',a.dataset.name===(home?(id||'top'):page.startsWith('appendix')?'reference':['lab','charge-journey','tracker-lab','badge-lab'].includes(id)?'labs':'toc')));
+    all('.site-nav a').forEach(a=>a.classList.toggle('on',a.dataset.name===(home?(id||'top'):page==='lab'?'labs':page.startsWith('appendix')?'reference':['lab','charge-journey','tracker-lab','badge-lab'].includes(id)?'labs':'toc')));
     all('.subnav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
     if(/^ch\d+$/.test(page)) lsSet('hwbook.last',{file,id});
   }

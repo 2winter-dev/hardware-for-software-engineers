@@ -28,5 +28,7 @@ jobs:
           python3 -B -m unittest discover -s projects/conference-badge
           python3 -B projects/conference-badge/check_badge.py
           node tests/badge_export.cjs
+          node tests/dc.mjs
+          node tests/kit.mjs
       - name: Check links, metadata, contribution forms and offline package
         run: python3 release.py

@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 新增电子会牌的学习路线和离线项目。
+change: 加了一条从浏览器里学接线、练测量的路线。
 kind: preface
 anchor: preface
 title: 前言：为什么软件工程师要懂一点硬件
@@ -56,6 +56,8 @@ Table: 把调试经验带到工作台
 
 从[第 1 章](ch1.html)的[铜线里有什么](ch1.html#charge-journey)开始。合上开关，再点「剥开铜线」和「进入晶格」。断开开关，电子还会不会动？带着自己的猜测看图里的蓝点。
 
+想知道灯为什么会灭，可以去[3D 电路实验室](lab.html)，点「运行」，再断开 S1。灯灭了，电源的端电压也跟着变成零了吗？切换电路前，点「导出接线」就能把自己的作品留在电脑里。
+
 接着顺读到[第 8 章](ch8.html)。每次只回答一个小问题，比如「电源电压不变，再并上一只相同的电阻，电源电流变成几倍？」能在纸上画出电流走的路、看懂引脚上的高低电平、从波形读出一个字节，就可以去挑工具了。
 
 ### 想点亮第一盏灯
@@ -101,9 +103,9 @@ Table: 把调试经验带到工作台
 
 - **找一段话。** 按 `/` 搜索全书。选中正文可以划线，再点划线就能写笔记。阅读设置里能改字号、纸色和动效。
 - **看清一根线。** 打开[串联与并联](ch2.html#scene-series)的「实际使用图」，点照片上的编号，看看两只电阻的脚插在哪儿。也可以先隐藏标记，找到分压点再对答案。接线时再与图里的引脚名、孔号逐一核对。第 1、9、15 章的三维模型可以拖着转，浏览器无法显示三维画面时也有平面示意。
-- **重做一个实验。** [12 个互动实验](index.html#labs)里，9 个能保存一组读数作对照。先保存，再只动一个参数。另外三个可以放大铜线观察电子、拖动时间轴比较围栏告警，还能亲手排一张中文工牌。
+- **重做一个实验。** [12 个随章实验](index.html#labs)里，9 个能保存一组读数作对照。先保存，再只动一个参数。另外三个可以放大铜线观察电子、拖动时间轴比较围栏告警，还能亲手排一张中文工牌。
 - **做题和查表。** 每章末尾都有练习，先写下自己的推导，再展开参考过程。需要时查[公式](appendix-a.html)、[引脚](appendix-b.html)、[答案](appendix-c.html)或[工位速查表](appendix-d.html)。
-- **带走代码。** 从 [GitHub 发布页](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.5.0)下载 v0.5.0 离线阅读包，选 `hardware-for-software-engineers-v0.5.0.zip`。完整解压后打开 `index.html`。前 8 份 Arduino 示例程序放在 `examples/`，第 17–19 章的项目在 `projects/` 里，分别叫 `pet-tracker`、`agent-lab` 和 `conference-badge`。想知道这一版改了哪里，可以翻[更新记录](index.html#updates)。
+- **带走代码。** 从 [GitHub 发布页](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.6.0)下载 v0.6.0 离线阅读包，选 `hardware-for-software-engineers-v0.6.0.zip`。完整解压后打开 `index.html`。前 8 份 Arduino 示例程序放在 `examples/`，第 17–19 章的项目在 `projects/` 里，分别叫 `pet-tracker`、`agent-lab` 和 `conference-badge`。想知道这一版改了哪里，可以翻[更新记录](index.html#updates)。
 - **留好笔记。** 收藏和笔记留在当前浏览器里。直接打开本地文件时，有些浏览器会把每页的记录分开存。换浏览器、搬文件或更新离线版前，先在笔记面板导出记录。
 
 ## 为什么是比熊

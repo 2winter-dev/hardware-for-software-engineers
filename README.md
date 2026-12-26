@@ -1,6 +1,6 @@
 # 给软件工程师看的硬件入门小册子
 
-[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [做实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
+[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
 你写了几行代码，让一颗红灯每秒闪一次。程序跑起来了，串口里也在交替打印 `HIGH` 和 `LOW`。可桌上那颗灯，怎么一次都没亮？
 
@@ -22,6 +22,16 @@
 [![合上开关的 LED 电路，上方铜线里的电子平均向左漂移](docs/screenshots/charge.png)](https://bichonworks.2winter.com/ch1#charge-journey)
 
 试完再去看[这盏灯里流过多大电流](https://bichonworks.2winter.com/ch1#lab)。先保存一组读数，把 220 Ω 换成 1 kΩ，看看电流小了多少。等你拿到实物，就能用万用表检查自己算得准不准。
+
+## 把万用表接上，电压会变吗？
+
+打开[3D 电路实验室](https://bichonworks.2winter.com/lab)，按「运行」。红表笔碰着灯的长脚，黑表笔碰着短脚。电源设的是 5 V，为什么表上只有 1.98 V？试着把两支表笔移到电阻两端，看看能不能找回剩下的 3 V。
+
+[![3D 面包板上的红灯已经亮起，万用表显示 1.983 V，右边是电源的总电流曲线](docs/screenshots/workshop.png)](https://bichonworks.2winter.com/lab)
+
+再打开[两只电阻分压](https://bichonworks.2winter.com/lab?demo=divider)。两只电阻都是 1 MΩ，按说应该平分 5 V，表上却只有 2.38 V。记下读数，拆下 V1，重新运行。看 R2 的压降变了多少。原来表笔接上去，电路里也多了一条路。
+
+想自己搭就从[空板](https://bichonworks.2winter.com/lab?demo=empty)开始。照着[孔位表](https://bichonworks.2winter.com/lab#lab-2)搭好，导出接线，下一次还能接着改。想练习排错，试试[找短路线](https://bichonworks.2winter.com/lab?demo=short)或[让 H 桥换向](https://bichonworks.2winter.com/lab?demo=bridge)。故障只在网页里试。实验室算的是[低压直流稳态](https://bichonworks.2winter.com/lab#lab-4)，不能用来判断实物能否安全上电。
 
 ## 电路图里的一个点，在桌上长什么样？
 
@@ -87,7 +97,7 @@ python3 projects/agent-lab/bench.py demo
 - 查[公式和单位](https://bichonworks.2winter.com/appendix-a)、[引脚和协议](https://bichonworks.2winter.com/appendix-b)、[练习答案](https://bichonworks.2winter.com/appendix-c)，或打印一张[工位记录单](https://bichonworks.2winter.com/appendix-d#appendix-d-11)。
 - 按 `/`、`Ctrl + K` 或 `⌘ + K` 搜索。点 `Aa` 调字号、底色和动效。三维实验可以拖着转，浏览器不支持 WebGL 2 时可以看平面图。
 - 选中文字划线，再点划线写笔记。进度、收藏和笔记存在当前浏览器里。换电脑或清理数据前，记得先从笔记面板导出 JSON。
-- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。19 章、12 个互动实验、4 个附录和照片都能离线看。8 份随章草图在 `examples/`，另外三个项目在 `projects/`。
+- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。19 章、4 个附录和照片都能离线看，12 个随章实验和 3D 电路实验室也能离线用。8 份随章草图在 `examples/`，另外三个项目在 `projects/`。
 
 第 19 章参考 CircuitPython 11.0.1 和 10.2.1 的接口。前面的 ESP32 实操用的是经典 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Pololu #2490 测距板和 FS90 位置舵机。[编译记录](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/firmware.yml)使用 Arduino-ESP32 3.3.5 和 Pololu VL53L0X 1.3.1。书里的接线、烧写和动作还没有经过实机验证。
 
@@ -112,4 +122,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.5.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.6.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.6.0 · 2026-12-27
+
+- 新增[3D 电路实验室](https://bichonworks.2winter.com/lab)。从一盏灯开始，或在[空白面包板](https://bichonworks.2winter.com/lab?demo=empty)上自己接线。可以旋转、俯视、按孔号放元件，接错了也能撤销。想下次接着做，记得先导出接线。
+- 用万用表测电压、电流和通断。在[分压实验](https://bichonworks.2winter.com/lab?demo=divider)里拆掉电压表，看看读数为什么会变。拖动电压滑块，还能看到电源从稳压切到限流的过程。
+- 试试[找短路线](https://bichonworks.2winter.com/lab?demo=short)、[让 H 桥换向](https://bichonworks.2winter.com/lab?demo=bridge)和[反接稳压管](https://bichonworks.2winter.com/lab?demo=zener)。对照发光的回路、表笔读数和支路功率，分清哪些现象正常，哪些需要断电排查。
+- 离线版也能用实验室。没有 WebGL 2 时可以切到平面图。这里只算低压直流稳态，[模型参数和局限](https://bichonworks.2winter.com/lab#lab-4)列在实验步骤后面。
+
 ## v0.5.0 · 2026-12-27
 
 - 新增[第 19 章，做一枚可编程电子会牌](https://bichonworks.2winter.com/ch19)。在[会牌编辑器](https://bichonworks.2winter.com/ch19#badge-lab)里填上中文昵称，按 B 展示项目，再把两张图和 CircuitPython 程序一起下载。

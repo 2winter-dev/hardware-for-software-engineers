@@ -10,7 +10,7 @@
 | 实物照片 | [每张照片的原名、作者、来源与许可](assets/photos/credits.json)。各图沿用原许可或公有领域标记，使用来源站提供的图像尺寸，未改动照片内容。离线包内见 `photo-credits.json` 和图注 |
 | [三个独立项目](projects/)的原创程序和测试 | 根目录的 [MIT 许可](LICENSE) |
 | 嵌在书稿里的 Arduino 示例以及从中提取的草图 | [示例代码的 MIT 声明](assets/examples-MIT.txt)，离线包内对应 `examples/LICENSE.txt` |
-| [Three.js](https://github.com/mrdoob/three) | [打包脚本](assets/models.min.js) 开头保留上游 MIT 声明 |
+| [Three.js](https://github.com/mrdoob/three) | [随章实验](assets/models.min.js)和[电路实验室](assets/workshop.min.js)的脚本开头保留上游 MIT 声明 |
 | 标题字体 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的子集 | [SIL Open Font License 1.1](assets/OFL.txt) |
 
 同一个 Markdown 或 HTML 文件可能同时包含书稿、插图和代码。分发时请保留相应的署名与许可声明。书中的项目链接和产品名称可在[第 16 章](https://bichonworks.2winter.com/ch16)找到背景与上游资料，外部项目的代码、照片、设计文件和商标分别遵循其各自的条款。

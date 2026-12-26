@@ -94,6 +94,16 @@ def check_pages(directory, stats, online=False):
     routes = {site.path(f): f for f in pages}
     if len(pages) != stats["pages"]:
         raise ValueError("Unexpected page count")
+    lab = pages["lab.html"]
+    target = site.path("lab.html") if online else "lab.html"
+    if not {"dc-lab", "lab-2", "lab-4"} <= lab.ids or target not in pages["index.html"].links:
+        raise ValueError("Missing circuit workshop or navigation")
+    bundle = (build.ROOT / "assets/workshop.min.js").read_bytes()
+    if online:
+        if not any("workshop" in url and url.endswith(".js") for url in lab.assets):
+            raise ValueError("Missing online workshop script")
+    elif bundle not in lab.file.read_bytes():
+        raise ValueError("Missing offline workshop script")
     scene_keys = [key for page in pages.values() for key in page.scenes]
     if sorted(scene_keys) != sorted(scenes.SCENES):
         raise ValueError("Each application photo must appear exactly once")
@@ -189,6 +199,7 @@ def release():
 {build.BOOK['authors']} 共同创作 · 比熊工坊
 
 解压整个目录，用浏览器打开 index.html。正文、全书搜索和互动实验可以离线使用。
+打开 lab.html 可以自由接线。离开前先导出接线。实验室只估算低压直流稳态，故障实验只在网页里做。
 从各章的「勘误与补充」可在 GitHub 参与修订，需要联网。
 作者与贡献指南见 {build.REPOSITORY} 。
 首次阅读可以从前言开始。按 / 搜索全书，按 Esc 关闭面板。模型无法显示时使用平面图。
