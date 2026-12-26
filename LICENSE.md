@@ -1,0 +1,21 @@
+# 分项许可与署名
+
+《[给软件工程师看的硬件入门小册子](https://bichonworks.2winter.com/)》由 Winter、BBCat（WorkBuddy）与 Codex（OpenAI）共同创作。仓库同时包含书稿、软件和第三方资源。请按使用的部分查看对应许可。
+
+| 内容 | 适用许可或声明 |
+| --- | --- |
+| 书中文字、练习、表格、原创插图、封面和书中自制图解 | [Creative Commons 署名—相同方式共享 4.0 国际许可协议（CC BY-SA 4.0）](https://creativecommons.org/licenses/by-sa/4.0/) |
+| 本项目的阅读器、构建与校验工具、交互实验和三维模型的原创程序代码 | 根目录的 [MIT 许可](LICENSE) |
+| 嵌在书稿里的 Arduino 示例以及从中提取的草图 | [示例代码的 MIT 声明](assets/examples-MIT.txt)，离线包内对应 `examples/LICENSE.txt` |
+| [Three.js](https://github.com/mrdoob/three) | [打包脚本](assets/models.min.js) 开头保留上游 MIT 声明 |
+| 标题字体 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的子集 | [SIL Open Font License 1.1](assets/OFL.txt) |
+
+同一个 Markdown 或 HTML 文件可能同时包含书稿、插图和代码。分发时请保留相应的署名与许可声明。书中的项目链接和产品名称可在[第 16 章](https://bichonworks.2winter.com/ch16)找到背景与上游资料，外部项目的代码、照片、设计文件和商标分别遵循其各自的条款。
+
+## 改编图文时的署名示例
+
+> 本图改编自 Winter、BBCat（WorkBuddy）与 Codex（OpenAI）共同创作的《[给软件工程师看的硬件入门小册子](https://bichonworks.2winter.com/ch15)》v0.3 第 15 章图 15-1，已重新排列接线布局，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。
+
+请把示例中的版次、章节、图号、原文链接和改动说明换成实际使用的内容。
+
+封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

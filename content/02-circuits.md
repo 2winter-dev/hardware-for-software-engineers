@@ -1,0 +1,240 @@
+<!--meta
+part: I
+num: 2
+title: 电路的语言
+subtitle: 串并联、分压、RC 与安全用电
+lead: 电路图不是接线示意图，它是一种声明式的约束图：每个节点、每条回路都在声明「这里的电压或电流必须满足什么」。读懂它，你就获得了一门跨硬件平台通用的语言。
+goals: 用「节点等电位、回路压降为零」两个视角读任何电路图 | 熟练使用分压、分流公式，算 LED 限流电阻与 5 V→3.3 V 分压 | 理解电容与 RC 时间常数，把硬件滤波和软件里的一阶平滑联系起来 | 说清市电、保护接地、漏电保护与跨步电压的原理
+seo_title: 看懂串并联、分压和 RC 电路图
+description: 从电路图里找出节点和回路，算一算分压器接上负载后输出会变多少。拖动电阻和电容的滑块，观察一个时间常数后电容充到了几伏。
+-->
+
+## 2.1 读图先认三件事
+
+读低压直流原理图时，先圈出三样东西。
+
+- **节点**：忽略线阻时，理想导线连通的所有点都等电位。图上看起来分得再开，只要连着一根线就是同一个节点。
+- **回路**：任意一条闭合路径，沿途电压降之和为零（`ΣU = 0`）。这是能量守恒在电路里的样子。
+- **元件**：先看两端元件，例如电阻。辨认它的两端分别落在哪个节点，再标出电压和电流的参考方向。
+
+软件工程师常犯的错是把原理图当「接线图」——其实同一张原理图可以对应一万种物理布局；反过来，面包板上横七竖八的杜邦线也可能只是同一张原理图的潦草实现。读图只看**连接关系**，不看位置。
+
+拿一支笔描线。遇到实心圆点就顺着所有分支走。现代原理图里，两根线十字交叉但没有圆点，通常各走各的。同名网络标签（例如两个 `3V3`）即使分散在图的两端，在同一作用域也表示相连。遇到 `R1` 或 `C1` 就停下，给另一侧换个颜色，这是两个不同的节点。
+
+另外，原理图里的**参考方向**是随手假设的：假设电流从左流向右，算出来是负数，说明实际方向反了，仅此而已，不是错误。
+
+## 2.2 串联与并联：两种基本组合
+
+<figure class="fig fig-pair-fig">
+<div class="pair">
+<div class="pair-pane abstract">
+<span class="pair-tag">抽象电路图</span>
+<svg viewBox="0 0 660 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="串联分压与并联分流的电路示意">
+  <text x="172" y="30" text-anchor="middle" class="big lb">串联：分压</text>
+  <text x="492" y="30" text-anchor="middle" class="big lb">并联：分流</text>
+  <line x1="36" y1="64" x2="310" y2="64" stroke="#151515" stroke-width="1.6"/>
+  <path d="M36 64V101 M36 115V150 M18 101H54 M26 115H46" stroke="#151515" stroke-width="2"/><text x="62" y="112" class="sml lb">U</text>
+  <line x1="310" y1="64" x2="310" y2="150" stroke="#151515" stroke-width="1.6"/>
+  <line x1="36" y1="150" x2="310" y2="150" stroke="#151515" stroke-width="1.6"/>
+  <rect x="82" y="50" width="58" height="28" fill="#fff" stroke="#151515" stroke-width="1.4"/>
+  <text x="111" y="69" text-anchor="middle" class="sml">R1</text>
+  <rect x="206" y="50" width="58" height="28" fill="#fff" stroke="#151515" stroke-width="1.4"/>
+  <text x="235" y="69" text-anchor="middle" class="sml">R2</text>
+  <text x="111" y="42" text-anchor="middle" class="sml mut">U1 ↓</text>
+  <text x="235" y="42" text-anchor="middle" class="sml mut">U2 ↓</text>
+  <text x="173" y="48" text-anchor="middle" class="sml acc">I →</text>
+  <circle cx="36" cy="64" r="4" fill="#0c5563"/>
+  <text x="24" y="56" class="sml acc">+</text>
+  <circle cx="36" cy="150" r="4" fill="#151515"/>
+  <text x="20" y="170" class="sml mut">−</text>
+  <text x="172" y="186" text-anchor="middle" class="sml">I 处处相等　U = U1 + U2</text>
+  <text x="172" y="206" text-anchor="middle" class="sml mut">U1 = U · R1 / (R1 + R2)　R = R1 + R2</text>
+
+  <line x1="352" y1="70" x2="548" y2="70" stroke="#151515" stroke-width="1.6"/>
+  <path d="M352 70V101 M352 115V150 M334 101H370 M342 115H362" stroke="#151515" stroke-width="2"/><text x="378" y="112" class="sml lb">U</text>
+  <g fill="#151515"><circle cx="440" cy="70" r="3.4"/><circle cx="440" cy="150" r="3.4"/></g>
+  <line x1="352" y1="150" x2="548" y2="150" stroke="#151515" stroke-width="1.6"/>
+  <line x1="440" y1="70" x2="440" y2="92" stroke="#151515" stroke-width="1.6"/>
+  <line x1="440" y1="120" x2="440" y2="150" stroke="#151515" stroke-width="1.6"/>
+  <line x1="548" y1="70" x2="548" y2="92" stroke="#151515" stroke-width="1.6"/>
+  <line x1="548" y1="120" x2="548" y2="150" stroke="#151515" stroke-width="1.6"/>
+  <rect x="411" y="92" width="58" height="28" fill="#fff" stroke="#151515" stroke-width="1.4"/>
+  <text x="440" y="111" text-anchor="middle" class="sml">R1</text>
+  <rect x="519" y="92" width="58" height="28" fill="#fff" stroke="#151515" stroke-width="1.4"/>
+  <text x="548" y="111" text-anchor="middle" class="sml">R2</text>
+  <text x="478" y="82" text-anchor="middle" class="sml acc">I1 ↓</text>
+  <text x="586" y="82" text-anchor="middle" class="sml acc">I2 ↓</text>
+  <circle cx="352" cy="70" r="4" fill="#0c5563"/>
+  <text x="490" y="186" text-anchor="middle" class="sml">U 处处相等　I = I1 + I2</text>
+  <text x="490" y="206" text-anchor="middle" class="sml mut">I1 = I · R2 / (R1 + R2)　1/R = 1/R1 + 1/R2</text>
+</svg>
+</div>
+<div class="pair-pane concrete">
+<span class="pair-tag">形象对照图</span>
+<svg viewBox="0 0 660 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="形象对照：串联像两级水轮依次吃落差，并联像粗细两条支管分水"><text x="168" y="16" class="sml lb" text-anchor="middle">串联：同一股水依次过两个轮子</text><text x="496" y="16" class="sml lb" text-anchor="middle">并联：同一落差，水分两路</text><line x1="330" y1="26" x2="330" y2="236" stroke="#b9b2a2" stroke-width="1" stroke-dasharray="4 4"/><rect x="43" y="38" width="94" height="21" rx="2" fill="#cfe6ea"/><line x1="43" y1="38" x2="137" y2="38" stroke="#9fc9d1" stroke-width="2"/><rect x="40" y="30" width="100" height="32" rx="3" fill="none" stroke="#6f6a5f" stroke-width="1.8"/><path d="M90 62 L90 220" fill="none" stroke="#86b6c0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 62 L90 220" fill="none" stroke="#cfe6ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 62 L90 220" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><g class="anim-spin"><circle cx="90" cy="122" r="15" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="90" y1="122" x2="102.0" y2="122.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="96.0" y2="132.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="84.0" y2="132.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="78.0" y2="122.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="84.0" y2="111.6" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="122" x2="96.0" y2="111.6" stroke="#0c5563" stroke-width="1.4"/><circle cx="90" cy="122" r="3.3" fill="#0c5563"/></g><g class="anim-spin"><circle cx="90" cy="190" r="15" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="90" y1="190" x2="102.0" y2="190.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="96.0" y2="200.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="84.0" y2="200.4" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="78.0" y2="190.0" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="84.0" y2="179.6" stroke="#0c5563" stroke-width="1.4"/><line x1="90" y1="190" x2="96.0" y2="179.6" stroke="#0c5563" stroke-width="1.4"/><circle cx="90" cy="190" r="3.3" fill="#0c5563"/></g><polygon points="0,0 -9.0,-6 -9.0,6" fill="#0c5563" transform="translate(90,154) rotate(90)"/><text x="114" y="120" class="sml lb">轮 A</text><text x="114" y="134" class="tiny mut">吃掉 1/3 落差</text><text x="114" y="188" class="sml lb">轮 B</text><text x="114" y="202" class="tiny mut">吃掉 2/3 落差</text><rect x="52" y="220" width="76" height="14" rx="2" fill="#cfe6ea" stroke="#9fc9d1" stroke-width="1"/><text x="44" y="36" class="tiny"></text><text x="168" y="250" class="sml acc" text-anchor="middle">水处处一样多 → 电流处处相等</text><rect x="433" y="38" width="94" height="21" rx="2" fill="#cfe6ea"/><line x1="433" y1="38" x2="527" y2="38" stroke="#9fc9d1" stroke-width="2"/><rect x="430" y="30" width="100" height="32" rx="3" fill="none" stroke="#6f6a5f" stroke-width="1.8"/><path d="M480 62 L480 86" fill="none" stroke="#86b6c0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M480 86 L560 86 L560 220" fill="none" stroke="#86b6c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M480 86 L420 86 L420 220" fill="none" stroke="#86b6c0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M560 86 L560 118" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M480 86 L560 86 L560 118" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><path d="M480 86 L420 86 L420 139" fill="none" stroke="#0c5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><path d="M560 174 L560 220" fill="none" stroke="#0c5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="anim-flow"/><path d="M560 174 L560 220" fill="none" stroke="#cfe6ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g class="anim-spin"><circle cx="560" cy="146" r="19" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="560" y1="146" x2="576.0" y2="146.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="571.3" y2="157.3" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="560.0" y2="162.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="548.7" y2="157.3" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="544.0" y2="146.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="548.7" y2="134.7" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="560.0" y2="130.0" stroke="#0c5563" stroke-width="1.4"/><line x1="560" y1="146" x2="571.3" y2="134.7" stroke="#0c5563" stroke-width="1.4"/><circle cx="560" cy="146" r="4.2" fill="#0c5563"/></g><g class="anim-spin"><circle cx="420" cy="150" r="11" fill="#fbfaf6" stroke="#0c5563" stroke-width="2"/><line x1="420" y1="150" x2="428.0" y2="150.0" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="424.0" y2="156.9" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="416.0" y2="156.9" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="412.0" y2="150.0" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="416.0" y2="143.1" stroke="#0c5563" stroke-width="1.4"/><line x1="420" y1="150" x2="424.0" y2="143.1" stroke="#0c5563" stroke-width="1.4"/><circle cx="420" cy="150" r="3.0" fill="#0c5563"/></g><polygon points="0,0 -10.5,-7 -10.5,7" fill="#0c5563" transform="translate(560,104) rotate(90)"/><polygon points="0,0 -7.5,-5 -7.5,5" fill="#0c5563" transform="translate(420,112) rotate(90)"/><text x="584" y="140" class="sml lb">轮 D</text><text x="584" y="155" class="tiny mut">粗管：水多</text><text x="438" y="146" class="sml lb">轮 C</text><text x="438" y="160" class="tiny mut">细管：水少</text><text x="494" y="110" class="sml lb acc" text-anchor="middle">落差相同</text><text x="494" y="124" class="tiny acc" text-anchor="middle">→ 并联电压相等</text><rect x="384" y="220" width="236" height="14" rx="2" fill="#cfe6ea" stroke="#9fc9d1" stroke-width="1"/><text x="494" y="250" class="sml acc" text-anchor="middle">电阻越小，分到的电流越多</text></svg>
+</div>
+</div>
+<figcaption>上图：串联分压、并联分流。下图用水管对照：串联像同一股水依次冲过两级水轮，总落差被两只轮子按「阻值」分掉，流量处处相同；并联像同一高度分出两条支管，落差相同（电压相等），粗管（电阻小）流得多、细管（电阻大）流得少。</figcaption>
+</figure>
+
+Table: 串并联速查与典型用法
+
+| 连接 | 电流 | 电压 | 等效电阻 | 你会在哪里见到 |
+|---|---|---|---|---|
+| 串联 | `I = I1 = I2` | `U = U1 + U2`，按阻值分压 | `R = R1 + R2` | LED 串限流电阻；多节电池串起来升压 |
+| 并联 | `I = I1 + I2`，按阻值反比分流 | `U = U1 = U2` | `1/R = 1/R1 + 1/R2` | 多块兼容 3.3 V 的模块并在同一对电源线上 |
+
+试着用刚才的画笔判断。R1 和 R2 中间只有一个节点，且没有第三条路，电流就只能依次经过两个电阻，这叫串联。两个电阻的两端都接到同一对节点，才叫并联。图上的长短两道横杠代表电池，长的一端为正极。
+
+**开路**相当于删掉一条边，断开的支路没有稳定电流，其他支路可能照常工作。**短路**相当于用一根低阻导线合并了两个本不相同的节点。若直接连接了电源两极，电流只受内阻、线阻和保护电路等限制。这个过程只在纸上推演。
+
+## 2.3 分压实战：从 5 V 信号取出 3 V
+
+假设上臂 R1 从输入连到中点，下臂 R2 从中点连到 GND。输出取中点相对 GND 的电压，也就是 R2 上的压降。中点暂时不带负载，先把两个串联电阻看成一只，再拆回来。
+
+> `I = U_in / (R1 + R2)`　→　`U_out = I × R2 = U_in × R2 / (R1 + R2)`
+
+若 R1 用 10 kΩ、R2 用 15 kΩ，输入高电平为 5 V，电流为 `5 V / 25 kΩ = 0.2 mA`，中点就是 `0.2 mA × 15 kΩ = 3.0 V`。记住分子是**下臂**。把两颗电阻交换，中点变成 2.0 V，对第 5 章的 ESP32 已不能保证读成高电平。
+
+:::sw 把接口验收写成上下界
+这个例子假设发送端带载时高电平在 4.75–5.25 V，两个电阻各有 ±1% 误差，接收端为已上电的高阻输入，两端共地。要让输出最低，取输入最低、上臂最大、下臂最小。反过来就是最高。
+
+- 下界 `4.75 × 14.85 / (10.10 + 14.85) ≈ 2.83 V`。
+- 上界 `5.25 × 15.15 / (9.90 + 15.15) ≈ 3.18 V`。
+
+这才有依据拿它和接收端的高电平门限、允许输入范围比。实物还要查低电平、漏电流、内部上下拉、瞬态和掉电时是否反向供电。标着「5 V」的模块未必保证输出 4.75 V。
+:::
+
+中点向外看的等效电阻是 `R1 ∥ R2 = 6 kΩ`（符号 ∥ 表示并联）。后级每抽走 10 µA，输出便降低约 `6 kΩ × 10 µA = 60 mV`。若导线与输入合计还有 10 pF 电容，时间常数约 60 ns，脉冲边沿就会变圆。分压适合慢速、单向、高阻信号，不能拿它给模块供电。双向 I2C 和高速 SPI 的方案见第 5 章。
+
+## 2.4 电容、RC 与时间常数
+
+电容储存电荷：`Q = C × U`。它最重要的脾气是**两端电压不能突变**：想让它电压升高，必须从外面灌电荷进去，而灌的速度受回路电阻限制。
+
+把一个 0 V 的电容经电阻接到 3.3 V，电容电压按指数上升：
+
+> `Uc(t) = 3.3 × (1 − e^(−t/RC))`
+
+`τ = R × C` 叫时间常数：经过 1τ 充到 63%，3τ 到 95%，5τ 到 99%，之后基本不再变化。
+
+<figure class="fig fig-pair-fig">
+<div class="pair">
+<div class="pair-pane abstract">
+<span class="pair-tag">抽象电路图</span>
+<svg viewBox="0 0 660 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RC 充电阶跃响应曲线">
+  <line x1="70" y1="200" x2="612" y2="200" stroke="#151515" stroke-width="1.4"/>
+  <line x1="70" y1="200" x2="70" y2="42" stroke="#151515" stroke-width="1.4"/>
+  <text x="487" y="220" text-anchor="end" class="sml mut">时间 t</text>
+  <text x="58" y="52" text-anchor="end" class="sml mut">Uc</text>
+  <line x1="70" y1="60" x2="600" y2="60" stroke="#8a8578" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="600" y="52" text-anchor="end" class="sml acc">最终值 3.3 V</text>
+  <line x1="70" y1="111.5" x2="170" y2="111.5" stroke="#8a8578" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="62" y="115" text-anchor="end" class="sml mut">63%</text>
+  <line x1="170" y1="111.5" x2="170" y2="200" stroke="#0c5563" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="170" y="218" text-anchor="middle" class="sml acc lb">τ = R·C</text>
+  <polyline points="70,200 95,169 120,145 145,126 170,111.5 220,91 270,79 320,71.5 370,67 470,62.6 570,61 600,60.6" fill="none" stroke="#0c5563" stroke-width="2.4"/>
+  <line x1="570" y1="61" x2="570" y2="200" stroke="#8a8578" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="570" y="218" text-anchor="middle" class="sml mut">5τ（99%）</text>
+  <circle cx="170" cy="111.5" r="4" fill="#0c5563"/>
+  <text x="330" y="150" class="sml mut">Uc(t) = 3.3 × (1 − e^(−t/RC))</text>
+</svg>
+</div>
+<div class="pair-pane concrete">
+<span class="pair-tag">形象对照图</span>
+<svg viewBox="0 0 660 246" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="下部细管连通恒水位水箱和水桶。两边液面越接近，经细管流入水桶的流量越小。">
+  <rect x="36" y="57" width="140" height="135" fill="#cfe6ea"/>
+  <rect x="320" y="107" width="110" height="85" fill="#cfe6ea"/>
+  <path d="M176 175 H320" stroke="#cfe6ea" stroke-width="14"/>
+  <path d="M36 36V192H176V182H320V192H430V36 M176 36V168H320V36" stroke="#151515" stroke-width="2" fill="none"/>
+  <path d="M36 57H176 M320 107H430" stroke="#0c5563" stroke-width="2"/>
+  <path d="M176 57H430 M176 107H320" stroke="#0c5563" stroke-dasharray="4 4"/>
+  <path d="M186 175H311" stroke="#0c5563" stroke-width="3" class="anim-flow"/>
+  <path d="M302 170l10 5-10 5Z" fill="#0c5563"/>
+  <path d="M248 60V105M243 65L248 60L253 65 M243 100L248 105L253 100" stroke="#0c5563" stroke-width="1.5" fill="none"/>
+  <g text-anchor="middle">
+    <text x="106" y="22" class="sml lb">恒水位水箱</text><text x="375" y="22" class="sml lb">水桶 = 电容 C</text>
+    <text x="106" y="87" class="big lb acc">3.3 V</text>
+    <text x="375" y="137" class="big lb acc">2.09 V</text>
+    <text x="248" y="125" class="sml lb">压差 1.21 V</text>
+    <text x="248" y="213" class="sml acc">细管 = 电阻 R</text>
+    <text x="248" y="232" class="tiny mut">水从下方流入，管口始终浸没</text>
+  </g>
+  <text x="464" y="47" class="sml lb">刚接通</text><text x="464" y="68" class="sml mut">右桶空，流量最大</text>
+  <text x="464" y="109" class="sml lb acc">经过 1τ（如图）</text><text x="464" y="130" class="sml mut">水位升至 63%</text>
+  <text x="464" y="171" class="sml lb">经过 5τ</text><text x="464" y="192" class="sml mut">接近齐平，流量很小</text>
+</svg>
+</div>
+</div>
+<figcaption>RC 充电曲线上 1τ 处的圆点，对应水桶水位升到约 63%。假设细管流量与液面高度差成正比，水桶截面积固定，那么每过一个 τ，距目标的差距都会缩小约 63%。</figcaption>
+</figure>
+
+这个「慢」在工程上就是**低通滤波**：突变信号被磨平。截止频率 `fc = 1 / (2πRC)`，高于它的成分被衰减。三个常见用途：
+
+- **消抖**：机械按键按下会抖动几毫秒到几十毫秒，RC 可以减小毛刺，还要配合有迟滞的输入或软件确认。
+- **去耦**：芯片电源脚旁放 0.1 µF 电容，给瞬间翻转提供本地电荷缓冲（第 3 章细讲）。
+- **滤波**：ADC 采样前衰减高频噪声。若改为串联电容、在电阻两端取输出，则变成高通。
+
+电容也有脾气：上电瞬间它像短路（容性浪涌，会把小电源拉塌）；电解电容有极性，反接会鼓包爆浆；陶瓷电容（MLCC）会随直流偏压掉容值——标 10 µF 的 0603 电容在 5 V 偏压下可能只剩一半，所以电源去耦不能只看标称值。
+
+:::tip 从一行代码读出时间常数
+`10 kΩ × 1 µF = 10 ms`。若输入在每个采样间隔内恒定，每 2 ms 更新一次 `y += (x - y) * alpha`，取 `alpha = 1 − exp(−2/10) ≈ 0.1813`。从零开始，输入跳到 3.3，第一次输出约 0.60，第五次约 2.09。这个点正好落在上图第一个 τ 处。
+:::
+
+## 2.5 交流、市电与跨步电压
+
+:::warn 本节只读图，不做市电实验
+本书的面包板、杜邦线和开发板只用在低压直流实验里。不要拆电源适配器或插座，不要用本书的测量方法去试市电。线路故障交给有资质的专业人员。
+:::
+
+中国大陆常见的单相交流供电标称 220 V、50 Hz。一个周期长 20 ms。220 V 是有效值，表示在相同电阻上产生与 220 V 直流相同的平均热功率。理想正弦波的峰值约 `220 × √2 ≈ 311 V`，实际线路还会有浪涌。
+
+火线 L 和零线 N 承担正常供电回路。保护地 PE 为故障电流提供通路，配合保护装置降低触电风险。零线也可能带危险电压，不能当作可触摸的「地」。
+
+断路器提供过流保护，漏电保护器（RCD）检测进出电流的差值。如果人体同时接触火线与零线，进出电流仍可能平衡，漏保不一定动作。[英国健康与安全执行局的说明](https://www.hse.gov.uk/electricity/faq.htm) 解释了这种保护的局限。
+
+高压线落地时另有一课。土壤靠水分和溶解的离子导电，本身有电阻率，故障电流从落地点向四周扩散，地面电位中间高、越远越低，形成一个「电位山包」：
+
+<figure class="fig">
+<svg viewBox="0 0 660 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="高压线落地时的地面电位分布与跨步电压">
+  <line x1="30" y1="152" x2="630" y2="152" stroke="#151515" stroke-width="1.4"/>
+  <line x1="120" y1="58" x2="120" y2="150" stroke="#151515" stroke-width="1.6"/>
+  <circle cx="120" cy="152" r="5" fill="#a62d1d"/>
+  <text x="120" y="44" text-anchor="middle" class="sml wrn lb">落地点</text>
+  <polyline points="120,62 140,76 160,90 180,101 200,110 230,120 260,127 300,133 350,138 420,142 500,145 620,147" fill="none" stroke="#a62d1d" stroke-width="2.2"/>
+  <text x="360" y="66" class="sml mut">地面电位：离落地点越远越低</text>
+  <text x="500" y="140" class="sml mut">≈ 0 V</text>
+  <ellipse cx="196" cy="152" rx="8" ry="3.5" fill="#151515"/>
+  <ellipse cx="258" cy="152" rx="8" ry="3.5" fill="#151515"/>
+  <circle cx="196" cy="110.5" r="3.5" fill="#0c5563"/>
+  <circle cx="258" cy="126.5" r="3.5" fill="#0c5563"/>
+  <line x1="286" y1="110.5" x2="286" y2="126.5" stroke="#0c5563" stroke-width="2.4"/>
+  <text x="296" y="123" class="sml acc lb">ΔU</text>
+  <text x="318" y="182" class="sml acc">跨步电压：两脚踩在两个电位上，腿成了负载</text>
+  <text x="330" y="208" text-anchor="middle" class="sml mut">看见落地电线，保持远离，在安全处报警并通知供电部门</text>
+</svg>
+<figcaption>地面不是等电位的「0 V 地板」：故障电流从落地点向四周扩散，两脚分开就会踩在电位差上。图中曲线只示意趋势，不能据此判断安全距离。</figcaption>
+</figure>
+
+看见掉落的电线，即使没有火花也按带电处理。别靠近、别触碰相连的物体，也不要上前拉人。提醒旁人远离，在安全处立即报警并通知供电部门。若已经误入附近，双脚保持贴近并贴地小步挪离，不要奔跑或单脚跳。参见 [BC Hydro 的落线安全示范](https://schools.bchydro.com/activities/safety/downed-power-line-demo)。
+
+:::note 两种「地」别混
+电子电路里的 GND 是信号和电源的参考点。保护地 PE 承担人身安全保护。两者在某些设备内部会相连。切勿拆掉仪器的保护地。
+:::
+
+:::lab 动手实验 · 用一只电阻拖低分压点
+只接电阻和万用表，不接任何 GPIO。准备带限流保护的 5 V 直流电源，1 kΩ 电阻两只、2 kΩ 与 100 kΩ 各一只。每次改线先断电。黑笔插 COM，红笔插 VΩ，始终用直流电压档。
+
+1. 断电搭好 `5 V → 1 kΩ → 中点 → 2 kΩ → GND`，上电量中点对 GND，预计 3.33 V。若只有 1.67 V，检查上下臂是否装反。
+2. 把另一只 1 kΩ 并在中点与 GND 之间。下臂变成 `2 kΩ ∥ 1 kΩ ≈ 0.667 kΩ`，中点降到 `5 × 0.667 / 1.667 ≈ 2.00 V`。
+3. 只把刚加的负载换成 100 kΩ，读数回到约 3.31 V。用实际测得的输入电压重算，看看误差是否变小。
+:::
+
+## 本章小结
+
+- 电路图只描述连接：节点等电位、回路压降和为零；位置不代表连接。
+- 串联分压 `U1 = U·R1/(R1+R2)`，并联分流 `I1 = I·R2/(R1+R2)`。
+- 电阻分压便宜但带不动负载、还会限制速度；双向总线和高速信号要用电平转换。
+- 电容电压不能突变，`τ = RC`；它同时是滤波器和「一阶低通」，与软件里的一阶平滑等价。
+- 市电 220 V 是有效值（峰值 311 V），保护接地和漏电保护防的是人身事故；落地电线可能使附近地面带电，保持远离、立即报警。
+
+**练习 2-1**　纸上估算，假设 GPIO 能在所需电流下保持 3.3 V。驱动一颗正向压降 2.0 V、目标电流 10 mA 的 LED，限流电阻取多大？若改用 5 V 电源呢？（参考答案见附录 C。）

@@ -1,0 +1,25 @@
+name: 报告勘误
+description: 指出错字、公式错误、接线矛盾、代码问题或失效链接。
+title: "【报告勘误】"
+labels: ["errata"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: 章节或页面链接
+      placeholder: "https://bichonworks.2winter.com/ch9"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 哪一处有误？
+      description: 请给出小节、图号、原文或代码片段，说明你发现的问题。请隐去个人信息。
+      placeholder: "第 9 章，面包板接线图中……"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 核对依据或复现条件
+      description: 可附数据手册、网页截图、板型、库版本或串口输出。有安全隐患时请直接说明，无需通电复现。

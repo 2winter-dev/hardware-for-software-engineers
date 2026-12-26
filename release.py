@@ -1,0 +1,209 @@
+"""Build, validate local navigation and package the reader with Arduino sketches."""
+import json
+import re
+from xml.etree import ElementTree as ET
+from html.parser import HTMLParser
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, unquote, urlsplit
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import build
+from template import site
+
+
+class Page(HTMLParser):
+    """Read actual links and IDs, ignoring JavaScript, CSS and sample code."""
+
+    def __init__(self, file, online=False):
+        super().__init__()
+        self.file = file
+        self.online = online
+        self.assets = []
+        self.meta = {}
+        self.h1_count = 0
+        self.canonical = []
+        self.ids = set()
+        self.links = []
+        self.feed(file.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            anchor = attrs["id"]
+            if anchor in self.ids:
+                raise ValueError(f"{self.file.name}: duplicate ID {anchor}")
+            self.ids.add(anchor)
+        if tag == "meta":
+            self.meta[attrs.get("name", attrs.get("property"))] = attrs.get("content")
+        if tag == "link":
+            if attrs.get("rel") == "canonical":
+                self.canonical.append(attrs["href"])
+            elif attrs.get("rel") in {"stylesheet", "icon", "preload"}:
+                self.assets.append(attrs["href"])
+        if tag == "h1":
+            self.h1_count += 1
+        if tag == "a":
+            self.links.append(attrs["href"])
+        if tag in ("script", "img") and "src" in attrs and not attrs["src"].startswith("data:"):
+            if not self.online:
+                raise ValueError(f"{self.file.name}: resource not embedded")
+            self.assets.append(attrs["src"])
+
+
+def check_contributions(name, page):
+    repo = build.REPOSITORY
+    if repo not in page.links:
+        raise ValueError(f"{name}: repository link missing")
+    if name == 'index.html':
+        return
+    forms = {'errata': 0, 'correction': 0, 'addition': 0}
+    edits = set()
+    for href in page.links:
+        if href.startswith(repo + '/issues/new?'):
+            params = parse_qs(urlsplit(href).query, strict_parsing=True)
+            label = params['labels'][0]
+            if (label not in forms or params['template'] != [label + '.yml']
+                    or params['page'] != [site.ORIGIN + site.path(name)] or not params['title'][0]):
+                raise ValueError(f"{name}: malformed issue URL {href}")
+            forms[label] += 1
+        elif href.startswith(repo + '/edit/main/content/'):
+            source = build.CONTENT / unquote(href.rsplit('/', 1)[1])
+            meta, _ = build.parse_meta(source.read_text())
+            if meta.get("anchor", "ch" + meta.get("num", "")) != Path(name).stem:
+                raise ValueError(f"{name}: wrong source {source}")
+            edits.add(source)
+    if set(forms.values()) != {2} or (not name.startswith('part-') and len(edits) != 1):
+        raise ValueError(f"{name}: check contribution menu and footer")
+
+
+def check_pages(directory, stats, online=False):
+    pages = {p.name: Page(p, online) for p in directory.glob("*.html") if p.name != "404.html"}
+    routes = {site.path(f): f for f in pages}
+    if len(pages) != stats["pages"]:
+        raise ValueError("Unexpected page count")
+    for name, page in pages.items():
+        check_contributions(name, page)
+        for href in page.links:
+            link = urlsplit(href)
+            if link.scheme or href in ("OFL.txt", "LICENSE.txt"):
+                continue
+            dest = routes.get(link.path) if online else link.path
+            target = pages.get(dest if link.path else name)
+            if not target or (link.fragment and link.fragment not in target.ids):
+                raise ValueError(f"{name}: missing {href}")
+        if re.fullmatch(r"ch\d+\.html", name):
+            num = int(name[2:-5])
+            if "exercise" not in page.ids or f"answer-{num}" not in pages["appendix-c.html"].ids:
+                raise ValueError(f"{name}: missing exercise or solution")
+            if (num in build.LABS) != ("lab" in page.ids):
+                raise ValueError(f"{name}: lab index out of sync")
+    return pages
+
+
+def sketches():
+    result = {}
+    pattern = r'^```cpp title="([a-zA-Z0-9_]+)\.ino"\n(.*?)^```'
+    for file in sorted(build.CONTENT.glob("*.md")):
+        for name, source in re.findall(pattern, file.read_text(encoding="utf-8"), re.M | re.S):
+            if name in result or "void setup(" not in source or "void loop(" not in source:
+                raise ValueError(f"{file.name}: check {name}.ino")
+            result[name] = (int(file.name[:2]), source)
+    return result
+
+
+def check_website(directory, stats):
+    pages = check_pages(directory, stats, online=True)
+    urls = {site.ORIGIN + site.path(f) for f in pages}
+    loc = ET.parse(directory / "sitemap.xml").findall(".//{%s}loc" % site.SITEMAPS)
+    if len(loc) != len(pages) or {e.text for e in loc} != urls:
+        raise ValueError("Sitemap does not match published URLs")
+    if "Sitemap: " + site.ORIGIN + "/sitemap.xml" not in (directory / "robots.txt").read_text():
+        raise ValueError("Missing sitemap directive")
+    titles, descriptions = set(), set()
+    for f, page in pages.items():
+        text = page.file.read_text()
+        title = re.findall(r"<title>(.*?)</title>", text)
+        desc = page.meta["description"]
+        url = site.ORIGIN + site.path(f)
+        if len(title) != 1 or not title[0] or not desc or title[0] in titles or desc in descriptions:
+            raise ValueError(f"{f}: title/description missing or duplicated")
+        titles.add(title[0])
+        descriptions.add(desc)
+        if page.h1_count != 1 or page.canonical != [url] or 'noindex' in page.meta["robots"]:
+            raise ValueError(f"{f}: check heading, canonical and robots")
+        if page.meta["og:url"] != url or page.meta["og:description"] != desc or page.meta["og:image"] != site.IMAGE:
+            raise ValueError(f"{f}: social metadata does not match")
+        graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', text)[1])["@graph"]
+        data = next(n for n in graph if n["@type"] == "WebPage")
+        if data["url"] != url or data["description"] != desc:
+            raise ValueError(f"{f}: structured data does not match")
+        if f != 'index.html':
+            crumbs = [c["item"] for c in data["breadcrumb"]["itemListElement"]]
+            if crumbs[0] != site.ORIGIN + '/' or crumbs[-1] != url or set(crumbs) - urls:
+                raise ValueError(f"{f}: invalid breadcrumb")
+        for src in page.assets + [urlsplit(site.IMAGE).path]:
+            if not src.startswith('/') or not (directory / src[1:]).is_file():
+                raise ValueError(f"{f}: missing resource {src}")
+    print(f"verified {len(urls)} canonical URLs, metadata, links and assets · {site.OUTPUT}")
+
+
+def release():
+    for label in ['errata', 'correction', 'addition']:
+        form = (build.ROOT / '.github' / 'ISSUE_TEMPLATE' / (label + '.yml')).read_text()
+        if f'labels: ["{label}"]' not in form or 'id: page' not in form:
+            raise ValueError(f"{label}: form must support page URLs and matching label")
+    with TemporaryDirectory(dir=build.ROOT) as tmp:
+        web = Path(tmp) / "site"
+        web.mkdir()
+        stats = build.build(web)
+        pages = check_pages(build.DIST, stats)
+        check_website(web, stats)
+        if site.OUTPUT.exists():
+            site.OUTPUT.rename(Path(tmp) / "previous")
+        web.rename(site.OUTPUT)
+    examples = sketches()
+    edition = build.BOOK["edition"].split()[-1]
+    folder = "Hardware-for-Software-Engineers-" + edition
+    out = build.ROOT.parent / "output"
+    out.mkdir(exist_ok=True)
+    filename = out / f"硬件入门小册子-{edition}.zip"
+    note = f"""{build.BOOK['title']} · {edition}
+{build.BOOK['authors']} 共同创作 · 比熊工坊
+
+解压整个目录，用浏览器打开 index.html。正文、全书搜索和互动实验可以离线使用。
+从各章的「勘误与补充」可在 GitHub 参与修订，需要联网。
+作者与贡献指南见 {build.REPOSITORY} 。
+首次阅读可以从前言开始。按 / 搜索全书，按 Esc 关闭面板。模型无法显示时使用平面图。
+把这个目录完整保留在同一位置。浏览器按来源保存笔记，迁移之前先导出 JSON。
+
+随书 Arduino 草图
+先读第 9–11 章，核对板型、供电、限流和接线。换线前先断电并确认无残压。
+每份草图独立打开，使用经典 ESP32 DevKitC V4（WROOM-32 系列），Arduino-ESP32 3.x。
+第 13、15 章需要 Pololu 的 VL53L0X 1.3.1。板卡包、库与 IDE 需另行安装。
+草图经过模拟接口测试，未在 ESP32 开发板上验证。上传前确认允许覆盖现有程序。
+"""
+    for name, (num, _) in examples.items():
+        note += f"第 {num} 章    examples/{name}/{name}.ino\n"
+    note += "\n正文和原作插图按 CC BY-SA 4.0 共享。示例代码许可见 examples/LICENSE.txt。\n"
+    note += "阅读器及构建工具的 MIT 许可见 LICENSE.txt。字体许可见 OFL.txt。Three.js 的 MIT 许可内嵌在含三维模型的章节。\n"
+    with TemporaryDirectory(dir=out) as tmp:
+        archive = Path(tmp) / filename.name
+        with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
+            for file in [*sorted(pages), "OFL.txt"]:
+                z.write(build.DIST / file, f"{folder}/{file}")
+            z.writestr(f"{folder}/README.txt", note)
+            z.write(build.ROOT / "LICENSE", f"{folder}/LICENSE.txt")
+            z.write(build.ROOT / "assets" / "examples-MIT.txt", f"{folder}/examples/LICENSE.txt")
+            for name, (_, code) in examples.items():
+                z.writestr(f"{folder}/examples/{name}/{name}.ino", code)
+        with ZipFile(archive) as z:
+            if z.testzip() is not None:
+                raise ValueError("Archive failed verification")
+        archive.replace(filename)
+    print(f"verified {len(pages)} pages, {len(examples)} sketches · {filename}")
+
+
+if __name__ == "__main__":
+    release()

@@ -1,0 +1,33 @@
+<svg class="engraving" viewBox="0 0 600 464" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="木刻版比熊犬，四周是电阻、二极管、脉冲与电路走线">
+  <g stroke="currentColor" stroke-width="1.2" fill="none" opacity=".55">
+    <path d="M42 61h14m-7-7v14m452-22h12m-6-6v12M75 412h12m-6-6v12m464-22h14m-7-7v14M37 202h12m-6-6v12M565 162h12m-6-6v12"/>
+    <circle cx="305" cy="215" r="200" stroke-dasharray="2 7" opacity=".62"/>
+    <circle cx="305" cy="215" r="167" stroke-dasharray="3 9" opacity=".5"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7">
+    <path d="M105 122V77l23-23h36M89 124V77l36-36h52M73 90V73l45-45h61" opacity=".65"/>
+    <circle cx="105" cy="126" r="4"/><circle cx="89" cy="128" r="4"/><circle cx="73" cy="94" r="4"/>
+    <path d="M335 76h34v-35h44v35h44v-35h22" stroke-width="2"/>
+    <path d="M335 76H493M369 32v55m44-55v55" stroke-dasharray="3 4" opacity=".5" stroke-width="1"/>
+    <circle cx="336" cy="76" r="2.6" fill="currentColor"/>
+    <path d="M317 137h106l26-26h95m-194 39h80l26-26h54" opacity=".65"/>
+    <circle cx="549" cy="111" r="4"/><circle cx="515" cy="124" r="4"/>
+    <path d="M435 252h54l34-34h47m-129 48h54l34-34h23m-107 48h60l33-33h37" opacity=".67"/>
+    <circle cx="574" cy="218" r="4"/><circle cx="556" cy="232" r="4"/><circle cx="579" cy="247" r="4"/>
+    <path d="M420 333h82l31-31h24v25m-15 0h30m-30 8h30m-15 0v31m-12 0h24m-20 5h16m-12 5h8"/>
+    <path d="M95 249h61l18 18h45M95 263h55l19 19h49M130 190H79l-14-14H21" opacity=".55"/>
+    <circle cx="17" cy="176" r="4"/>
+    <path d="M94 231h60M94 231H54v28l-7 4 14 7-14 7 14 7-14 7 7 4v35h59v49m-13 0h26m-21 5h16m-12 5h8"/>
+    <circle cx="95" cy="231" r="3.2" fill="currentColor"/>
+    <circle cx="95" cy="249" r="3.2"/><circle cx="95" cy="263" r="3.2"/>
+    <path d="M17 330h37m0 0v30m-10 0h20m-17 5h14m-11 5h8"/>
+    <circle cx="14" cy="330" r="3.3"/><circle cx="54" cy="330" r="3.3" fill="currentColor"/>
+  </g>
+  <g font-size="14" fill="currentColor" font-family="Menlo,monospace">
+    <text x="31" y="220">3.3V</text><text x="73" y="297">R1</text><text x="28" y="390">GND</text>
+    <text x="518" y="344">C1</text><text x="496" y="80">PWM</text>
+  </g>
+  <g class="signal" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="1 185">
+    <path d="M544 111h-95l-26 26H292M435 252h54l34-34h47M95 263h55l19 19h49M105 122V77l23-23h36"/>
+  </g>
+</svg>

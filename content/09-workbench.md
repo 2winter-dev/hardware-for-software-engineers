@@ -1,0 +1,1006 @@
+<!--meta
+part: III
+part_cn: 三
+part_title: 工具与实操
+part_intro: 前面两部分都在讲「是什么」，从这里开始讲「怎么做」。先把工作台和防烧体系搭起来，再挑一块开发板认一遍，然后拿一块陌生硬件、一个传感器、一颗舵机完整走一遍 bring-up。这一部分是全书的动手区，所有概念都要在这里落到你的手上。
+num: 9
+title: 工作台
+subtitle: 工具、面包板与「硬件 IDE」
+lead: 软件工程师有编辑器、终端和调试器；硬件工程师也有自己的一套「IDE」——万用表是 print，逻辑分析仪是 tcpdump，可调电源是带限流的沙箱，面包板是草稿纸。工具不用贵，但要会用，而且要知道每一样在替你回答什么问题。
+goals: 列出点亮第一颗灯所需的零件 | 知道万用表红笔该插哪个孔，能用电压档推算电流 | 用一个电阻验证 CV 与 CC 的切换 | 看懂面包板的节点，按孔位搭出可复测的 LED 回路
+seo_title: 面包板接线与万用表使用入门
+description: 旋转三维面包板，查看内部金属夹，判断相邻两孔是否相通。跟着接线图搭出 LED 回路，用万用表核对三个点的电压，推算流过电阻的电流。
+-->
+
+## 9.1 第一张采购单
+
+第一次实验的目标很小。让一颗红灯亮起来，然后证明流过它的电流大约是 6 mA。先借到或买到第一行的工具，以后按要回答的问题添置。
+
+Table: 按问题配工具
+
+| 眼前的问题 | 需要什么 | 如何验收 |
+|---|---|---|
+| 怎么点亮、测准第一颗灯？ | 数字万用表、面包板、跳线、直插红 LED、220 Ω 与 1 kΩ 电阻各一只（1/4 W）、能预设毫安级限流的直流稳压电源 | 能设置 3.30 V、10 mA，表笔能稳稳夹到测试点 |
+| 怎么让代码控制它？ | 已焊排针的 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Micro-USB 数据线、母对公跳线 | 电脑出现新串口，第 11 章用原来的灯 |
+| 为什么设备不应答？ | 支持 3.3 V 逻辑的分析仪，必要时借示波器 | 先能解出字节，再看边沿和供电 |
+| 怎么把原型装进机壳？ | 匹配的连接器、压接工具、热缩管，按需添焊台和排烟设备 | 接头有固定，轻拉不掉，裸线绝缘 |
+
+:::warn 只在低压直流工作台练习
+以下操作限于已知、隔离的低压直流输出。不要测墙插、拆适配器、接裸锂电池或把实验线接上市电。手头没有可预设小电流的电源，就先做 9.4 的断电测通断，再走第 11 章 USB 供电的外接灯路线。
+:::
+
+## 9.2 万用表：先看插孔，再看旋钮
+
+黑笔接 **COM**，红笔平时住在 **VΩ**。切到直流电压（V⎓），手动量程表选高于待测值的一档，例如测 3.3 V 选 20 V。屏幕显示的是「红笔电位减黑笔电位」；把黑笔固定在 GND，红笔每移动一次，就相当于打印一个变量。
+
+左图中探针搭在电阻两端，原来的线都还在。中图中拆掉了一段线，表成了电流必须经过的一站。右图中电阻已从回路取下，测试电流由表自己提供。
+
+<figure class="fig">
+<svg viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="万用表电压档、电流档、欧姆档的接法对比">
+  <text x="108" y="26" text-anchor="middle" class="sml lb">电压档 V：并联</text>
+  <text x="320" y="26" text-anchor="middle" class="sml lb">电流档 A：串联</text>
+  <text x="534" y="26" text-anchor="middle" class="sml lb">欧姆档 Ω：断电测</text>
+  <line x1="220" y1="44" x2="220" y2="160" stroke="#ddd6c8"/>
+  <line x1="426" y1="44" x2="426" y2="160" stroke="#ddd6c8"/>
+  <rect x="28" y="80" width="44" height="34" rx="3" fill="#e9f0ee" stroke="#0c5563"/>
+  <text x="50" y="101" text-anchor="middle" class="sml">3.3V</text>
+  <line x1="72" y1="90" x2="104" y2="90" stroke="#151515" stroke-width="1.5"/>
+  <rect x="104" y="78" width="40" height="24" fill="#fff" stroke="#151515" stroke-width="1.4"/>
+  <text x="124" y="95" text-anchor="middle" class="sml">R</text>
+  <line x1="144" y1="90" x2="188" y2="90" stroke="#151515" stroke-width="1.5"/>
+  <line x1="188" y1="90" x2="188" y2="132" stroke="#151515" stroke-width="1.5"/>
+  <line x1="72" y1="132" x2="188" y2="132" stroke="#151515" stroke-width="1.5"/>
+  <line x1="72" y1="114" x2="72" y2="132" stroke="#151515" stroke-width="1.5"/>
+  <line x1="104" y1="90" x2="104" y2="64" stroke="#0c5563" stroke-width="1.4"/>
+  <line x1="144" y1="90" x2="144" y2="64" stroke="#0c5563" stroke-width="1.4"/>
+  <line x1="104" y1="64" x2="114" y2="56" stroke="#0c5563" stroke-width="1.4"/>
+  <line x1="144" y1="64" x2="134" y2="56" stroke="#0c5563" stroke-width="1.4"/>
+  <circle cx="124" cy="46" r="13" fill="#fff" stroke="#0c5563" stroke-width="1.5"/>
+  <text x="124" y="50" text-anchor="middle" class="sml acc lb">V</text>
+
+  <rect x="238" y="80" width="44" height="34" rx="3" fill="#e9f0ee" stroke="#0c5563"/>
+  <text x="260" y="101" text-anchor="middle" class="sml">3.3V</text>
+  <line x1="282" y1="90" x2="294" y2="90" stroke="#151515" stroke-width="1.5"/>
+  <circle cx="310" cy="90" r="15" fill="#fff" stroke="#0c5563" stroke-width="1.5"/>
+  <text x="310" y="95" text-anchor="middle" class="sml acc lb">A</text>
+  <line x1="325" y1="90" x2="352" y2="90" stroke="#151515" stroke-width="1.5"/>
+  <rect x="352" y="78" width="40" height="24" fill="#fff" stroke="#151515" stroke-width="1.4"/>
+  <text x="372" y="95" text-anchor="middle" class="sml">R</text>
+  <line x1="392" y1="90" x2="414" y2="90" stroke="#151515" stroke-width="1.5"/>
+  <line x1="414" y1="90" x2="414" y2="132" stroke="#151515" stroke-width="1.5"/>
+  <line x1="282" y1="132" x2="414" y2="132" stroke="#151515" stroke-width="1.5"/>
+  <line x1="282" y1="114" x2="282" y2="132" stroke="#151515" stroke-width="1.5"/>
+
+  <line x1="462" y1="90" x2="494" y2="90" stroke="#151515" stroke-width="1.5"/>
+  <rect x="494" y="78" width="46" height="24" fill="#fff" stroke="#151515" stroke-width="1.4"/>
+  <text x="517" y="95" text-anchor="middle" class="sml">R</text>
+  <line x1="540" y1="90" x2="572" y2="90" stroke="#151515" stroke-width="1.5"/>
+  <circle cx="462" cy="90" r="3" fill="#151515"/><circle cx="572" cy="90" r="3" fill="#151515"/>
+  <line x1="494" y1="78" x2="494" y2="62" stroke="#0c5563" stroke-width="1.4"/>
+  <line x1="540" y1="78" x2="540" y2="62" stroke="#0c5563" stroke-width="1.4"/>
+  <line x1="494" y1="62" x2="508" y2="52" stroke="#0c5563" stroke-width="1.4"/>
+  <line x1="540" y1="62" x2="526" y2="52" stroke="#0c5563" stroke-width="1.4"/>
+  <circle cx="517" cy="44" r="13" fill="#fff" stroke="#0c5563" stroke-width="1.5"/>
+  <text x="517" y="48" text-anchor="middle" class="sml acc lb">Ω</text>
+
+  <text x="108" y="170" text-anchor="middle" class="sml mut">常见 10 MΩ，取电流很小</text>
+  <text x="320" y="170" text-anchor="middle" class="sml mut">内阻很小，严禁跨接电源两端</text>
+  <text x="534" y="170" text-anchor="middle" class="sml mut">表内电池供电；被测电路必须断电</text>
+</svg>
+<figcaption>万用表三个基本档位的接法：电压并联、电流串联、电阻断电测。接法错了轻则读数荒唐，重则烧表内保险丝甚至烧表。二极管档与蜂鸣档原理同欧姆档，只是换成了读压降或判断通断。</figcaption>
+</figure>
+
+Table: 万用表各档速查
+
+| 功能 | 红笔插孔 | 接法 | 读数怎么解释 |
+|---|---|---|---|
+| 直流电压 V | VΩ | 带电并联 | 负数表示红笔所在点电位更低，先复核极性 |
+| 直流电流 A | 对应的电流孔 | 断电接入，串联后通电读数 | 量的是这一个分支，表自身会引入压降 |
+| Ω / 蜂鸣 | VΩ | 断电、确认无残压后测 | 响表示低于本表阈值。要量单只电阻，至少抬起一脚 |
+| 二极管 | 按表上二极管标记 | 断电，单测元件，通常红笔接阳极 | 读正向压降。OL 表示超量程或未导通，表的测试电压也可能点不亮 LED |
+
+:::warn 电流档多一道收尾动作
+测电流前先查本表手册，确认保险丝完好、插孔和量程能承受预期峰值，并遵守测量时限。断电后接好，先用合适的大量程。测完断电，撤下表笔，**立刻把红笔插回 VΩ、旋钮回到直流电压档**。只要红笔还插在电流孔，就绝不跨接电源或元件。
+:::
+
+:::tip 蜂鸣一声，能证明短路吗？
+把两支表笔的笔尖碰一下，记下读数，分开后应显示开路（常见为 OL）。先用这个动作自检。测断开所有电源且无残压的电路板时，输入电容可能先让表响一下，随后阻值升高。若稳定在接近两表笔相碰的读数，就暂停上电、分段查线。没有响声也不能证明极性、电压都正确。
+:::
+
+## 9.3 可调电源：CV 与 CC 是两道上限
+
+给普通电阻供电时，先算它在设定电压下要取多少电流。没碰到电流上限，电源就维持设定电压，面板亮 **CV**（恒压）。若负载想取更多，支持连续恒流的电源会降低输出电压，让电流保持在上限，面板亮 **CC**（恒流）。有些机型启用过流保护 OCP 后会直接关断，要看说明书。
+
+图中横轴是电流，纵轴是电压。从左往右走，水平段代表电压不变；到了拐点，再加重负载，工作点只能沿竖线往下移。
+
+<figure class="fig">
+<svg viewBox="0 0 660 196" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="电源 CV 与 CC 输出特性">
+  <line x1="70" y1="160" x2="610" y2="160" stroke="#151515" stroke-width="1.4"/>
+  <line x1="70" y1="160" x2="70" y2="36" stroke="#151515" stroke-width="1.4"/>
+  <text x="600" y="180" text-anchor="end" class="sml mut">电流 I</text>
+  <text x="58" y="44" text-anchor="end" class="sml mut">电压 U</text>
+  <line x1="70" y1="64" x2="330" y2="64" stroke="#0c5563" stroke-width="3"/>
+  <line x1="330" y1="64" x2="330" y2="156" stroke="#a62d1d" stroke-width="3"/>
+  <line x1="330" y1="64" x2="600" y2="64" stroke="#8a8578" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="330" y1="160" x2="330" y2="64" stroke="#a62d1d" stroke-width="0.8" stroke-dasharray="2 3"/>
+  <circle cx="200" cy="64" r="4.5" fill="#0c5563"/>
+  <text x="200" y="52" text-anchor="middle" class="sml acc">正常负载点（CV）</text>
+  <text x="150" y="90" text-anchor="middle" class="sml acc lb">CV 段：电压钉在 5.00 V</text>
+  <text x="188" y="121" text-anchor="middle" class="sml wrn lb">CC 段：电流钉在限流值</text>
+  <text x="188" y="139" text-anchor="middle" class="sml mut">电压被主动拉低来压住电流</text>
+  <text x="338" y="96" class="sml wrn">短路：U ≈ 0 V</text>
+  <text x="338" y="112" class="sml wrn">I = CC 设定值</text>
+  <text x="338" y="140" class="tiny mut">“电压掉、电流顶住”就是 CC 在干活</text>
+</svg>
+<figcaption>CV/CC 输出特性：正常负载落在水平段（恒压）；一旦过载或短路，工作点掉到竖直段（恒流），电源主动降压保电流。看到电压突然塌下去，先关输出。</figcaption>
+</figure>
+
+:::lab 把同一个电阻测两次
+只用额定功率 1/4 W 的 1 kΩ 电阻。此处用 5 V 方便心算，**开发板和 LED 都不接**。先关输出，按仪器手册用预设功能设 5.00 V、10 mA。若仪器不支持这些低电流设置，就在纸上算，切勿用导线短接输出试探。
+
+1. 空载开启输出，用直流电压档复核输出电压及极性，关输出，等电压回落后接入电阻。
+2. 开输出。预计 5 V / 1000 Ω = 5 mA，低于 10 mA，亮 CV。电阻消耗约 25 mW。
+3. 关输出，预设改为 3 mA，再开输出。预计亮 CC，电阻两端只有 0.003 A × 1000 Ω = 3 V。用电压档验证。
+4. 关输出，确认无残压，取下电阻。把预设置回下一实验的 3.30 V、10 mA。
+:::
+
+CC 只能限制这一路电源持续送出的电流。它有响应时间，输出电容还会放电，也挡不住接错的 5 V 信号。**未知原因进入 CC 就关输出排查**，不要靠加大限流值强行启动。
+
+## 9.4 面包板：先找节点，再插元件
+
+把面包板转到与图相同的方向，字母从上往下，数字从左往右。这里把 a 行、第 4 列的孔写成 `a4`。板子转了方向，连通关系照旧。
+
+1. 上半区 `a4` 到 `e4` 五孔连通，下面的 `f4` 到 `j4` 又是一个节点。
+2. 中槽把两组隔开。`e4` 与 `f4` 看着很近，铜片却没挨上。
+3. 带 +、− 的长条叫电源轨，通常沿长边连通，可能中途分段。上、下两组各自独立。**印着 + 的轨本身没有电压**。
+
+<figure class="fig">
+<svg viewBox="0 0 720 566" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="面包板内部连通示意：同列五孔连通、中槽分隔、电源轨横向连通">
+<rect x="28" y="30" width="664" height="424" rx="10" fill="#f1ece0" stroke="#c9c0ae" stroke-width="1.4"/>
+<rect x="207" y="106" width="26" height="114" rx="7" fill="#0c5563" opacity="0.16"/>
+<line x1="220" y1="116" x2="220" y2="212" stroke="#0c5563" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="447" y="258" width="26" height="114" rx="7" fill="#b8860b" opacity="0.22"/>
+<line x1="460" y1="268" x2="460" y2="364" stroke="#8a6508" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="82" y="49" width="556" height="18" rx="4" fill="#f7e3de"/>
+<line x1="80" y1="58" x2="640" y2="58" stroke="#a62a1d" stroke-width="2"/>
+<circle cx="100" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<rect x="82" y="71" width="556" height="18" rx="4" fill="#dfeeeb"/>
+<line x1="80" y1="80" x2="640" y2="80" stroke="#0c5563" stroke-width="2"/>
+<circle cx="100" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<rect x="82" y="389" width="556" height="18" rx="4" fill="#dfeeeb"/>
+<line x1="80" y1="398" x2="640" y2="398" stroke="#0c5563" stroke-width="2"/>
+<circle cx="100" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<rect x="82" y="411" width="556" height="18" rx="4" fill="#f7e3de"/>
+<line x1="80" y1="420" x2="640" y2="420" stroke="#a62a1d" stroke-width="2"/>
+<circle cx="100" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="70" y="62" text-anchor="end" class="sml lb" fill="#a62a1d">+</text>
+<text x="70" y="84" text-anchor="end" class="sml lb" fill="#0c5563">−</text>
+<text x="70" y="402" text-anchor="end" class="sml lb" fill="#0c5563">−</text>
+<text x="70" y="424" text-anchor="end" class="sml lb" fill="#a62a1d">+</text>
+<rect x="78" y="224" width="564" height="32" fill="#e6dfcf"/>
+<line x1="78" y1="240" x2="425" y2="240" stroke="#b9b2a2" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="76" y="119.5" text-anchor="end" class="mono tiny mut">a</text>
+<circle cx="100" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="143.5" text-anchor="end" class="mono tiny mut">b</text>
+<circle cx="100" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="167.5" text-anchor="end" class="mono tiny mut">c</text>
+<circle cx="100" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="191.5" text-anchor="end" class="mono tiny mut">d</text>
+<circle cx="100" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="215.5" text-anchor="end" class="mono tiny mut">e</text>
+<circle cx="100" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="271.5" text-anchor="end" class="mono tiny mut">f</text>
+<circle cx="100" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="295.5" text-anchor="end" class="mono tiny mut">g</text>
+<circle cx="100" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="319.5" text-anchor="end" class="mono tiny mut">h</text>
+<circle cx="100" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="343.5" text-anchor="end" class="mono tiny mut">i</text>
+<circle cx="100" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="367.5" text-anchor="end" class="mono tiny mut">j</text>
+<circle cx="100" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="100" y="102" text-anchor="middle" class="mono tiny mut">1</text>
+<text x="140" y="102" text-anchor="middle" class="mono tiny mut">2</text>
+<text x="180" y="102" text-anchor="middle" class="mono tiny mut">3</text>
+<text x="220" y="102" text-anchor="middle" class="mono tiny mut">4</text>
+<text x="260" y="102" text-anchor="middle" class="mono tiny mut">5</text>
+<text x="300" y="102" text-anchor="middle" class="mono tiny mut">6</text>
+<text x="340" y="102" text-anchor="middle" class="mono tiny mut">7</text>
+<text x="380" y="102" text-anchor="middle" class="mono tiny mut">8</text>
+<text x="420" y="102" text-anchor="middle" class="mono tiny mut">9</text>
+<text x="460" y="102" text-anchor="middle" class="mono tiny mut">10</text>
+<text x="500" y="102" text-anchor="middle" class="mono tiny mut">11</text>
+<text x="540" y="102" text-anchor="middle" class="mono tiny mut">12</text>
+<text x="580" y="102" text-anchor="middle" class="mono tiny mut">13</text>
+<text x="620" y="102" text-anchor="middle" class="mono tiny mut">14</text>
+<text x="590" y="245" text-anchor="end" class="sml mut">中间凹槽：上下两半互不相通</text>
+<line x1="620" y1="58" x2="620" y2="34" stroke="#a62a1d" stroke-width="1.2" stroke-dasharray="2 2"/>
+<text x="676" y="44" text-anchor="end" class="tiny lb" fill="#a62a1d">电源轨</text>
+<text x="676" y="24" text-anchor="end" class="tiny mut">本图上方的 + 轨、− 轨各是一个节点</text>
+<rect x="34" y="475" width="18" height="14" rx="3" fill="#0c5563" opacity="0.22"/>
+<text x="60" y="486" class="sml"><tspan class="lb">a–e 这一列</tspan>：铜片把 5 个孔连成<tspan class="lb acc">同一个节点</tspan>。</text>
+<rect x="34" y="497" width="18" height="14" rx="3" fill="#e6dfcf" stroke="#b9b2a2"/>
+<text x="60" y="508" class="sml"><tspan class="lb">中间凹槽</tspan>：隔开上半区与下半区。黄色列的 f–j 也连通。</text>
+<rect x="34" y="519" width="18" height="14" rx="3" fill="#dfeeeb" stroke="#0c5563" stroke-width="0.8"/>
+<text x="60" y="530" class="sml"><tspan class="lb">上下电源轨</tspan>：各轨独立。实物可能中途分段，断电后用蜂鸣档确认。</text>
+<text x="60" y="552" class="sml mut">口诀：<tspan class="lb">竖着通、横着不通（电源轨除外）、槽两边不通。</tspan></text>
+</svg>
+<figcaption>同一块面包板里有两种方向的铜片。先沿着青色列找遍五个孔，再试着找出黄色列和上方两条电源轨的边界。</figcaption>
+</figure>
+
+:::lab 第一次测通断，先别接电源
+拿一块空板，两根跳线分别插进要比较的两个孔，表笔碰跳线的另一头。别硬把粗表笔塞进面包板，弹片会被撑松。
+
+1. 测 `a4 ↔ e4`，应响。只把第二根移到 `a5`，应不响。
+2. 测 `e4 ↔ f4`，应不响。再测 `f4 ↔ j4`，应响。
+3. 分别测上方 + 轨两端、− 轨两端，再测 + 与 −。若某条轨两端不通，找出断点，把本次接线全部放在同一段内。若两轨互通，先排查。
+:::
+
+### 第一个回路，三处测点
+
+先在纸上写成 `3.3 V → 220 Ω → 红 LED → GND`。电阻与 LED 之间那一点需要一个独立节点，就给它第 8 列。左右再各留一列给电源和地。下面是这行「代码」在面包板上的展开。
+
+<figure class="fig">
+<svg viewBox="0 0 720 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="面包板接线示例：3V3 经电阻、LED 回到 GND 的实际插法">
+<rect x="28" y="30" width="664" height="424" rx="10" fill="#f1ece0" stroke="#c9c0ae" stroke-width="1.4"/>
+<text x="40" y="18" class="tiny mut">本图只用上方两条轨。断电接线，+ 轨接 3.3 V，− 轨接 GND，供电线省略。</text>
+<rect x="207" y="106" width="26" height="114" rx="7" fill="#0c5563" opacity="0.11"/>
+<rect x="367" y="106" width="26" height="114" rx="7" fill="#0c5563" opacity="0.11"/>
+<rect x="447" y="106" width="26" height="114" rx="7" fill="#0c5563" opacity="0.11"/>
+<rect x="82" y="49" width="556" height="18" rx="4" fill="#f7e3de"/>
+<line x1="80" y1="58" x2="640" y2="58" stroke="#a62a1d" stroke-width="2"/>
+<circle cx="100" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="58" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<rect x="82" y="71" width="556" height="18" rx="4" fill="#dfeeeb"/>
+<line x1="80" y1="80" x2="640" y2="80" stroke="#0c5563" stroke-width="2"/>
+<circle cx="100" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="80" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<rect x="82" y="389" width="556" height="18" rx="4" fill="#f6f2ea" stroke="#c9c0ae" stroke-width="0.8" stroke-dasharray="4 3"/>
+<circle cx="100" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="398" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<rect x="82" y="411" width="556" height="18" rx="4" fill="#f6f2ea" stroke="#c9c0ae" stroke-width="0.8" stroke-dasharray="4 3"/>
+<circle cx="100" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="420" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="70" y="62" text-anchor="end" class="sml lb" fill="#a62a1d">+</text>
+<text x="70" y="84" text-anchor="end" class="sml lb" fill="#0c5563">−</text>
+<text x="70" y="402" text-anchor="end" class="sml lb" fill="#0c5563">−</text>
+<text x="70" y="424" text-anchor="end" class="sml lb" fill="#a62a1d">+</text>
+<rect x="78" y="224" width="564" height="32" fill="#e6dfcf"/>
+<text x="76" y="119.5" text-anchor="end" class="mono tiny mut">a</text>
+<circle cx="100" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="116" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="143.5" text-anchor="end" class="mono tiny mut">b</text>
+<circle cx="100" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="140" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="167.5" text-anchor="end" class="mono tiny mut">c</text>
+<circle cx="100" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="164" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="191.5" text-anchor="end" class="mono tiny mut">d</text>
+<circle cx="100" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="188" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="215.5" text-anchor="end" class="mono tiny mut">e</text>
+<circle cx="100" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="212" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="271.5" text-anchor="end" class="mono tiny mut">f</text>
+<circle cx="100" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="268" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="295.5" text-anchor="end" class="mono tiny mut">g</text>
+<circle cx="100" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="292" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="319.5" text-anchor="end" class="mono tiny mut">h</text>
+<circle cx="100" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="316" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="343.5" text-anchor="end" class="mono tiny mut">i</text>
+<circle cx="100" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="340" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="76" y="367.5" text-anchor="end" class="mono tiny mut">j</text>
+<circle cx="100" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="140" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="180" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="220" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="260" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="300" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="340" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="380" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="420" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="460" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="500" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="540" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="580" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="620" cy="364" r="4.6" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="100" y="100" text-anchor="middle" class="mono tiny mut">1</text>
+<text x="140" y="100" text-anchor="middle" class="mono tiny mut">2</text>
+<text x="180" y="100" text-anchor="middle" class="mono tiny mut">3</text>
+<text x="207" y="100" text-anchor="middle" class="mono tiny acc lb">4</text>
+<text x="260" y="100" text-anchor="middle" class="mono tiny mut">5</text>
+<text x="300" y="100" text-anchor="middle" class="mono tiny mut">6</text>
+<text x="340" y="100" text-anchor="middle" class="mono tiny mut">7</text>
+<text x="380" y="100" text-anchor="middle" class="mono tiny acc lb">8</text>
+<text x="420" y="100" text-anchor="middle" class="mono tiny mut">9</text>
+<text x="448" y="100" text-anchor="end" class="mono tiny acc lb">10</text>
+<text x="500" y="100" text-anchor="middle" class="mono tiny mut">11</text>
+<text x="540" y="100" text-anchor="middle" class="mono tiny mut">12</text>
+<text x="580" y="100" text-anchor="middle" class="mono tiny mut">13</text>
+<text x="620" y="100" text-anchor="middle" class="mono tiny mut">14</text>
+<path d="M180 58 C 184 80, 198 92, 220 114" fill="none" stroke="#b83227" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="180" cy="58" r="2.6" fill="#b83227"/>
+<circle cx="220" cy="116" r="2.6" fill="#b83227"/>
+<line x1="220" y1="164" x2="268" y2="164" stroke="#6f6a5f" stroke-width="2.2"/>
+<rect x="268" y="153" width="70" height="22" rx="7" fill="#ecdcb8" stroke="#8a6d3b" stroke-width="1.4"/>
+<rect x="278" y="153" width="6" height="22" fill="#c0392b"/>
+<rect x="288" y="153" width="6" height="22" fill="#c0392b"/>
+<rect x="298" y="153" width="6" height="22" fill="#5b3a1e"/>
+<rect x="324" y="153" width="5" height="22" fill="#c9a227"/>
+<line x1="338" y1="164" x2="380" y2="164" stroke="#6f6a5f" stroke-width="2.2"/>
+<circle cx="220" cy="164" r="2.6" fill="#6f6a5f"/><circle cx="380" cy="164" r="2.6" fill="#6f6a5f"/>
+<rect x="259" y="113" width="88" height="22" rx="5" fill="#fbfaf6" stroke="#c9c0ae"/>
+<text x="303" y="128" text-anchor="middle" class="sml"><tspan class="lb acc">②</tspan> <tspan class="lb">电阻 220 Ω</tspan></text>
+<path d="M380 212 L 402 192" stroke="#6f6a5f" stroke-width="2" fill="none"/>
+<path d="M460 212 L 438 192" stroke="#6f6a5f" stroke-width="2" fill="none"/>
+<path d="M402 192 A18 18 0 1 1 438 192 Z" fill="#f2b09c" stroke="#a62a1d" stroke-width="1.6"/>
+<circle cx="413" cy="180" r="5" fill="#fbe3d8" opacity="0.9"/>
+<line x1="398" y1="168" x2="388" y2="160" stroke="#a62a1d" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="420" y1="163" x2="420" y2="150" stroke="#a62a1d" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="444" y1="168" x2="454" y2="160" stroke="#a62a1d" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="397" y="124" width="46" height="20" rx="5" fill="#fbfaf6" stroke="#c9c0ae"/>
+<text x="420" y="138" text-anchor="middle" class="sml"><tspan class="lb acc">③</tspan> <tspan class="lb">LED</tspan></text>
+<text x="374" y="240" text-anchor="end" class="tiny lb" fill="#a62a1d">长脚 ＋（阳极）</text>
+<line x1="378" y1="230" x2="380" y2="218" stroke="#a62a1d" stroke-width="1" stroke-dasharray="2 2"/>
+<text x="468" y="240" class="tiny lb">短脚 −（阴极）</text>
+<line x1="464" y1="230" x2="460" y2="218" stroke="#151515" stroke-width="1" stroke-dasharray="2 2"/>
+<path d="M460 116 C 459 104, 459 94, 460 80" fill="none" stroke="#151515" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="460" cy="80" r="2.6" fill="#151515"/>
+<circle cx="180" cy="41" r="8.5" fill="#b83227" stroke="#fbfaf6" stroke-width="1.4"/><text x="180" y="44.2" text-anchor="middle" class="tiny lb wht" fill="#fbfaf6">1</text>
+<circle cx="477" cy="96" r="8.5" fill="#151515" stroke="#fbfaf6" stroke-width="1.4"/><text x="477" y="99.2" text-anchor="middle" class="tiny lb wht" fill="#fbfaf6">4</text>
+<circle cx="42" cy="476" r="8" fill="#b83227"/>
+<text x="42" y="479.5" text-anchor="middle" class="tiny lb wht" fill="#fbfaf6">1</text>
+<text x="60" y="480" class="sml"><tspan class="lb">红线</tspan>：上方 + 轨 → a4。</text>
+<circle cx="42" cy="497" r="8" fill="#8a6d3b"/>
+<text x="42" y="500.5" text-anchor="middle" class="tiny lb wht" fill="#fbfaf6">2</text>
+<text x="60" y="501" class="sml"><tspan class="lb">电阻</tspan>：c4 → c8，红、红、棕、金，220 Ω。</text>
+<circle cx="42" cy="518" r="8" fill="#a62a1d"/>
+<text x="42" y="521.5" text-anchor="middle" class="tiny lb wht" fill="#fbfaf6">3</text>
+<text x="60" y="522" class="sml"><tspan class="lb">LED</tspan>：阳极插 e8，阴极插 e10。</text>
+<circle cx="42" cy="539" r="8" fill="#151515"/>
+<text x="42" y="542.5" text-anchor="middle" class="tiny lb wht" fill="#fbfaf6">4</text>
+<text x="60" y="543" class="sml"><tspan class="lb">黑线</tspan>：a10 → 上方 − 轨。</text>
+<text x="60" y="566" class="sml mut">空着的 b4、b8、b10 都可用作测点，测量时不必拔元件。</text>
+</svg>
+<figcaption>沿 ① 到 ④ 检查一遍。红线从上方正轨出发，经过电阻、LED，黑线回到上方负轨。电阻两脚可以互换，LED 的极性必须核对。</figcaption>
+</figure>
+
+:::lab 点亮红灯，再用电压档算电流
+用额定连续工作电流允许 10 mA 的普通直插红 LED。未剪脚时长脚通常是阳极，仍要查型号图或用二极管档确认。电阻先单独量一下，220 Ω ±5% 应在 209–231 Ω 之间。
+
+1. 电源与面包板分离。关输出，预设 3.30 V、10 mA。空载打开，用直流电压档确认输出为正 3.30 V，再关输出并确认无残压。
+2. 按图接好 ① 到 ④，用上方同段电源轨。断电核对 `c4 → c8` 确实跨了 220 Ω、两轨没有短接。接好正负供电线。
+3. 预先从 b4、b8、b10 各引出一根测试线，裸端互相隔开。黑笔接上方 − 轨，红笔在 VΩ 孔，旋钮在直流电压档。核对[第 10 章上电检查单](ch10.html#ch10-3)后再开输出。
+4. 预计红灯常亮，电源处于 CV。若进入 CC 或有异常，立即关输出。正常时依次记录三处对地电压，随后关输出。改线前确认无残压。
+:::
+
+Table: 假设这颗 LED 的正向压降为 2.0 V
+
+| 测点 | 预期对地电压 | 如果读数出乎意料 |
+|---|---|---|
+| b4，电阻入口 | 约 3.3 V | 约 0 V 时，查电源是否开启、轨是否分段、红线是否插错 |
+| b8，LED 阳极 | 约 2.0 V | 若与 b4 同为 3.3 V 且灯灭，查 LED 极性、接触和回路线 |
+| b10，LED 阴极 | 约 0 V | 明显高于 0 V 时，先查 a10 回到 − 轨的黑线 |
+
+**先减再除**。电阻两端的压降是 `3.30 − 2.00 = 1.30 V`，所以电流约 `1.30 / 220 = 0.00591 A ≈ 5.9 mA`。用你的电压差和实测阻值再算一次。Vf 随型号、电流、温度变化，读到 1.9 V 也很合理。这次测量全程不必把红笔挪到电流孔。
+
+**只改一个变量**。断电换成 1 kΩ，其他接线原样保留。先猜会变亮还是变暗，再复核接线上电，量 b8。若沿用 2.0 V 假设，预测约 1.3 mA；实际电流较小时，Vf 往往也低些。第 11 章要用原电路，做完请断电换回 220 Ω 并拔掉外部电源线。
+
+### 一列插错，会发生什么？
+
+下面左图的两个脚被同一片铜片连到了一起。若这恰好是 LED 的限流电阻，灯就失去了保护。右边两幅是双列直插芯片（DIP）的示意。图中为了看清孔位省略了实际脚距。先跨槽，再按芯片顶视图找圆点或缺口对应的 1 脚。
+
+<figure class="fig">
+<svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="面包板三种插法对错对照：两脚同列、芯片不跨槽、芯片跨槽">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a62a1d"/></marker>
+</defs>
+<text x="122" y="22" text-anchor="middle" class="sml lb" fill="#a62a1d">错误 ① 两脚插在同一列</text>
+<rect x="40" y="44" width="166" height="270" rx="8" fill="#f1ece0" stroke="#c9c0ae" stroke-width="1.3"/>
+<rect x="40" y="168" width="166" height="28" fill="#e6dfcf"/>
+<line x1="40" y1="182" x2="206" y2="182" stroke="#b9b2a2" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="54" y="67.5" text-anchor="end" class="mono tiny mut">a</text>
+<circle cx="68" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="91.5" text-anchor="end" class="mono tiny mut">b</text>
+<circle cx="68" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="115.5" text-anchor="end" class="mono tiny mut">c</text>
+<circle cx="68" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="139.5" text-anchor="end" class="mono tiny mut">d</text>
+<circle cx="68" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="163.5" text-anchor="end" class="mono tiny mut">e</text>
+<circle cx="68" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="211.5" text-anchor="end" class="mono tiny mut">f</text>
+<circle cx="68" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="235.5" text-anchor="end" class="mono tiny mut">g</text>
+<circle cx="68" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="259.5" text-anchor="end" class="mono tiny mut">h</text>
+<circle cx="68" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="283.5" text-anchor="end" class="mono tiny mut">i</text>
+<circle cx="68" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="54" y="307.5" text-anchor="end" class="mono tiny mut">j</text>
+<circle cx="68" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="100" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="132" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="164" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="360" y="22" text-anchor="middle" class="sml lb" fill="#a62a1d">错误 ② 芯片不跨槽</text>
+<rect x="278" y="44" width="166" height="270" rx="8" fill="#f1ece0" stroke="#c9c0ae" stroke-width="1.3"/>
+<rect x="278" y="168" width="166" height="28" fill="#e6dfcf"/>
+<line x1="278" y1="182" x2="444" y2="182" stroke="#b9b2a2" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="292" y="67.5" text-anchor="end" class="mono tiny mut">a</text>
+<circle cx="306" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="91.5" text-anchor="end" class="mono tiny mut">b</text>
+<circle cx="306" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="115.5" text-anchor="end" class="mono tiny mut">c</text>
+<circle cx="306" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="139.5" text-anchor="end" class="mono tiny mut">d</text>
+<circle cx="306" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="163.5" text-anchor="end" class="mono tiny mut">e</text>
+<circle cx="306" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="211.5" text-anchor="end" class="mono tiny mut">f</text>
+<circle cx="306" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="235.5" text-anchor="end" class="mono tiny mut">g</text>
+<circle cx="306" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="259.5" text-anchor="end" class="mono tiny mut">h</text>
+<circle cx="306" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="283.5" text-anchor="end" class="mono tiny mut">i</text>
+<circle cx="306" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="292" y="307.5" text-anchor="end" class="mono tiny mut">j</text>
+<circle cx="306" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="338" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="370" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="402" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="598" y="22" text-anchor="middle" class="sml lb" fill="#2f5a37">正确 ③ 芯片跨在凹槽上</text>
+<rect x="516" y="44" width="166" height="270" rx="8" fill="#f1ece0" stroke="#c9c0ae" stroke-width="1.3"/>
+<rect x="516" y="168" width="166" height="28" fill="#e6dfcf"/>
+<line x1="516" y1="182" x2="682" y2="182" stroke="#b9b2a2" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="530" y="67.5" text-anchor="end" class="mono tiny mut">a</text>
+<circle cx="544" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="64" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="91.5" text-anchor="end" class="mono tiny mut">b</text>
+<circle cx="544" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="88" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="115.5" text-anchor="end" class="mono tiny mut">c</text>
+<circle cx="544" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="112" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="139.5" text-anchor="end" class="mono tiny mut">d</text>
+<circle cx="544" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="136" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="163.5" text-anchor="end" class="mono tiny mut">e</text>
+<circle cx="544" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="160" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="211.5" text-anchor="end" class="mono tiny mut">f</text>
+<circle cx="544" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="208" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="235.5" text-anchor="end" class="mono tiny mut">g</text>
+<circle cx="544" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="232" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="259.5" text-anchor="end" class="mono tiny mut">h</text>
+<circle cx="544" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="256" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="283.5" text-anchor="end" class="mono tiny mut">i</text>
+<circle cx="544" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="280" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<text x="530" y="307.5" text-anchor="end" class="mono tiny mut">j</text>
+<circle cx="544" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="576" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="608" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<circle cx="640" cy="304" r="4.0" fill="#ffffff" stroke="#8f8877" stroke-width="1.1"/>
+<rect x="88" y="54" width="24" height="114" rx="6" fill="#a62a1d" opacity="0.14"/>
+<line x1="100" y1="92" x2="100" y2="156" stroke="#a62a1d" stroke-width="1.6" stroke-dasharray="3 3"/>
+<line x1="100" y1="88" x2="100" y2="104" stroke="#6f6a5f" stroke-width="2.2"/>
+<rect x="90" y="102" width="20" height="46" rx="6" fill="#ecdcb8" stroke="#8a6d3b" stroke-width="1.4"/>
+<rect x="90" y="110" width="20" height="5" fill="#c0392b"/>
+<rect x="90" y="118" width="20" height="5" fill="#c0392b"/>
+<rect x="90" y="126" width="20" height="5" fill="#5b3a1e"/>
+<line x1="100" y1="148" x2="100" y2="160" stroke="#6f6a5f" stroke-width="2.2"/>
+<path d="M104 90 C 148 110, 148 138, 104 158" fill="none" stroke="#a62a1d" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="146" y="127" class="tiny lb wrn">绕开电阻</text>
+<text x="146" y="151" class="tiny mut">走铜片</text>
+<text x="122" y="342" text-anchor="middle" class="tiny lb">两脚都在第 2 列 → 被同一条铜片连起来</text>
+<text x="122" y="358" text-anchor="middle" class="tiny wrn">电阻被旁路，失去限流作用</text>
+<text x="122" y="374" text-anchor="middle" class="tiny mut">改法：两脚插在不同节点</text>
+<rect x="295" y="54" width="22" height="114" rx="6" fill="#a62a1d" opacity="0.15"/>
+<line x1="306" y1="92" x2="306" y2="156" stroke="#a62a1d" stroke-width="1.8" stroke-dasharray="3 3"/>
+<rect x="327" y="54" width="22" height="114" rx="6" fill="#a62a1d" opacity="0.15"/>
+<line x1="338" y1="92" x2="338" y2="156" stroke="#a62a1d" stroke-width="1.8" stroke-dasharray="3 3"/>
+<rect x="359" y="54" width="22" height="114" rx="6" fill="#a62a1d" opacity="0.15"/>
+<line x1="370" y1="92" x2="370" y2="156" stroke="#a62a1d" stroke-width="1.8" stroke-dasharray="3 3"/>
+<rect x="391" y="54" width="22" height="114" rx="6" fill="#a62a1d" opacity="0.15"/>
+<line x1="402" y1="92" x2="402" y2="156" stroke="#a62a1d" stroke-width="1.8" stroke-dasharray="3 3"/>
+<rect x="296" y="102" width="118" height="44" rx="4" fill="#2a2823"/>
+<path d="M296 118 a6 6 0 0 1 0 12" fill="#f1ece0" stroke="#2a2823" stroke-width="1.2"/>
+<circle cx="306" cy="142" r="2.6" fill="#f1ece0"/>
+<line x1="306" y1="104" x2="306" y2="91" stroke="#d9d2c2" stroke-width="2.4"/>
+<line x1="306" y1="144" x2="306" y2="157" stroke="#d9d2c2" stroke-width="2.4"/>
+<line x1="338" y1="104" x2="338" y2="91" stroke="#d9d2c2" stroke-width="2.4"/>
+<line x1="338" y1="144" x2="338" y2="157" stroke="#d9d2c2" stroke-width="2.4"/>
+<line x1="370" y1="104" x2="370" y2="91" stroke="#d9d2c2" stroke-width="2.4"/>
+<line x1="370" y1="144" x2="370" y2="157" stroke="#d9d2c2" stroke-width="2.4"/>
+<line x1="402" y1="104" x2="402" y2="91" stroke="#d9d2c2" stroke-width="2.4"/>
+<line x1="402" y1="144" x2="402" y2="157" stroke="#d9d2c2" stroke-width="2.4"/>
+<text x="360" y="342" text-anchor="middle" class="tiny lb">两排脚同在上半区，同列两脚短接</text>
+<text x="360" y="358" text-anchor="middle" class="tiny wrn">芯片引脚两两短路，上电就可能烧芯片</text>
+<text x="360" y="374" text-anchor="middle" class="tiny mut">改法：两排脚分跨凹槽</text>
+<rect x="533" y="54" width="22" height="114" rx="6" fill="#0c5563" opacity="0.12"/>
+<rect x="533" y="198" width="22" height="114" rx="6" fill="#b8860b" opacity="0.16"/>
+<rect x="565" y="54" width="22" height="114" rx="6" fill="#0c5563" opacity="0.12"/>
+<rect x="565" y="198" width="22" height="114" rx="6" fill="#b8860b" opacity="0.16"/>
+<rect x="597" y="54" width="22" height="114" rx="6" fill="#0c5563" opacity="0.12"/>
+<rect x="597" y="198" width="22" height="114" rx="6" fill="#b8860b" opacity="0.16"/>
+<rect x="629" y="54" width="22" height="114" rx="6" fill="#0c5563" opacity="0.12"/>
+<rect x="629" y="198" width="22" height="114" rx="6" fill="#b8860b" opacity="0.16"/>
+<rect x="534" y="170" width="118" height="30" rx="4" fill="#2a2823"/>
+<path d="M534 177 a6 6 0 0 1 0 12" fill="#f1ece0" stroke="#2a2823" stroke-width="1.2"/>
+<circle cx="544" cy="189" r="2.4" fill="#f1ece0"/>
+<line x1="544" y1="172" x2="544" y2="163" stroke="#e8e2d4" stroke-width="2.4"/>
+<line x1="544" y1="198" x2="544" y2="205" stroke="#e8e2d4" stroke-width="2.4"/>
+<line x1="576" y1="172" x2="576" y2="163" stroke="#e8e2d4" stroke-width="2.4"/>
+<line x1="576" y1="198" x2="576" y2="205" stroke="#e8e2d4" stroke-width="2.4"/>
+<line x1="608" y1="172" x2="608" y2="163" stroke="#e8e2d4" stroke-width="2.4"/>
+<line x1="608" y1="198" x2="608" y2="205" stroke="#e8e2d4" stroke-width="2.4"/>
+<line x1="640" y1="172" x2="640" y2="163" stroke="#e8e2d4" stroke-width="2.4"/>
+<line x1="640" y1="198" x2="640" y2="205" stroke="#e8e2d4" stroke-width="2.4"/>
+<text x="598" y="342" text-anchor="middle" class="tiny lb">上排脚在青区，下排脚在黄区</text>
+<text x="598" y="358" text-anchor="middle" class="tiny" fill="#2f5a37">每只脚独占一个节点</text>
+<text x="598" y="374" text-anchor="middle" class="tiny mut">用圆点或缺口核对 1 脚</text>
+</svg>
+<figcaption>三种插法对错对照。左：元件两脚插进同一列，等于用铜片把自己短路；中：DIP 芯片不跨槽，上下两排脚落在同一批列里，两两短接；右：芯片跨在凹槽上，上排脚占上半区、下排脚占下半区，每只脚各是一个独立节点。</figcaption>
+</figure>
+
+## 9.5 逻辑分析仪与示波器：抓包和看波形
+
+同一条 I2C 线，逻辑分析仪能告诉你「主控发了什么，目标有没有应答」，示波器还能告诉你「这根线拉回高电平花了多久」。前者适合解帧，后者适合解释边缘故障。
+
+例如第 13 章用 100 kHz I2C，时钟一周期 10 µs。分析仪用 2 MS/s，每 0.5 µs 取一次样，一周期约 20 个采样点，可以开始解码。若换成 20 MHz SPI，同样的仪器连一个周期都可能错过。
+
+:::warn 地夹也会导电
+只在已知的低压电路上测量。核对仪器输入范围、阈值和地的连接关系后，断电夹好 GND 和信号探头。许多台式示波器的地夹直通保护地，各通道地夹也彼此连通。夹在非地节点可能直接短路。不要拔保护地，也不要拿它试测市电。
+:::
+
+## 9.6 焊接与连接
+
+第一次可以买焊好排针的板子。真的要焊时，先断电移除电池，戴护目镜，用稳固烙铁架和局部排烟，手不要扶着即将加热的引脚。焊后洗手，食物留在工作台以外。
+
+- 焊排针时让焊盘与引脚一起受热，送少量焊锡，先撤锡再撤烙铁。冷却后放大检查是否有锡桥、裂缝或未润湿处。无铅焊锡可能本来就偏哑光。
+- 杜邦线适合桌面试验。会振动的机器要按实际电流选锁扣式连接器，使用匹配的端子和压接工具，留出应力释放。压接端通常不预先搪锡。
+- 焊接线头时先套好热缩管。完全冷却后包住裸露部分，检查相邻导线间是否意外导通。
+
+## 9.7 防静电与台面
+
+触摸模组时拿住板边，避开金手指与芯片引脚。使用合规的防静电垫和配套接地设施，收纳用防静电屏蔽袋。工作区清走螺钉、焊锡屑、裸导线等会在板底搭桥的东西，别直接在屏蔽袋上给板子通电。
+
+:::sw 软件工程师视角：硬件调试工具的映射
+- 万用表 = `print` / `assert`：看某一点的电压，查通断；
+- 逻辑分析仪 = `tcpdump` / 抓包：看协议时序，解帧；
+- 示波器 = perf trace / 火焰图：看模拟细节与信号质量；
+- 可调电源 = 带限流与配额的 sandbox：设 CV/CC，看谁先撞线；
+- 面包板 = scratchpad / 草稿纸：临时拼装，别把飞线带进正式版本；
+- 焊接与连接器 = 打包与接口：接触不良就是「偶发 bug」。
+
+**同一套调试哲学**：先在最小系统复现，再用工具观察，再改一个变量确认，最后固化。
+:::
+
+**继续查证**　[Fluke 87V MAX 手册中的串联测流](https://media.fluke.com/d6882a66-83b2-4309-9ea7-b10800c2b791_original%20file.pdf#page=27) · [Keysight 的 CV / CC 工作曲线](https://www.keysight.com/us/en/assets/7018-06003/ebooks/5992-2716.pdf#page=5) · [Kingbright 红 LED 的测试条件](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf#page=2) · [Tektronix 示波器接地说明](https://www.tek.com/en/documents/primer/setting-and-using-oscilloscope)
+
+## 本章小结
+
+- 万用表测电压并联、测电流串联，欧姆与通断档只测已断电且无残压的电路。
+- CV 保持电压，CC 限制持续电流。排查意外限流前先关输出。
+- 面包板看节点。电阻两端留出测点，就可以用电压差推算电流。
+- 收工时，红笔回 VΩ、断开电源线、拍一张接线照片。下次上电前先对照照片。
+
+**练习 9-1**　你想测一块明确支持 5V 排针输入的 ESP32 开发板（未接 USB）工作时从 5 V 电源取了多少电流。请写出操作步骤，并说明为什么不能用电流档直接并到开发板的 5 V 和 GND 上。（参考答案见附录 C。）

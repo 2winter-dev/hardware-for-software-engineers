@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<!-- Render locally from the project root on macOS
+mkdir -p ../output/card
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless --disable-background-networking --disable-component-update --no-first-run \
+  --disable-sync --disable-default-apps --allow-file-access-from-files \
+  --user-data-dir="$PWD/../output/card/chrome" --window-size=1200,630 \
+  --force-device-scale-factor=1 --virtual-time-budget=1000 \
+  --screenshot="$PWD/assets/share.png" "file://$PWD/template/share.html"
+-->
+<head>
+<meta charset="utf-8">
+<title>给软件工程师看的硬件入门小册子 · 比熊工坊</title>
+<link rel="stylesheet" href="book.css">
+<style>
+@font-face {
+  font-family: "Title";
+  font-weight: 900;
+  src: url("../assets/noto-serif-sc-900.woff2") format("woff2");
+}
+:root { --display: "Title", "Songti SC", serif }
+body { width:1200px; height:630px; position:relative; padding:62px 0 0 62px }
+.brand { font-size:29px; gap:13px }
+.brand .ico { width:46px; height:46px }
+.brand span { display:inline; font-size:23px }
+.hero { display:block; padding:0; margin-top:73px; min-height:0 }
+.eyebrow { font-size:17px; letter-spacing:.117em }
+.hero h1 { margin:21px 0 24px; font-size:64px; line-height:1.31 }
+.hero p { font-size:25px; letter-spacing:.04em }
+.hero p i { font-style:normal; margin:0 13px; color:var(--accent) }
+footer { position:absolute; bottom:60px; font:italic 25px Georgia,serif; color:var(--ink-soft) }
+.plate { right:31px; top:100px; width:554px; margin:0 }
+.engraving::before { content:""; position:absolute; inset:0; background:currentColor; mask:url("plate.svg") center/contain no-repeat }
+.plate-caption { font-size:18px; bottom:-14px }
+</style>
+</head>
+<body>
+<header class="brand">
+  <svg class="ico" aria-hidden="true"><use href="icons.svg#i-mark"/></svg>比熊工坊 <span>Bichon Works</span>
+</header>
+<main class="hero">
+  <div class="eyebrow">Hardware for Software Engineers</div>
+  <h1>给软件工程师看的<br><em>硬件入门小册子</em></h1>
+  <p>16 章<i>·</i>9 个互动实验<i>·</i>4 个附录</p>
+</main>
+<footer>Winter, BBCat &amp; Codex</footer>
+<figure class="plate">
+  <div class="engraving"></div>
+  <img src="../assets/bichon-cover.jpg" alt="站立的比熊犬">
+  <figcaption class="plate-caption">Fig. 01 <span></span> Bichon Frisé</figcaption>
+</figure>
+</body>
+</html>

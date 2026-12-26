@@ -1,0 +1,31 @@
+name: 补充内容
+description: 分享一个新例子、图解、实验、练习或值得补上的知识点。
+title: "【补充内容】"
+labels: ["addition"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: 建议放在哪一页？
+      placeholder: "https://bichonworks.2winter.com/ch15"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: 读者可能在哪里卡住？
+      description: 请说说希望解决的问题，以及现有内容还缺哪一步。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 建议补充什么？
+      description: 可以描述图解的画法、实验的预期现象，或写下一段例文。
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 参考资料或示例
+      description: 附上链接和出处。分享图片或代码时，请标明作者与许可。

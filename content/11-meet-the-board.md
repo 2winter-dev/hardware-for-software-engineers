@@ -1,0 +1,233 @@
+<!--meta
+part: III
+num: 11
+title: 认识一块开发板
+subtitle: ESP32-DevKitC V4 的第一段程序
+lead: 插上 USB，板上的红灯亮了。它能证明你的代码跑起来了吗？这块板的电源灯接在 5 V 支路上，哪怕程序一行都没跑，它也能亮。我们要用两种独立的证据确认启动，串口里递增的数字和第 9 章那颗外接红灯。
+goals: 对着板型与排针表找到 IO18、IO21、IO22 | 认出启动脚、输入专用脚与闪存引脚 | 完成 Arduino-ESP32 安装、编译和上传 | 用串口计数和外接灯验证自己的程序
+seo_title: ESP32-DevKitC V4 入门与 Arduino 点灯
+description: 认清经典 ESP32 开发板的排针和 GPIO 编号，在 Arduino IDE 里配置板卡并上传第一段程序。用串口计数和外接 LED 检查程序是否真的运行。
+-->
+
+## 11.1 先认板型，再认排针
+
+本章选用乐鑫 **ESP32-DevKitC V4**，搭载经典 ESP32-WROOM-32 系列模组，两侧各 19 针。USB 口朝下、元件面朝自己。手里的板如果是 30 针、C3 或 S3，先找它自己的排针表，别照搬位置或默认脚。
+
+<figure class="fig">
+<svg viewBox="0 0 660 464" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ESP32-DevKitC V4 正面排针定位图，Micro-USB 向下。左排第一脚 3V3，右排第 1、7 脚 GND，第 3 脚 IO22，第 6 脚 IO21，第 9 脚 IO18。">
+<text x="205" y="22" class="lb" text-anchor="end">J2</text><text x="455" y="22" class="lb">J3</text>
+<rect x="214" y="30" width="232" height="393" rx="8" fill="#203538" stroke="#151515"/>
+<rect x="255" y="19" width="150" height="60" fill="#24474b" rx="2"/>
+<path d="M265 52V34H282V52H299V34H316V52H333V34H350V52H367V34H384V52H395" stroke="#d3ad48" stroke-width="2.5" fill="none"/>
+<text x="330" y="69" text-anchor="middle" class="tiny wht">2.4 GHz 天线</text>
+<rect x="255" y="79" width="150" height="128" fill="#e0ddd6" rx="3"/>
+<text x="330" y="118" text-anchor="middle" class="lb">ESP32-WROOM-32</text>
+<text x="330" y="146" text-anchor="middle" class="sml">芯片 · Flash · 晶振</text>
+<text x="330" y="187" text-anchor="middle" class="tiny mut">模组屏蔽罩</text>
+<rect x="248" y="249" width="64" height="39" rx="3" fill="#151515" stroke="#9dafac"/>
+<rect x="334" y="245" width="76" height="48" rx="3" fill="#151515" stroke="#9dafac"/>
+<text x="280" y="273" text-anchor="middle" class="wht sml">稳压器</text><text x="372" y="273" text-anchor="middle" class="wht sml">USB 转串口</text>
+<circle cx="271" cy="318" r="5" fill="#ef7d6d"/><text x="286" y="322" class="sml wht">5 V 电源指示灯</text>
+<rect x="247" y="359" width="44" height="28" fill="#e0ddd6" rx="4"/><text x="269" y="377" class="sml lb" text-anchor="middle">EN</text>
+<rect x="368" y="359" width="44" height="28" fill="#e0ddd6" rx="4"/><text x="390" y="377" class="sml lb" text-anchor="middle">BOOT</text>
+<rect x="300" y="389" width="60" height="43" fill="#c9c6bd" stroke="#151515" rx="4"/>
+<text x="330" y="452" class="lb" text-anchor="middle">Micro-USB</text>
+<circle cx="228" cy="48" r="4" fill="#0c5563" stroke="#fbfaf6"/><text x="205" y="52" text-anchor="end" class="mono acc lb">3V3</text>
+<text x="75" y="52" class="sml acc">传感器电源</text>
+<circle cx="432" cy="48" r="4" fill="#0c5563" stroke="#fbfaf6"/><text x="455" y="52" text-anchor="start" class="mono acc lb">GND</text>
+<text x="501" y="52" class="sml acc">地</text>
+<circle cx="228" cy="67" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="71" text-anchor="end" class="mono mut">EN</text>
+<circle cx="432" cy="67" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="71" text-anchor="start" class="mono mut">IO23</text>
+<circle cx="228" cy="86" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="90" text-anchor="end" class="mono mut">VP</text>
+<circle cx="432" cy="86" r="4" fill="#0c5563" stroke="#fbfaf6"/><text x="455" y="90" text-anchor="start" class="mono acc lb">IO22</text>
+<text x="501" y="90" class="sml acc">SCL</text>
+<circle cx="228" cy="105" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="109" text-anchor="end" class="mono mut">VN</text>
+<circle cx="432" cy="105" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="109" text-anchor="start" class="mono mut">TX</text>
+<circle cx="228" cy="124" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="128" text-anchor="end" class="mono mut">IO34</text>
+<circle cx="432" cy="124" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="128" text-anchor="start" class="mono mut">RX</text>
+<circle cx="228" cy="143" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="147" text-anchor="end" class="mono mut">IO35</text>
+<circle cx="432" cy="143" r="4" fill="#0c5563" stroke="#fbfaf6"/><text x="455" y="147" text-anchor="start" class="mono acc lb">IO21</text>
+<text x="501" y="147" class="sml acc">SDA</text>
+<circle cx="228" cy="162" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="166" text-anchor="end" class="mono mut">IO32</text>
+<circle cx="432" cy="162" r="4" fill="#0c5563" stroke="#fbfaf6"/><text x="455" y="166" text-anchor="start" class="mono acc lb">GND</text>
+<text x="501" y="166" class="sml acc">地</text>
+<circle cx="228" cy="181" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="185" text-anchor="end" class="mono mut">IO33</text>
+<circle cx="432" cy="181" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="185" text-anchor="start" class="mono mut">IO19</text>
+<circle cx="228" cy="200" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="204" text-anchor="end" class="mono mut">IO25</text>
+<circle cx="432" cy="200" r="4" fill="#0c5563" stroke="#fbfaf6"/><text x="455" y="204" text-anchor="start" class="mono acc lb">IO18</text>
+<text x="501" y="204" class="sml acc">点灯 / 舵机</text>
+<circle cx="228" cy="219" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="223" text-anchor="end" class="mono mut">IO26</text>
+<circle cx="432" cy="219" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="223" text-anchor="start" class="mono mut">IO5</text>
+<circle cx="228" cy="238" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="242" text-anchor="end" class="mono mut">IO27</text>
+<circle cx="432" cy="238" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="242" text-anchor="start" class="mono mut">IO17</text>
+<circle cx="228" cy="257" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="261" text-anchor="end" class="mono mut">IO14</text>
+<circle cx="432" cy="257" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="261" text-anchor="start" class="mono mut">IO16</text>
+<circle cx="228" cy="276" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="280" text-anchor="end" class="mono mut">IO12</text>
+<circle cx="432" cy="276" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="280" text-anchor="start" class="mono mut">IO4</text>
+<circle cx="228" cy="295" r="4" fill="#0c5563" stroke="#fbfaf6"/><text x="205" y="299" text-anchor="end" class="mono acc lb">GND</text>
+<text x="75" y="299" class="sml acc">地</text>
+<circle cx="432" cy="295" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="299" text-anchor="start" class="mono mut">IO0</text>
+<circle cx="228" cy="314" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="318" text-anchor="end" class="mono mut">IO13</text>
+<circle cx="432" cy="314" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="318" text-anchor="start" class="mono mut">IO2</text>
+<circle cx="228" cy="333" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="337" text-anchor="end" class="mono mut">D2</text>
+<circle cx="432" cy="333" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="337" text-anchor="start" class="mono mut">IO15</text>
+<circle cx="228" cy="352" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="356" text-anchor="end" class="mono mut">D3</text>
+<circle cx="432" cy="352" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="356" text-anchor="start" class="mono mut">D1</text>
+<circle cx="228" cy="371" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="375" text-anchor="end" class="mono mut">CMD</text>
+<circle cx="432" cy="371" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="375" text-anchor="start" class="mono mut">D0</text>
+<circle cx="228" cy="390" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="205" y="394" text-anchor="end" class="mono mut">5V</text>
+<circle cx="432" cy="390" r="4" fill="#c9a227" stroke="#fbfaf6"/><text x="455" y="394" text-anchor="start" class="mono mut">CLK</text>
+</svg>
+<figcaption>正面排针按乐鑫 V4 用户指南排列，中央器件为功能示意。IO18 在右排 J3 的第 9 脚，代码里填 18。J3 第 18 脚标着 D0，它连着闪存。</figcaption>
+</figure>
+
+拿一张纸盖住右侧的注释，重新找到四个位置。J3 从天线一端数，第 1 脚是 GND，第 3 脚 IO22，第 6 脚 IO21，第 9 脚 IO18。后面三章就围绕这几个脚展开。
+
+沿 USB 口往里看，有两条路。电源经稳压器变成 3.3 V，供给模组。数据经 USB 转串口芯片到 UART0，既能写入程序，也能运出日志。**只有充电线时，第一条路通了，第二条却没通。**
+
+## 11.2 引脚的三类硬约束
+
+Table: 经典 ESP32 选脚时先排除这些情况
+
+| 类别 | 涉及 GPIO | 会遇到什么 |
+|---|---|---|
+| 启动配置脚（strapping） | 0、2、5、12、15 | 复位时电平会影响启动。GPIO12 在默认配置下被拉高可能使 3.3 V Flash 供电配置错误 |
+| 只能输入 | 34–39，本板引出 34、35、36（VP）、39（VN） | 不能输出或点灯，也没有内部上下拉。接按键需外接偏置电阻 |
+| 模组已占用 | 6–11 | 连接 Flash，丝印为 CLK、D0–D3、CMD。别接跳线 |
+
+再查当前项目的占用。GPIO1 和 3 给上传与日志留着。GPIO21、22 留给 I2C。GPIO18 这次点灯，下次给舵机或 SPI 时要先断电移除 LED。GPIO16、17 在部分带 PSRAM 的模组上另有用途。详见[附录 B](appendix-b.html)。
+
+## 11.3 板上的供电树
+
+:::warn 一次只选一个供电入口
+乐鑫规定这块板的 Micro-USB、5V 与 GND 排针、3V3 与 GND 排针三种输入互斥。本章只插 USB，移除桌面电源及电池的全部接线。裸模组的 3.3 V 电源脚不能直接接 5 V。
+:::
+
+板上的 3V3 可以在余量允许时给小传感器供电。估算一下，若线性稳压器输入 5 V、输出 3.3 V，增加 40 mA 负载，就多了约 `1.7 × 0.040 = 0.068 W` 发热。别忘了模组自身的电流、USB 供电能力与板子散热。舵机的动力电流走独立电源，单端信号需要共同的地参考，详见[第 14 章](ch14.html)。
+
+## 11.4 上电之后发生了什么
+
+EN 拉低会让芯片停止运行，释放后重新启动。BOOT 按下会拉低 GPIO0。复位采样时若 GPIO0 为低，且 GPIO2 低或悬空，经典 ESP32 可以进入串口下载模式。烧录工具一般通过 USB 转串口芯片自动完成这套动作。
+
+<figure class="fig">
+<svg viewBox="0 0 660 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ESP32 启动流程">
+  <defs><marker id="ah12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#151515"/></marker></defs>
+  <rect x="20" y="16" width="104" height="38" rx="3" fill="#0c5563"/>
+  <text x="72" y="40" text-anchor="middle" class="sml wht lb">上电 / 复位</text>
+  <line x1="124" y1="35" x2="154" y2="35" stroke="#151515" stroke-width="1.4" marker-end="url(#ah12)"/>
+  <rect x="158" y="16" width="140" height="38" rx="3" fill="#fff" stroke="#151515"/>
+  <text x="228" y="40" text-anchor="middle" class="sml">ROM 引导程序</text>
+  <line x1="298" y1="35" x2="328" y2="35" stroke="#151515" stroke-width="1.4" marker-end="url(#ah12)"/>
+  <rect x="332" y="16" width="160" height="38" rx="3" fill="#fff" stroke="#151515"/>
+  <text x="412" y="40" text-anchor="middle" class="sml">读 strapping 脚电平</text>
+  <line x1="492" y1="35" x2="518" y2="35" stroke="#151515" stroke-width="1.4" marker-end="url(#ah12)"/>
+  <rect x="522" y="14" width="120" height="42" rx="3" fill="#e9f0ee" stroke="#0c5563"/>
+  <text x="582" y="32" text-anchor="middle" class="sml acc lb">GPIO0 是高吗？</text>
+  <text x="582" y="47" text-anchor="middle" class="tiny mut">上电瞬间采样</text>
+  <path d="M582 56 L582 70 L120 70 L120 86" fill="none" stroke="#151515" stroke-width="1.4" marker-end="url(#ah12)"/>
+  <text x="352" y="64" text-anchor="middle" class="tiny acc">是：正常启动</text>
+  <path d="M642 35 L655 35 L655 130 L641 130" fill="none" stroke="#151515" stroke-width="1.4" marker-end="url(#ah12)"/>
+  <text x="635" y="94" text-anchor="end" class="tiny wrn">否，且 GPIO2 低或悬空</text>
+  <rect x="512" y="110" width="128" height="40" rx="3" fill="#f9ebe7" stroke="#a62d1d"/>
+  <text x="576" y="127" text-anchor="middle" class="sml wrn lb">下载模式</text>
+  <text x="576" y="142" text-anchor="middle" class="tiny mut">等电脑通过 USB 烧录</text>
+  <rect x="20" y="90" width="180" height="40" rx="3" fill="#fff" stroke="#151515"/>
+  <text x="110" y="108" text-anchor="middle" class="sml">bootloader → 分区表</text>
+  <text x="110" y="122" text-anchor="middle" class="tiny mut">→ 应用固件</text>
+  <line x1="200" y1="110" x2="228" y2="110" stroke="#151515" stroke-width="1.4" marker-end="url(#ah12)"/>
+  <rect x="232" y="90" width="150" height="40" rx="3" fill="#fff" stroke="#151515"/>
+  <text x="307" y="108" text-anchor="middle" class="sml">初始化时钟 / 看门狗</text>
+  <text x="307" y="122" text-anchor="middle" class="tiny mut">→ Arduino 运行时</text>
+  <line x1="382" y1="110" x2="410" y2="110" stroke="#151515" stroke-width="1.4" marker-end="url(#ah12)"/>
+  <rect x="414" y="90" width="84" height="40" rx="3" fill="#fff" stroke="#151515"/>
+  <text x="456" y="108" text-anchor="middle" class="sml">setup()</text>
+  <text x="456" y="122" text-anchor="middle" class="tiny mut">一次</text>
+  <text x="20" y="168" class="sml mut">其余启动配置取默认值。正常启动后，Arduino 框架会反复调用 loop()。</text>
+</svg>
+<figcaption>ESP32 启动流程：复位后 ROM 引导程序采样 strapping 脚决定「正常启动」还是「下载模式」；正常启动加载 bootloader 与应用，初始化后进入 setup() 和 loop()。</figcaption>
+</figure>
+
+## 11.5 让电脑先认出板子
+
+1. 安装 [Arduino IDE 2](https://www.arduino.cc/en/software/)。在设置的「其他开发板管理器地址」中新增下面这行稳定版索引。第一次安装需要联网。
+2. 打开开发板管理器，搜索 `esp32`，选发布者 Espressif Systems 的包，安装 **3.x 稳定版**，记下完整版本。下载困难时可按[乐鑫安装指南](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)使用国内镜像。
+3. 打开「工具 → 开发板」，为本例的经典 ESP32 选择 `ESP32 Dev Module`。先看一眼端口列表，裸板只接 USB 数据线，再选刚刚多出来的那个串口。若看不到，先换一条验证过能传数据的线。
+4. 新建草图，保存为 `hello_esp32.ino`，粘贴下面的完整代码。先点「验证」编译，成功后再点「上传」。上传会覆盖板上原程序，请使用允许重写的练习板。
+
+```text title="开发板管理器地址"
+https://espressif.github.io/arduino-esp32/package_esp32_index.json
+```
+
+```cpp title="hello_esp32.ino"
+constexpr int LED_PIN = 18;
+unsigned long cycles = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+  Serial.println("Hello, ESP32!");
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);
+  Serial.print("cycle=");
+  Serial.println(++cycles);
+  delay(500);
+  digitalWrite(LED_PIN, LOW);
+  delay(500);
+}
+```
+
+### 版本 A：只有串口
+
+上传完成后，打开串口监视器，设为 **115200**，轻按一下 EN 再放开。忽略开头的 ROM 启动信息，寻找以下几行。
+
+```text title="预期输出"
+Hello, ESP32!
+cycle=1
+cycle=2
+cycle=3
+```
+
+问候在 `setup()` 里，每次复位只出现一次。计数在 `loop()` 里，每轮有两次 500 ms 等待，约每秒加一。若打开串口太晚，看到的可能是 `cycle=7`，再按 EN 即可从头观察。
+
+### 版本 B：接回同一颗红灯
+
+:::lab 只改变接线，保留程序
+1. 拔掉 USB。取[第 9 章的面包板](ch9.html#ch9-4)，移除外部电源、两根供电线和原来连接电源轨的红黑跳线。留下 c4 到 c8 的 220 Ω 电阻与 e8 到 e10 的红 LED，阳极在 e8。
+2. 用母对公线从开发板 IO18 接到 a4，从 GND 接到 a10。这一版不用电源轨。回路为 `IO18 → 220 Ω → LED → GND`。复核接线后再插 USB。
+3. 外接红灯应亮半秒、灭半秒，板上的电源灯保持常亮。每出现一条新计数，正好开始一次亮灯。
+4. 把第一个 `delay(500)` 改成 `delay(1500)`，重新上传。先猜现象再按 EN。现在亮 1.5 秒，灭 0.5 秒，计数约两秒加一。
+:::
+
+Table: 根据两条证据排错
+
+| 看到什么 | 优先检查 |
+|---|---|
+| 亮电源灯，却没有新端口 | 换数据线或 USB 口，核对 USB 转串口芯片型号与官方驱动 |
+| 上传停在 Connecting | 关闭占用串口的程序。重试上传，在连接时按住 BOOT，轻按并释放 EN，开始写入后松开 BOOT。完成后松开全部按键再按 EN |
+| 不断从 1 开始 | 看是否出现复位日志。断电移除外设，仅接 USB 重测 |
+| 计数正常，外接灯不亮 | 断电查是否接到了 IO18，查 LED 极性、GND 和跨列电阻。可将两次延时都改为 3000 ms，用电压档观察 b4 对地电压是否高低交替 |
+| 计数正常，灯一直亮 | 确认观察的是外接灯。断电检查 a4 是否误接 3V3 |
+
+做完后拔掉 USB 并移除 LED 接线。把串口、开发板菜单项、包版本和接线照放在同一个目录里。这是下一章的已知正常版本。
+
+### 换板时，先决定哪项能力不可少
+
+| 需求 | 可优先了解 | 移植前重查 |
+|---|---|---|
+| Wi-Fi 与传感器 | ESP32，或 ESP32-C3 / S3 | 启动脚、USB 方式、I2C 默认脚 |
+| 自定义数字时序 | Raspberry Pi Pico（RP2040） | PIO 外设、引脚复用 |
+| 定时器与嵌入式外设 | STM32 Nucleo | 具体 MCU 型号、引脚复用与调试器 |
+| Linux 与模型推理 | Radxa Zero 3W | 设备树、驱动、供电与存储 |
+| 集成屏幕、摄像头和 IMU | M5Stack CoreS3 | 板上已占用的总线与设备地址 |
+
+**资料入口**　[乐鑫 V4 排针与供电说明](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html) · [V4 原理图](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf) · [启动脚与串口日志](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) · [GPIO 限制](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html)
+
+## 本章小结
+
+- 板型、排针号和 GPIO 号分别核对。先避开启动脚、闪存脚与只输入的引脚。
+- 只用 USB 供电。电源灯说明有电，串口计数证明代码在跑，外接灯证明输出回路也通了。
+- 做实验时一次改一件事。先保留程序加上硬件，再保留接线改变时间参数。
+
+**练习 11-1**　你的板子接了一个按键到 GPIO0 与 GND 之间，想问「按键是否按下」。上电时如果有人一直按着它，会发生什么？应该换到哪个 GPIO？（参考答案见附录 C。）
