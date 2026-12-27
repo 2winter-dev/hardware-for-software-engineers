@@ -94,6 +94,16 @@ def check_pages(directory, stats, online=False):
     routes = {site.path(f): f for f in pages}
     if len(pages) != stats["pages"]:
         raise ValueError("Unexpected page count")
+    cases = pages["practice.html"]
+    for n in range(1, stats["chapters"] + 1):
+        link = ("/practice" if online else "practice.html") + f"#case-{n}"
+        if f"case-{n}" not in cases.ids or link not in pages[f"ch{n}.html"].links:
+            raise ValueError(f"Chapter {n} needs its own practice link")
+    if online:
+        if not any(url.startswith("/assets/practice.") and url.endswith(".js") for url in cases.assets):
+            raise ValueError("Missing practice script")
+    elif (build.TEMPLATE / "practice.js").read_bytes() not in cases.file.read_bytes():
+        raise ValueError("Missing offline practice script")
     lab = pages["lab.html"]
     target = site.path("lab.html") if online else "lab.html"
     if not {"dc-lab", "lab-2", "lab-4", "lab-5", "lab-6", "lab-7"} <= lab.ids or target not in pages["index.html"].links:
@@ -212,11 +222,11 @@ def release():
 {build.BOOK['authors']} 共同创作 · 比熊工坊
 
 解压整个目录，用浏览器打开 index.html。正文、全书搜索和互动实验可以离线使用。
-打开 lab.html 可以自由接线。离开前先导出接线。可单步观察温升、充放电、扇叶碰撞和电机起动。参数为教学假设，故障实验只在网页里做。
+打开 practice.html 可以做 20 道排障题。练习进度存在当前浏览器中。\n打开 lab.html 可以自由接线。离开前先导出接线。可单步观察温升、充放电、扇叶碰撞和电机起动。参数为教学假设，故障实验只在网页里做。
 从各章的「勘误与补充」可在 GitHub 参与修订，需要联网。
 作者与贡献指南见 {build.REPOSITORY} 。
 首次阅读可以从前言开始。按 / 搜索全书，按 Esc 关闭面板。模型无法显示时使用平面图。
-把这个目录完整保留在同一位置。浏览器按来源保存笔记，迁移之前先导出 JSON。第 20 章的工位记录单独导出为 TXT。
+把这个目录完整保留在同一位置。浏览器按来源保存笔记，在笔记面板导出 JSON，换到新浏览器后点「导入 JSON」，核对新增条数再合并。排障练习进度只在本机保存。第 20 章的工位记录单独导出为 TXT。
 
 随书 Arduino 草图
 先读第 9–11 章，核对板型、供电、限流和接线。换线前先断电并确认无残压。

@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 把回放日志按列拆开，用四个时刻练习区分越界、误差和过期。
+change: 改一个坐标，看懂两项测试为什么一起失败。再用两包和三包蓝牙信号试出「未知」和「近」的区别。
 part: IV
 num: 17
 title: 比熊工坊宠物定位器
@@ -55,7 +55,7 @@ description: 用 Python 和 ESP32 回放一条虚构轨迹，测试电子围栏�
 
 没有装 Python，也能先做一次。直接打开[围栏回放](#tracker-lab)，选「原路线 · 112 m」。先停在第 15 秒，记下有没有越界提醒。往后走到第 20 秒，看看哪一个数变了。想知道程序真正收到了什么，再回这里打开文件。
 
-打开[项目文件夹](https://github.com/2winter-dev/hardware-for-software-engineers/tree/main/projects/pet-tracker)，从仓库下载源码，或在本书离线包里找到 `projects/pet-tracker`。把整个文件夹保留下来，在里面打开终端。Windows 安装了 Python 启动器的读者可把命令中的 `python3` 换成 `py -3`。
+打开[项目文件夹](https://github.com/2winter-dev/hardware-for-software-engineers/tree/main/projects/pet-tracker)，从仓库下载源码，或在本书离线包里找到 `projects/pet-tracker`。保留整个文件夹，在里面打开终端。下面用 Python 3.9 或更新版本，跑这两条命令不用接开发板。Windows 安装了 Python 启动器的读者可把命令中的 `python3` 换成 `py -3`。
 
 ```bash
 python3 tracker.py replay
@@ -139,9 +139,24 @@ Table: 三个相邻时刻的不同证据
 
 一个点可以量得还算准，却恰好落在边界上。第 25 秒的位置可以作为历史位置保存，却不能证明已经回家。误差估计也没有保证真实位置一定在小圆里。两次连续漂移可能朝同一个方向，连报两次仍会误判。
 
-:::lab 不改一行判断逻辑，制造一次反例
-备份 `route.jsonl`。把第 4 个点的 x 改为 105，再跑 `replay`。105 减 5 刚好等于 100，严格大于的条件不成立。第 5 个点只会让 pending 变为 1，第 6 个点又将它清空。确认这轮没有 ALERT，再恢复原文件，运行测试。
+:::lab 只改一个坐标，会有几项测试报错？
+复制整个 `pet-tracker` 文件夹，在副本里打开终端。先用下面的命令挑出两项测试，确认结果是 `OK`。改完路线再跑一遍，把两次结果放在一起看。
 :::
+
+```bash
+python3 -m unittest -v test_tracker.TrackerTests.test_route test_tracker.TrackerTests.test_arduino_table_matches
+```
+
+打开副本里的 `route.jsonl`，只把第四行的 `"x":112` 改成 `"x":105`。保存后运行 `python3 tracker.py replay`。这回盯着第 15、20、25 秒的 `pending` 看，应该依次读到 **0、1、0**。
+
+第 15 秒，105 减 5 刚好等于 100，差一点才满足「大于 100」。第 20 秒只攒到一次，第 25 秒又清零了。既然整趟都没发出 `ALERT`，第 65 秒自然也就没有 `CLEAR`。
+
+把上面那条测试命令再跑一遍。看到 `FAILED (failures=2)`，先在输出里找两个以 `FAIL` 开头的测试名。
+
+- `test_route` 要求原路线先报警、再解除。你已经用回放亲眼看见，这两个事件都没了。
+- `test_arduino_table_matches` 把 `PetReplay/PetReplay.ino` 当文本读，逐点对照电脑和开发板各自保存的路线。电脑这边改成了 105，草图里还写着 112。所以连 USB 线都没插，它也能查出两边走的是两条路。
+
+把 105 改回 112，再跑一次，确认两项都通过。以后若真要换一条路线，记得一起核对草图里的坐标和测试里预期的事件。
 
 ## 17.5 让 ESP32 接手模拟器
 
@@ -191,7 +206,15 @@ python3 -m venv .venv
 2. 每窗少于 3 个包，记为未观察到。其余取中位数。把两组中位数从小到大排开。如果两组大量重叠，换位置再测，别用一个阈值硬切。
 3. 假设自己的记录显示近组都强于 −60，远组都弱于 −75。暂时用 −60 和 −75 作分界。另找一组样本，关门和开门分别复测，记下误判窗口数。换设备要重新校准。
 
-在终端执行 `python3 tracker.py ble`。第一组 −59、−58、−89、−57、−55 的中位数是 −58，输出 `NEAR`。第二组落在灰区，第三组是 `FAR`，空窗口是 `UNKNOWN`。这些都是模拟数据。蓝牙给的是「最近在门口听到了它」这条旁证，不改变卫星围栏状态。隔墙听到一次广播，不能证明已经安全到家。
+在终端执行 `python3 tracker.py ble`。第一组里有个很弱的 −89，怎么还会判「近」？把五个数从小到大排好，得到 −89、−59、**−58**、−57、−55。只取正中间的 −58，所以输出 `NEAR`。第二组中间的 −68 落在灰区，输出 `UNCERTAIN`。第三组是 `FAR`，空窗口是 `UNKNOWN`。
+
+试着让每个包都一样强，只改变收到的数量。在同一个目录运行下面这行，它会把两组模拟读数交给程序里的 `proximity` 函数。
+
+```bash
+python3 -c "from tracker import proximity; print(proximity([-55,-55]), proximity([-55,-55,-55]))"
+```
+
+结果是 `UNKNOWN NEAR`。前一组只收到了两个包，连判断远近的样本都不够。后一组收到了三个，才轮到信号强度说话。蓝牙给的是「最近在门口听到了它」这条旁证，隔墙听到广播不能证明已经安全到家。
 
 ## 17.8 远程上报，先算最坏的一分钟
 

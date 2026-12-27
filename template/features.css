@@ -195,3 +195,18 @@ html[data-theme=night] .pair-pane.application .pair-tag{color:#a4e4c3;background
  .quick-check details:not([open])>*:not(summary){display:block}
  .quick-check summary::after,.check-top span,.check-links,.reading-aid{display:none}
 }
+
+.open-cases{background:var(--panel-warm);color:var(--ink)}
+.chapter-body .case-link{display:flex;align-items:center;gap:14px;margin:24px 0;padding:14px 18px;border:1px solid var(--rule);border-radius:8px;background:var(--soft);font:600 17px/1.6 var(--sans);color:var(--ink);text-decoration:none}
+.case-link:hover{border-color:var(--accent)}
+.case-link small{display:block;color:var(--accent);font-size:13px}
+.case-link .ico{color:var(--accent);flex-shrink:0}
+.case-link .ico:last-child{margin-left:auto}
+
+
+.np-status:not(:empty){padding:9px 16px;background:var(--soft);font-size:13px;line-height:1.6;color:var(--ink-soft)}
+.np-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.np-foot button{padding:9px 5px;font-size:14px}
+.np-foot button.danger{grid-column:1/-1;border-color:transparent;background:transparent;font-size:13px}
+.np-body small{color:var(--muted);font-size:12px}
+.np-note-txt,.np-text,.np-hl li a{overflow-wrap:anywhere;white-space:pre-wrap}

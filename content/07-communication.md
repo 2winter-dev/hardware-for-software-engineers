@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 从波形读出字母 A，逐段看懂 I2C 抓包，按扫描程序的输出排查接线。
+change: 比较串口发一个字节和打印数字的区别。在 I2C 波形上逐拍读地址与应答，再查一段 SPI 记录为什么少了一个字节。
 part: II
 num: 7
 title: 通信：芯片之间的语言
@@ -89,9 +89,19 @@ description: 拖动采样光标，逐位读出一帧 UART 8N1 数据。比较 I2
 
 再来一帧。这次读到的数据是 `0 1 0 0 0 0 1 0`。先拿上面的八个数对一遍，再看结果。
 
-高电平在 d1 和 d6，相加得到 `2 + 64 = 66`，十六进制写成 `0x42`，也就是字符 B。注意，发送数值 66 这个字节，和打印十进制文本 `66` 是两件事。后者要依次发出两个字符 6，若用 `println` 还会带上换行。
+高电平在 d1 和 d6，相加得到 `2 + 64 = 66`，十六进制写成 `0x42`，也就是字符 B。如果想把这个字母发给同伴，在程序里写 `Serial.print(66)`，他就会收到 B 吗？
 
 在[逐位解码实验](#lab)里把「字节值」调到 66，拖动「采样时隙」。第 1 格是起始位，所以 d1 和 d6 分别在第 3、8 格。再把波特率从 115200 改成 9600，注意看「整帧」的时间。波形看着没变，因为横轴画的是格数，每格占用的时间却变成了原先的 12 倍。
+
+**接收端说「我看到了两个 6」。** 先别换波特率，把实验里的「字节值」改成 54。你会看到 `0x36`。这就是字符 6 的 ASCII 编码。对照 [Arduino 的打印说明](https://docs.arduino.cc/language-reference/en/functions/communication/serial/print/)和[换行规则](https://docs.arduino.cc/language-reference/en/functions/communication/serial/println/)，再算算下面三种写法各要走几帧。
+
+| 发送语句 | 线路上的字节，十六进制 | 文本终端显示什么 |
+|---|---|---|
+| `Serial.write(66)` | `42` | B |
+| `Serial.print(66)` | `36 36` | 66 |
+| `Serial.println(66)` | `36 36 0D 0A` | 66，随后回车、换行 |
+
+如果收发双方已经约好用一个字节表示一次测量结果，发送端换成第二行，接收端可能会记成两次 54。两边都没丢数据，数值却错了。下次调协议，先让双方各写下自己预期的**字节序列**。
 
 要是两端给一格定的宽度略有不同呢？第一格中心也许只偏了一点，越往后就偏得越多。算到最后一位时，从起始沿开始数经过了多少格，再乘上每格的时间偏差。
 
@@ -107,13 +117,13 @@ description: 拖动采样光标，逐位读出一帧 UART 8N1 数据。比较 I2
 看下面的波形，先在时钟线上数九个脉冲。前八个脉冲传一个字节。第九个脉冲有个特别之处，刚才发送的那一方松开 SDA，换接收方来决定这条线是高还是低。接收方拉低，就表示「收到了」，这叫应答，缩写 **ACK**。
 
 <figure class="fig">
-<svg viewBox="0 0 660 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="I2C 一帧的结构与起止条件">
+<svg viewBox="0 0 660 402" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="I2C 写入的地址字节为 01010010，第九拍 SDA 仍为低，设备应答。下方给出起止条件。">
   <rect x="70" y="46" width="34" height="34" fill="#0c5563"/>
   <text x="87" y="68" text-anchor="middle" class="sml wht lb">S</text>
   <rect x="108" y="46" width="146" height="34" fill="#e9f0ee" stroke="#0c5563"/>
-  <text x="181" y="68" text-anchor="middle" class="sml">7 位地址（如 0x29）</text>
+  <text x="181" y="68" text-anchor="middle" class="sml">7 位地址 0x29</text>
   <rect x="258" y="46" width="44" height="34" fill="#fff" stroke="#151515"/>
-  <text x="280" y="68" text-anchor="middle" class="sml">R/W</text>
+  <text x="280" y="68" text-anchor="middle" class="sml">写 0</text>
   <rect x="306" y="46" width="44" height="34" fill="#fff" stroke="#151515"/>
   <text x="328" y="68" text-anchor="middle" class="sml">ACK</text>
   <rect x="354" y="46" width="128" height="34" fill="#fff" stroke="#151515"/>
@@ -123,27 +133,57 @@ description: 拖动采样光标，逐位读出一帧 UART 8N1 数据。比较 I2
   <rect x="534" y="46" width="36" height="34" fill="#151515"/>
   <text x="552" y="68" text-anchor="middle" class="sml wht lb">P</text>
   <text x="70" y="36" class="tiny acc">START</text>
-  <text x="181" y="36" text-anchor="middle" class="tiny mut">主设备喊「谁在」</text>
-  <text x="418" y="36" text-anchor="middle" class="tiny mut">读 / 写寄存器内容</text>
+  <text x="181" y="36" text-anchor="middle" class="tiny mut">主机发地址</text>
+  <text x="418" y="36" text-anchor="middle" class="tiny mut">主机写一字节</text>
   <text x="552" y="36" text-anchor="end" class="tiny acc">STOP</text>
-  <text x="330" y="100" text-anchor="middle" class="tiny mut">每字节 9 个时钟：8 位数据 + ACK 或 NACK</text>
-  <line x1="40" y1="136" x2="300" y2="136" stroke="#d9d5cc" stroke-width="1"/>
-  <line x1="330" y1="136" x2="630" y2="136" stroke="#d9d5cc" stroke-width="1"/>
-  <text x="46" y="124" class="tiny lb">起始条件（S）</text>
-  <polyline points="50,150 180,150 180,170 260,170" fill="none" stroke="#8a8578" stroke-width="1.6"/>
-  <polyline points="50,188 100,188 100,206 260,206" fill="none" stroke="#0c5563" stroke-width="2"/>
-  <text x="290" y="158" class="tiny mut">SCL</text>
-  <text x="290" y="200" class="tiny mut">SDA</text>
-  <text x="46" y="228" class="tiny mut">SCL 保持高，SDA 下降 = 开始</text>
-  <text x="366" y="124" class="tiny lb">停止条件（P）</text>
-  <polyline points="370,170 445,170 445,150 590,150" fill="none" stroke="#8a8578" stroke-width="1.6"/>
-  <polyline points="370,206 510,206 510,188 590,188" fill="none" stroke="#0c5563" stroke-width="2"/>
-  <text x="600" y="158" class="tiny mut">SCL</text>
-  <text x="600" y="200" class="tiny mut">SDA</text>
-  <text x="366" y="228" class="tiny mut">SCL 保持高，SDA 上升 = 结束</text>
+  <text x="330" y="100" text-anchor="middle" class="tiny mut">放大第一个字节和应答位</text>
+  <rect x="540" y="116" width="60" height="148" fill="#f4ead6"/>
+  <g class="tiny mut" text-anchor="middle">
+    <text x="90" y="132">1</text>
+    <text x="150" y="132">2</text>
+    <text x="210" y="132">3</text>
+    <text x="270" y="132">4</text>
+    <text x="330" y="132">5</text>
+    <text x="390" y="132">6</text>
+    <text x="450" y="132">7</text>
+    <text x="510" y="132">8</text>
+    <text x="570" y="132">第 9 拍</text>
+  </g>
+  <path d="M90 140V240 M150 140V240 M210 140V240 M270 140V240 M330 140V240 M390 140V240 M450 140V240 M510 140V240 M570 140V240" stroke="#8a8578" stroke-dasharray="3 4" fill="none"/>
+  <text x="14" y="168" class="sml lb">SCL</text>
+  <text x="14" y="222" class="sml lb">SDA</text>
+  <path d="M60 180H75V152H105V180H135V152H165V180H195V152H225V180H255V152H285V180H315V152H345V180H375V152H405V180H435V152H465V180H495V152H525V180H555V152H585V180H600" fill="none" stroke="#151515" stroke-width="2"/>
+  <path d="M60 230H120V204H180V230H240V204H300V230H420V204H480V230H600" fill="none" stroke="#0c5563" stroke-width="2.4"/>
+  <g class="sml lb" text-anchor="middle">
+    <text x="90" y="254">0</text>
+    <text x="150" y="254">1</text>
+    <text x="210" y="254">0</text>
+    <text x="270" y="254">1</text>
+    <text x="330" y="254">0</text>
+    <text x="390" y="254">0</text>
+    <text x="450" y="254">1</text>
+    <text x="510" y="254">0</text>
+    <text x="570" y="254">ACK</text>
+  </g>
+  <line x1="40" y1="301" x2="300" y2="301" stroke="#d9d5cc" stroke-width="1"/>
+  <line x1="330" y1="301" x2="630" y2="301" stroke="#d9d5cc" stroke-width="1"/>
+  <text x="46" y="289" class="tiny lb">起始条件（S）</text>
+  <polyline points="50,315 180,315 180,335 260,335" fill="none" stroke="#8a8578" stroke-width="1.6"/>
+  <polyline points="50,353 100,353 100,371 260,371" fill="none" stroke="#0c5563" stroke-width="2"/>
+  <text x="290" y="323" class="tiny mut">SCL</text>
+  <text x="290" y="365" class="tiny mut">SDA</text>
+  <text x="46" y="393" class="tiny mut">SCL 保持高，SDA 下降 = 开始</text>
+  <text x="366" y="289" class="tiny lb">停止条件（P）</text>
+  <polyline points="370,335 445,335 445,315 590,315" fill="none" stroke="#8a8578" stroke-width="1.6"/>
+  <polyline points="370,371 510,371 510,353 590,353" fill="none" stroke="#0c5563" stroke-width="2"/>
+  <text x="600" y="323" class="tiny mut">SCL</text>
+  <text x="600" y="365" class="tiny mut">SDA</text>
+  <text x="366" y="393" class="tiny mut">SCL 保持高，SDA 上升 = 结束</text>
 </svg>
-<figcaption>I2C 一帧：START → 7 位地址 + 读写位 → ACK → 每字节 8 位数据 + 应答位 → STOP。数据在 SCL 低电平时改变，在 SCL 高电平时被采样；SCL 高时 SDA 的跳变被保留给起始/停止条件。</figcaption>
+<figcaption>上面是一笔写入的全貌，中间只放大前九拍。虚线对准 SCL 为高的中间位置，顺着它往下读 SDA。传数据时 SDA 趁 SCL 为低时改变。下方两幅图里，SDA 在 SCL 为高时跳变，分别表示起始和停止。</figcaption>
 </figure>
+
+拿纸挡住波形下面的数字。先数第 1 到第 7 拍，得到 `0 1 0 1 0 0 1`。刚才 UART 先送最低位，**I2C 先送最高位**。这次从左往右把权重写成 `64、32、16、8、4、2、1`。把为高的三格加起来，`32 + 8 + 1 = 41`，写成十六进制就是 `0x29`。第 8 拍是 0，表示写。第 9 拍也是 0，却表示接收方应答了。两拍之间 SDA 一直低，看不出换过人，得靠数时钟才知道现在轮到谁。
 
 :::tip 设备地址是 0x29，为什么还能看到 0x52 和 0x53
 把两件事写在一起，就要多一位。前 7 位回答「找谁」，最后 1 位回答「写还是读」，0 表示写，1 表示读。把地址 `0x29` 左移一位，给最后这一位腾地方，就得到写地址字节 `0x52`。把末位改成 1，就得到读地址字节 `0x53`。程序里的 `Wire` 库会帮你组合，所以两个方向都只填 `0x29`。
@@ -162,7 +202,7 @@ description: 拖动采样光标，逐位读出一帧 UART 8N1 数据。比较 I2
 为什么读一个数，开头却要写？先告诉设备「我要看哪一项」，再让它把那一项交出来。这里的 `0x29` 选设备，`0x10` 选设备内部的位置，`0x7B` 才是读回的数据。
 :::
 
-第九拍没有人拉低 SDA，就叫 **NACK**。在上例最后一行，这是主机告诉设备「已经读够了」。若第一行就收到 NACK，则表示这个地址没有得到应答，要查接线、供电和地址。看到 NACK 先找它跟在哪个字节后面。
+第九拍没有人拉低 SDA，就叫 **NACK**。在上例最后一行，这是主机告诉设备「已经读够了」。若第一行就收到 NACK，则表示这个地址没有得到应答，要查接线、供电和地址。看到 NACK 先找它跟在哪个字节后面。对照 [NXP 规范第 3.1 节](https://www.nxp.com/docs/en/user-guide/UM10204.pdf#page=10)的图 6，还可以找到下一组时钟从哪里开始。
 
 准备把模块接上板子时，还有三件事值得先查。
 
@@ -194,12 +234,12 @@ description: 拖动采样光标，逐位读出一帧 UART 8N1 数据。比较 I2
   <line x1="466" y1="134" x2="182" y2="134" stroke="#151515" stroke-width="1.5" marker-end="url(#ah7)"/>
   <text x="322" y="156" text-anchor="middle" class="sml">MISO　从 → 主　（同时收发）</text>
   <line x1="180" y1="180" x2="464" y2="180" stroke="#151515" stroke-width="1.5" marker-end="url(#ah7)"/>
-  <text x="322" y="198" text-anchor="middle" class="sml">CS　片选（低有效）：选中谁，谁才说话</text>
+  <text x="322" y="198" text-anchor="middle" class="sml">CS　低电平选中设备</text>
 </svg>
-<figcaption>SPI 四线是全双工：时钟为主机独占，两个数据方向各走一根线。每多一个从设备，就多一根 CS；时钟极性与相位（CPOL/CPHA）必须和设备手册一致。</figcaption>
+<figcaption>这组四线 SPI 可以同时收发。沿箭头看，只有 MISO 指回主机。按这种接法再加一块设备，需要再给它一根片选线。</figcaption>
 </figure>
 
-假设手册规定先发 1 字节命令，再读 2 字节结果。用笔在图上把时钟按每 8 个一组分开。下面的器件不需要额外等待，整个过程保持 CS 有效。
+假设手册规定先发 1 字节命令，再读 2 字节结果。在纸上画三格，每格代表 8 个时钟。对照上面的连线图，给每格写两行，上面记 MOSI，下面记 MISO。下面的器件不需要额外等待，整个过程保持 CS 有效。
 
 | 时钟 | 主机在 MOSI 发什么 | 主机在 MISO 收什么 |
 |---|---|---|
@@ -208,6 +248,8 @@ description: 拖动采样光标，逐位读出一帧 UART 8N1 数据。比较 I2
 | 17–24 | 占位字节 | 结果的第二个字节 |
 
 读数据时为什么还要发东西？这类控制器在发送时才产生时钟。只发了命令就停下，后面 16 个时钟没了，设备也就没机会把结果送出来。至于占位字节填什么、要不要额外等几个周期、何时释放 CS，都要查器件手册。
+
+拿一份虚构的抓包练练。主机发出 `A1 00 00`，同一时间收到 `FF 12 34`。用表格划掉命令期间收到的 `FF`，剩下的才是 `12 34`。若程序收到的第一字节总是 `FF`，再看一眼 CS 拉低期间的时钟数。只有 16 拍时，它可能只收到了 `FF 12`，最后一个字节还没机会送出来。此时光把数组下标往后挪一格，能补齐数据吗？
 
 **SPI 没有统一的应答位。** 程序返回成功，可能仅表示控制器把时钟发完了。若器件有只读的型号寄存器，可以先读它，再和手册对照。若总是 `0xFF`，先查 CS 是否真的有效、MISO 是否有人驱动，再检查时序。
 
@@ -226,8 +268,8 @@ description: 拖动采样光标，逐位读出一帧 UART 8N1 数据。比较 I2
 
 把经典 ESP32 开发板插到电脑上，电脑会先弄清接进来的是什么设备。这个识别和配置的过程叫**枚举**。电脑是主机，它向板上的 USB 转串口芯片读取描述符，了解厂商、产品和支持的功能，再加载相应驱动。即使叫「中断传输」，USB 2.0 也是由主机安排轮询。
 
-- 线：VBUS 5 V、GND、D+、D−（USB 2.0）；USB-C 多了 CC 线，用于正反插与 PD 握手。
-- 常见类：CDC（虚拟串口）、HID（键鼠）、大容量存储（U 盘）、音频类（麦克风/声卡）。
+- 先认 USB 2.0 常见的四根线。VBUS 和 GND 负责供电，D+ 和 D− 负责传数据。USB-C 接口还有 CC 引脚，参与方向检测和供电协商。
+- 再看电脑识别出了什么。比如 HID 常见于键盘和鼠标，U 盘通常属于大容量存储类，一些虚拟串口使用 CDC。
 - 端点是 USB 设备内部供主机交换数据的逻辑通道。本书这块经典 ESP32 开发板通过板上的转换芯片把 USB 数据送给芯片的 UART。电脑能列出串口，说明转接部分已被识别，主控上的程序是否运行还需另查。
 - 插头形状不能保证供电能力或数据能力。USB-C 接口能否用更高电压，取决于电源、线缆与设备支持的协议和协商结果。
 

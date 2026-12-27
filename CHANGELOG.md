@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.10.0 · 2026-12-27
+
+- [故障排查练习册](https://bichonworks.2winter.com/practice)有 20 道题，每章一道。挑两项记录说说自己的判断，再点开选项核对理由。答错过的题可以单独复习。[打印版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/download/v0.10.0/bichonworks-practice-v0.10.0.pdf)一页一题，留了两行给你写判断和复测办法。
+- 3D 实验室多了三组接好线的电路。试试[对调表笔](https://bichonworks.2winter.com/lab?demo=probes)、[给分压器接上负载](https://bichonworks.2winter.com/lab?demo=loading)，看看[电源什么时候会限流](https://bichonworks.2winter.com/lab?demo=cc)。
+- 逐章补了图解、读数和复测步骤。从[两根导线各损失多少电压](https://bichonworks.2winter.com/ch3)到[第一次上电](https://bichonworks.2winter.com/ch10#ch10-3)，再到[左膝没回答、左踝却回话了](https://bichonworks.2winter.com/ch20#ch20-8)，试着指出哪一次观察改变了你的判断。
+- 搜索可以输入「串口 乱码」，也能用 I2C 或 IIC 找到 I²C。换电脑时，在「标注与收藏」里导出 JSON，再到新电脑导入。合并前可以核对新增条数。同一处划线写了两份批注，两份都留下。
+
 ## v0.9.0 · 2026-12-27
 
 - [Microduck 独立成了第 20 章](https://bichonworks.2winter.com/ch20)。对着社区装机照片和主板图认零件，核对飞特平脚版的物料、板号和接头。先给一颗舵机编号，再从左踝装起，学会分开检查零位、姿态和卸力。

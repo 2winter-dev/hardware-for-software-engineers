@@ -1,6 +1,6 @@
 # 给软件工程师看的硬件入门小册子
 
-[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
+[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
 你写了几行代码，让一颗红灯每秒闪一次。程序跑起来了，串口里也在交替打印 `HIGH` 和 `LOW`。可桌上那颗灯，怎么一次都没亮？
 
@@ -22,6 +22,16 @@
 接到红灯这一步，试着先点 2 再点 1。看完提示，交换两只脚，继续接。灯亮以后再断开开关，仔细看一眼电源的电压和电流。灯灭了，哪一个数还在？
 
 看见「压降」这样的生词，点章首的「查词」，或者直接查[这 64 个常用词](https://bichonworks.2winter.com/appendix-a#appendix-a-6)。每章都有一道小题，点开选项就能看理由。可以先试[前言里的两次读数](https://bichonworks.2winter.com/ch1#quick-check)。
+
+## 灯亮着，表上怎么还有个负号？
+
+打开[第一道排障题](https://bichonworks.2winter.com/practice#case-1)。先看看红笔放在哪儿，再看黑笔读到多少伏。动手交换两支表笔之前，猜猜灯会不会变暗。
+
+[![排障练习中的两支表笔，红笔一端为 1.925 V，黑笔一端为 3.299 V](docs/screenshots/practice.png)](https://bichonworks.2winter.com/practice#case-1)
+
+在[接好线的实验台](https://bichonworks.2winter.com/lab?demo=probes)上试一次。电压从 −1.374 V 变成 +1.374 V，电流还在 6.244 mA。也可以试试[给分压器接上负载](https://bichonworks.2winter.com/lab?demo=loading)，或查查[电源设了 3.3 V，怎么只输出约 1 V](https://bichonworks.2winter.com/lab?demo=cc)。这些是模拟读数，桌上的元件会有差异。
+
+全书每章都有一道这样的题。看完记录，点开选项就能核对理由。答错过的题会留在「复习错题」里，直到下次一遍答对。想带到工作台边，可以[下载 A4 练习册](https://github.com/2winter-dev/hardware-for-software-engineers/releases/download/v0.10.0/bichonworks-practice-v0.10.0.pdf)，沿虚线把答案折到背面。
 
 ## 开关断了，铜线里的电子还在动吗？
 
@@ -132,8 +142,8 @@ python3 projects/agent-lab/bench.py demo
 
 - 查[公式和单位](https://bichonworks.2winter.com/appendix-a)、[引脚和协议](https://bichonworks.2winter.com/appendix-b)、[练习答案](https://bichonworks.2winter.com/appendix-c)，或打印一张[工位记录单](https://bichonworks.2winter.com/appendix-d#appendix-d-11)。
 - 按 `/`、`Ctrl + K` 或 `⌘ + K` 搜索。点 `Aa` 调字号、底色和动效。三维实验可以拖着转，浏览器不支持 WebGL 2 时可以看平面图，Microduck 也能直接用接线表练习。
-- 选中文字划线，再点划线写笔记。进度、收藏和笔记存在当前浏览器里。换电脑或清理数据前，记得先从笔记面板导出 JSON。
-- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。20 章、4 个附录和照片都能离线看，13 个随章实验和 3D 电路实验室也能离线用。8 份随章草图在 `examples/`，第 15 章的排错练习在 `examples/pointer-check/`，四个独立项目在 `projects/`。
+- 选中文字划线，再点划线写笔记。进度、收藏和笔记存在当前浏览器里。换电脑前，打开「标注与收藏」导出 JSON。到新电脑上导入，核对条数再合并。排障进度只存在当前浏览器里，Microduck 工位记录可以另存成 TXT。
+- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。20 章、4 个附录和照片都能离线看，20 道排障题、13 个随章实验和 3D 电路实验室也能离线用。8 份随章草图在 `examples/`，第 15 章的排错练习在 `examples/pointer-check/`，四个独立项目在 `projects/`。
 
 第 19 章参考 CircuitPython 11.0.1 和 10.2.1 的接口。前面的 ESP32 实操用的是经典 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Pololu #2490 测距板和 FS90 位置舵机。[编译记录](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/firmware.yml)使用 Arduino-ESP32 3.3.5 和 Pololu VL53L0X 1.3.1。书里的接线、烧写和动作还没有经过实机验证。
 
@@ -158,4 +168,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.9.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.10.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

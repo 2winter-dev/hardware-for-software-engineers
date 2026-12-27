@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: Microduck 独立成章。对着装机照片找关节，在三维模型里查断线，给 15 颗舵机建名册，再分段装配、校准和验收。
+change: 对照三轮扫描，看看左膝失联时，为什么还要问一次左踝。
 part: IV
 num: 20
 title: 从一颗舵机到双足机器人 Microduck
@@ -178,7 +178,7 @@ Windows 的 PowerShell 可以用 `Get-FileHash .\microduck-replica-20261104.img.
 
 ### 只用电脑和纸片做一遍
 
-下载[随书离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.9.0)里的 `hardware-for-software-engineers-v0.9.0.zip`，解压后进入 [projects/microduck](https://github.com/2winter-dev/hardware-for-software-engineers/tree/v0.9.0/projects/microduck) 文件夹，确认能同时看见 `check.py` 和 `joints.json`。脚本用 Python 3.9 或更新版本，不需要安装库。Windows 有 Python 启动器的话，下面的 `python3` 可以换成 `py -3`。
+下载[随书离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.10.0)里的 `hardware-for-software-engineers-v0.10.0.zip`，解压后进入 [projects/microduck](https://github.com/2winter-dev/hardware-for-software-engineers/tree/v0.10.0/projects/microduck) 文件夹，确认能同时看见 `check.py` 和 `joints.json`。脚本用 Python 3.9 或更新版本，不需要安装库。Windows 有 Python 启动器的话，下面的 `python3` 可以换成 `py -3`。
 
 ```bash
 python3 check.py demo
@@ -271,6 +271,24 @@ HUB → 20 → 21 → 22 → 23 → 24
 **第二遍看号码。** 清掉松散纸片和工具，固定机身、确认动力隔离开关能立即够到，再按 20.5 供电。先读 Studio 的模式、扭矩、供电告警、IMU 识别和关节列表。先确认已卸力。连续记录三次完整读数，观察消失的是固定一段，还是每次换一批。三次都读全也不能证明带负载时供电够用。
 
 **第三遍查位置。** 在空表副本 `assembled.csv` 上，按装好的关节重新抄纸签，再用最初单颗读回的记录按纸签查 ID。运行 `python3 check.py check assembled.csv`。原来是 S04 的舵机今天在哪一侧？碰到没留纸签、没有独立读回记录的成品，写「待核实」，不要把一整串扫描结果直接填进去。
+
+### 一条线断了，能解释这三轮结果吗？
+
+拿张纸遮住后两行，只看第一轮。假定纸签和编号已经核对过，线路按上图连接。每一轮都是重新读到的结果，没沿用上次的值。
+
+| 教学记录 | 左髋 22 | 左膝 23 | 左踝 24 |
+|---|---|---|---|
+| 第一轮 | 有回复 | 超时 | 超时 |
+| 第二轮 | 有回复 | 超时 | 有回复 |
+| 第三轮 | 有回复 | 有回复 | 有回复 |
+
+第一轮看完，你也许会怀疑 22 接到 23 的那根线。去[模型里](#duck-lab)断开这一段信号线。现在先别恢复，沿着连线从 24 往回走。它有没有另一条路可以把回复送到主控？
+
+揭开第二行。**24 回了话。** 在模型里，信号线如果一直断着，24 的回复也过不来。可读到 24，并不要求 23 先答话。几颗舵机共用一条信号线，各自听自己的编号。线路能把信号送过去，23 也可能没在规定时间内回答。
+
+第三轮全齐了，能不能收工？先在[工位记录](#duck-log)里写下「三轮里 23 两次超时，24 一次超时」。保留每轮时间、供电告警和原始记录。间歇接触不良、通信偶发出错都还没排除。实机先保持停机，按关机步骤断电后查接头，别一边晃线一边试走。
+
+换你出题了。打开[第 20 道排障题](practice.html#case-20)，只告诉同伴哪两颗还有回复，让他在图上指一指可能断在哪一段。
 
 | Studio 里看到什么 | 先在纸上解释 | 下一件能验证的事 |
 |---|---|---|

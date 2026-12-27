@@ -19,7 +19,7 @@
 
 [第 16 章](https://bichonworks.2winter.com/ch16#ch16-4)有一份完整示例。报告第 15 章测距指针的问题时，可以这样写。
 
-> 使用 v0.9.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
+> 使用 v0.10.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
 
 - **网页问题**请提供访问地址、操作顺序、浏览器和屏幕尺寸。说明是在网站、解压文件还是本地服务里复现，涉及图例时也请注明主题和动效设置。
 - **硬件问题**请列出板型与修订号、库和工具链版本、接线、输入、预期结果与实际读数。注明哪些来自手册、哪些是模拟或实测。涉及数值变化时附上资料版本和核对日期。
@@ -35,7 +35,8 @@
 | 前言、章节、图注、表格、内联 SVG 和 Arduino 草图 | [content/](content/) 下的编号 Markdown 文件，例如 [第 9 章](content/09-workbench.md) |
 | 公式、引脚、练习答案、工位速查表 | [附录 A](content/90-appendix-a.md)、[B](content/91-appendix-b.md)、[C](content/92-appendix-c.md)、[D](content/93-appendix-d.md) |
 | 目录、导航、章节编排、Markdown 解析和图表编号 | [build.py](build.py) |
-| 阅读器、全书搜索、收藏和笔记 | [template/book.html](template/book.html)、[book.css](template/book.css)、[book.js](template/book.js) |
+| 排障练习、示意图、进度和错题复习 | [题目](content/81-practice.md)、[practice.py](template/practice.py)、[practice.js](template/practice.js)、[practice.css](template/practice.css) |
+| 阅读器、全书搜索、收藏和笔记 | [template/book.html](template/book.html)、[book.css](template/book.css)、[book.js](template/book.js)、[笔记合并](template/backup.js) |
 | 实物照片、许可和章节图注 | [照片清单](assets/photos/credits.json)和 [template/photos.py](template/photos.py) |
 | 电子模型、定位器回放和比熊提示 | [template/experiments.js](template/experiments.js)、[template/features.py](template/features.py) 和 [models/charge.js](models/charge.js) |
 | 配套项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/)、[电子会牌](projects/conference-badge/)、[Microduck](projects/microduck/) |
@@ -105,6 +106,12 @@ python3 release.py
 `python3 release.py` 生成 `site/` 后，可以用 Wrangler 4 运行 `wrangler dev --local`，按终端给出的地址打开预览。对照一下 `/ch9#lab` 和离线版的 `ch9.html#lab` 是否指向同一实验。
 
 `wrangler.jsonc` 中的自定义域名用于生成网页规范网址、分享卡片、结构化数据和站点地图。书名、作者或章节数变化后，按 [分享卡片模板](template/share.html) 顶部说明更新 `assets/share.png`。发布后的复检脚本 [verify_live.py](verify_live.py) 需要 curl 7.71 或更新版本，用于将本地 `site/` 与公开站点逐页比较。
+
+### 检查排障题和笔记迁移
+
+用 [第 1 题](http://127.0.0.1:8000/practice.html#case-1)作样例。题号要和章节号相同。标题下依次写题干、三条记录、三个选项和回读链接，四部分用空行隔开。用 `[x]` 标出唯一正确项，每个选项都要讲清理由。修改电路时请核对示意图和模拟读数。答错一次再选对，刷新后进入「复习错题」，这一回一次答对后题目应从待复习列表消失。
+
+改过笔记格式，请运行 `node tests/notes.cjs`。在独立浏览器窗口里导入一份测试备份两次，第二次不应增加副本。不要提交个人笔记。
 
 ## 写一章书稿
 

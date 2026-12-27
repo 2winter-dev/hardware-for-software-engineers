@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 把板型、针号和程序参数逐个对上，按时间看懂第一轮闪灯和串口输出。
+change: 对齐随书编译环境，补上电脑找不到串口、上传卡住、复位后看不到问候时的排查办法。
 part: III
 num: 11
 title: 认识一块开发板
@@ -128,7 +128,7 @@ Table: 经典 ESP32 选脚时先排除这些情况
 
 ## 11.4 上电之后发生了什么
 
-第一次用这块板，只要记住两件事。**按一下 EN 松开**，让程序从头跑。**正常运行时松开 BOOT**，先别碰它。后面只有上传卡住，才需要你配合按键。
+第一次用这块板，只要记住两件事。**按一下 EN 松开**，让程序从头跑。**正常运行时让 BOOT 保持松开**。后面只有上传卡住，才需要你配合按键。
 
 这两个按钮为什么不能随便互换？EN 拉低会让芯片停止运行，释放后重新启动。BOOT 按下会拉低 GPIO0。复位采样时若 GPIO0 为低，且 GPIO2 低或悬空，经典 ESP32 可以进入串口下载模式。烧录工具一般通过 USB 转串口芯片自动完成这套动作。
 
@@ -177,7 +177,7 @@ Table: 经典 ESP32 选脚时先排除这些情况
 ### 安装开发板包，挑对串口
 
 1. 安装 [Arduino IDE 2](https://www.arduino.cc/en/software/)。打开偏好设置，找到「其他开发板管理器地址」（Additional Boards Manager URLs）。点右侧编辑按钮，把下方地址单独加一行，保留已有的地址，确认保存。第一次安装需要联网。
-2. 打开开发板管理器，搜索 `esp32`，找到 **esp32 by Espressif Systems**，在版本列表选 3.x 的稳定版本。本书按 3.2.1 的接口写，你可以选相同版本。等到出现已安装标记，记下完整版本。下载困难时可按[乐鑫安装指南](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)使用国内镜像。
+2. 打开开发板管理器，搜索 `esp32`，找到 **esp32 by Espressif Systems**，初次照本书做，选 **3.3.5**。这是[本书自动编译时用的版本](https://github.com/2winter-dev/hardware-for-software-engineers/blob/main/.github/workflows/firmware.yml)，第 18 章也用它。已有其他项目用的板卡包时，先记下版本，别贸然更换。等到出现已安装标记，记下完整版本。下载困难时可按[乐鑫安装指南](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)使用国内镜像。
 3. 打开「工具 → 开发板」，为本例的经典 ESP32 选择 `ESP32 Dev Module`。先看一眼端口列表，裸板只接 USB 数据线，再选刚刚多出来的那个串口。若看不到，先换一条验证过能传数据的线。
 4. 记下板型和端口。下面第一个代码框是第 1 步用到的网址，第二个才是要写进板子的 `hello_esp32.ino`。
 
@@ -188,6 +188,16 @@ https://espressif.github.io/arduino-esp32/package_esp32_index.json
 ### 端口和板型为什么要分开选
 
 板型决定怎么编译，端口决定发给谁。先拔下裸板，再打开端口菜单。插上 USB，等几秒，关掉菜单再打开。刚多出来的那一项才是要找的端口，Windows 上可能叫 COM5，macOS 上可能以 /dev/cu. 开头，Linux 上可能是 /dev/ttyUSB0。数字会变，别照抄示例。如果显示 Unknown，也可以手动选板型。参见 [Arduino 的开发板和端口图解](https://support.arduino.cc/hc/en-us/articles/4406856349970-Select-board-and-port-in-Arduino-IDE)。
+
+**菜单里没有新端口，问题在 IDE 里吗？** 先去操作系统看一次，做的仍是同一个动作，拔下裸板看一眼，插回去再看一眼。下面三行只选自己电脑那一行。
+
+| 用的系统 | 从哪儿看 | 比较什么 |
+|---|---|---|
+| Windows | 设备管理器的「端口（COM 和 LPT）」 | 新增的串口名和括号里的 COM 号 |
+| macOS | 终端运行 `ls /dev/cu.*` | 两次列表里新出现的设备路径 |
+| Linux | 终端运行 `ls /dev/ttyUSB*` | 这类 USB 转串口板通常新增一个 ttyUSB 设备 |
+
+若第一次提示找不到匹配的文件，也记作「没看到」。系统里也没有新增项，先核对数据线、USB 口，再按[乐鑫串口连接指南](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/establish-serial-connection.html)识别板上的 USB 转串口芯片，查对应的官方驱动。系统已经认出串口，IDE 里却打不开它，先关掉其他正在读这个端口的终端，再核对访问权限。这个阶段改 `LED_PIN` 对端口列表没有影响。
 
 点「文件 → 新建草图」，全选并替换默认内容，保存为 `hello_esp32.ino`。也可以直接下载下面的 `.ino` 文件打开。IDE 提示创建同名文件夹时同意即可。先点工具栏的对勾，让电脑把代码编译成板子能执行的程序。这一步通过，板子上仍是旧程序。再点右箭头「上传」，才会覆盖它。若报错，向上找到第一条具体错误，别只复制最后一行 exit status 1。操作示意见 [Arduino 上传草图指南](https://support.arduino.cc/hc/en-us/articles/4733418441116-Upload-a-sketch-in-Arduino-IDE)。
 
@@ -221,7 +231,7 @@ void loop() {
 
 ### 版本 A：只有串口
 
-看到上传完成的提示后，从「工具 → 串口监视器」打开接收窗口。确认选中的仍是刚才的串口，速率选 **115200**，轻按一下 EN 再放开。忽略开头的 ROM 启动信息，寻找以下几行。
+看到上传完成的提示后，从「工具 → 串口监视器」打开接收窗口。确认选中的仍是刚才的串口，速率选 **115200**，轻按一下 EN 再放开。先从开头的 ROM 启动信息往下找，看看有没有以下几行。
 
 ```text title="预期输出"
 Hello, ESP32!
@@ -265,11 +275,20 @@ cycle=3
 
 ### 卡在哪一步，就从那一步找原因
 
+**找不到 Hello，就从复位那一行读。** 在这块裸板上，用 115200 打开监视器，确认上传已经结束，两个按钮都松开。清掉监视器的旧文字，轻按一次 EN 再放开。下面是经典 ESP32 可能打印的几个关键词，括号和数字会因板子而异。
+
+- `rst:` 后面写着这次为什么复位。按了一次 EN，只看到一组启动信息很正常。手已经离开按键，同样的开头却不断出现，就先保留每次的复位原因。
+- `boot:` 后面出现 `DOWNLOAD_BOOT` 一类字样，说明这次进了下载模式。上传时用得上它。想看问候时若一直停在这里，先查 BOOT 有没有卡住、IO0 有没有接着别的线。改线前拔 USB，恢复裸板，松开 BOOT。重新插好 USB，打开监视器，再按一下 EN。
+- `SPI_FAST_FLASH_BOOT` 表示芯片选了从闪存启动。再往下找问候和连续的 `cycle=`，这才知道刚才那份程序跑到了哪一步。
+
+这些字都没有，先看下表前两行。可对照[乐鑫的启动日志示例](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)和[上传报错说明](https://docs.espressif.com/projects/esptool/en/latest/esp32/troubleshooting.html)。
+
 Table: 根据两条证据排错
 
 | 看到什么 | 优先检查 |
 |---|---|
 | 亮电源灯，却没有新端口 | 换数据线或 USB 口，核对 USB 转串口芯片型号与官方驱动 |
+| 有端口，监视器里只有乱码 | 确认选的是刚才新增的端口，监视器速率与 `Serial.begin(115200)` 一致。上传速度是另一个设置 |
 | 上传停在 Connecting | 关闭占用串口的程序。重试上传，在连接时按住 BOOT，轻按并释放 EN，开始写入后松开 BOOT。完成后松开全部按键再按 EN |
 | 不断从 1 开始 | 看是否出现复位日志。断电移除外设，仅接 USB 重测 |
 | 计数正常，外接灯不亮 | 断电查是否接到了 IO18，查 LED 极性、GND 和跨列电阻。可将两次延时都改为 3000 ms，用电压档观察 b4 对地电压是否高低交替 |

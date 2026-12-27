@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 从按键的一次按下和松开，看懂电平门限、上拉和计数消抖。
+change: 把刻度细化到 0.825 V 和 2.475 V。试试少了 50 mV 会怎样，再用两次连按查消抖程序。
 part: II
 num: 5
 title: 0 与 1 的电压学
@@ -38,25 +38,25 @@ description: 数字输入收到 1.6 V，程序会读到什么？在门限图上�
 <span class="pair-tag">抽象电路图</span>
 <svg viewBox="0 0 660 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3.3V 逻辑电平的门限区间与过压区">
   <text x="70" y="34" class="sml lb">输入引脚看到的电压</text>
-  <rect x="70" y="52" width="86" height="36" fill="#e9f0ee" stroke="#0c5563"/>
-  <rect x="156" y="52" width="164" height="36" fill="#f9ebe7" stroke="#a62d1d"/>
-  <rect x="320" y="52" width="104" height="36" fill="#e9f0ee" stroke="#0c5563"/>
-  <rect x="424" y="52" width="166" height="36" fill="#f3d9d3" stroke="#a62d1d" stroke-width="1.4"/>
+  <rect x="70" y="52" width="85.8" height="36" fill="#e9f0ee" stroke="#0c5563"/>
+  <rect x="155.8" y="52" width="171.6" height="36" fill="#f9ebe7" stroke="#a62d1d"/>
+  <rect x="327.4" y="52" width="85.8" height="36" fill="#e9f0ee" stroke="#0c5563"/>
+  <rect x="413.2" y="52" width="176.8" height="36" fill="#f3d9d3" stroke="#a62d1d" stroke-width="1.4"/>
   <text x="113" y="75" text-anchor="middle" class="sml acc lb">低电平 0</text>
-  <text x="238" y="75" text-anchor="middle" class="sml wrn lb">不确定区（禁区）</text>
-  <text x="372" y="75" text-anchor="middle" class="sml acc lb">高电平 1</text>
-  <text x="507" y="75" text-anchor="middle" class="sml wrn lb">超过电源电压</text>
+  <text x="241.6" y="75" text-anchor="middle" class="sml wrn lb">无保证</text>
+  <text x="370.3" y="75" text-anchor="middle" class="sml acc lb">高电平 1</text>
+  <text x="501.6" y="75" text-anchor="middle" class="sml wrn lb">超过电源电压</text>
   <line x1="70" y1="88" x2="70" y2="98" stroke="#151515"/><text x="70" y="114" text-anchor="middle" class="sml mut">0 V</text>
-  <line x1="156" y1="88" x2="156" y2="98" stroke="#151515"/><text x="156" y="114" text-anchor="middle" class="sml mut">0.8 V</text>
-  <line x1="320" y1="88" x2="320" y2="98" stroke="#151515"/><text x="320" y="114" text-anchor="middle" class="sml mut">2.5 V</text>
-  <line x1="424" y1="88" x2="424" y2="98" stroke="#151515"/><text x="424" y="114" text-anchor="middle" class="sml mut">3.3 V</text>
+  <line x1="155.8" y1="88" x2="155.8" y2="98" stroke="#151515"/><text x="155.8" y="114" text-anchor="middle" class="sml mut">0.825 V</text>
+  <line x1="327.4" y1="88" x2="327.4" y2="98" stroke="#151515"/><text x="327.4" y="114" text-anchor="middle" class="sml mut">2.475 V</text>
+  <line x1="413.2" y1="88" x2="413.2" y2="98" stroke="#151515"/><text x="413.2" y="114" text-anchor="middle" class="sml mut">3.3 V</text>
   <line x1="590" y1="88" x2="590" y2="98" stroke="#151515"/><text x="590" y="114" text-anchor="middle" class="sml wrn">5.0 V</text>
   <line x1="70" y1="96" x2="590" y2="96" stroke="#151515" stroke-width="1.2"/>
-  <text x="156" y="140" text-anchor="middle" class="tiny mut">VIL</text>
-  <text x="320" y="140" text-anchor="middle" class="tiny mut">VIH</text>
-  <text x="424" y="140" text-anchor="middle" class="tiny mut">VDD</text>
-  <text x="70" y="172" class="sml">ESP32（3.3 V CMOS）：VIL ≤ 0.25 × VDD ≈ 0.8 V，VIH ≥ 0.75 × VDD ≈ 2.5 V</text>
-  <text x="70" y="192" class="sml wrn">5 V 输出直接接进来，落在「过压」区：引脚可能损坏</text>
+  <text x="155.8" y="140" text-anchor="middle" class="tiny mut">VIL</text>
+  <text x="327.4" y="140" text-anchor="middle" class="tiny mut">VIH</text>
+  <text x="413.2" y="140" text-anchor="middle" class="tiny mut">VDD</text>
+  <text x="70" y="172" class="sml">经典 ESP32 在本例中按 VIL(max) = 0.25 × VDD、VIH(min) = 0.75 × VDD 判断。</text>
+  <text x="70" y="192" class="sml wrn">超过 3.3 V 先查规格。若把 5 V 直接接进来，引脚可能损坏。</text>
 </svg>
 </div>
 <div class="pair-pane concrete">
@@ -77,7 +77,13 @@ description: 数字输入收到 1.6 V，程序会读到什么？在门限图上�
 
 这两份余量叫**噪声容限**。如果其中一个算出负数，说明即使没有额外干扰，也不能保证每次都读对。
 
-试试下面的门限图。把输入调到 2.40 V，先选「0.25 / 0.75 VDD」，再换到「0.30 / 0.70 VDD」。电压没动，判断却从「无保证」变成了 1。变的是接收方认作高电平的下限，第二个示例只要求 2.31 V。
+还记得[第 2 章的分压器](ch2.html#ch2-3)吗？两只相同的电阻把 5 V 分成两半，理想中点是 2.50 V。假如要拿这个电压表示 1，余量够大吗？在[门限实验](#lab)里试一试。这里只把算出的数字填到网页上。
+
+1. 选「0.25 / 0.75 VDD」，把输入调到 2.50 V。程序能读 1，余量只有 `2.50 − 2.475 = 0.025 V`，也就是 25 mV。点「保存当前值作对照」。
+2. 把电压往下调一格，变成 2.45 V。只少了 50 mV，结果就成了「无保证」。这时有人写测试，盼着程序一定读 0，你会怎么改他的预期？
+3. 保持 2.45 V，改选「0.30 / 0.70 VDD」。现在又能保证读 1 了。这一例的高电平下限是 2.31 V，还有 140 mV 的余量。
+
+再看一次第 2 章接表后的 2.38 V。它比第一种下限低，比第二种下限高。同一份读数要配上接收端的规格，才知道能不能信。网页里换一项就能比较两种输入，手里的芯片能否换门限得另查手册。
 
 ## 5.2 GPIO 的几种模式：给引脚一个确定的默认值
 
@@ -235,6 +241,13 @@ void loop() {
 | 80 ms | 仍然低 | 还在按住，没发生新变化 | 1 |
 
 松开时也等高电平稳定 10 ms，再允许下一次按下计数。这个办法叫**消抖**。10 ms 是本次练习的起点，实际还要看开关回跳的时间和需要多快响应。
+
+**松开再按下，下一次计数发生在哪一毫秒？** 接着上面的表往下走，每次电平变化都记下时间。仍按每毫秒采一次来算。
+
+- 第 90 ms 变高，第 96 ms 又变低。高电平只维持了 6 ms，程序还没确认松手。哪怕低电平一直保持到第 110 ms，计数也仍是 1。
+- 第 120 ms 变高，这回一直保持到第 135 ms 才变低，之后持续为低。到第 130 ms 才算确认松手，再到第 145 ms 才确认下一次按下，计数变成 2。
+
+现在拿回上面那段代码，看看最后的 `delay(100)`。它每隔约 100 ms 才读一次，根本看不到这些细节。想把纸上的判断写进程序，先把「刚读到的电平」「它上次变化的时刻」「已经确认的状态」分开记。每次读到变化就重新计时，满 10 ms 才更新确认状态，只有确认状态从松开变成按下才加一。
 :::
 
 ## 本章小结

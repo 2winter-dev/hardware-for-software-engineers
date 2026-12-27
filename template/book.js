@@ -15,12 +15,13 @@
     marks: 'hwbook.marks.v1', bm: 'hwbook.bookmarks.v1'
   };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
   const $ = (s, el = document) => el.querySelector(s);
   const all = (s, el = document) => [...el.querySelectorAll(s)];
   const art = $('.chapter-body');
+  /*__BACKUP__*/
   const searchRows = /*__SEARCH__*/[];
   const icon = name => '<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
   const home = page === 'index';
@@ -91,25 +92,45 @@
     if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)d.close();
   }));
   const finder=$('#finder'), query=$('input',finder), results=$('#results');
+  function normalize(text){
+    return text.normalize('NFKC').toLowerCase().replace(/iic/g,'i2c').replace(/μ([afsh])/g,'u$1');
+  }
+  // Keep the original spelling in snippets; only search the folded copy.
+  let searchIndex;
   function search(){
-    const q=query.value.trim().toLowerCase();
+    const q=normalize(query.value.trim());
     if(!q){
-      results.innerHTML='<div class="result-label">常用关键词</div>'+['电压','电阻','面包板','ESP32','I2C','PWM','舵机','上电'].map(t=>'<button>'+t+'</button>').join('');
+      results.innerHTML='<div class="result-label">常用关键词</div>'+['电压','电阻','面包板','ESP32','I2C','PWM','舵机 抖动','串口 乱码','上电','Microduck'].map(t=>'<button>'+t+'</button>').join('');
       all('button',results).forEach(b=>b.onclick=()=>{query.value=b.textContent;search();query.focus()});
       return;
     }
+    if(!searchIndex)searchIndex=searchRows.map(([href,title,txt])=>({
+      href,title,txt,head:normalize(title),body:normalize(txt)
+    }));
+    const terms=[...new Set(q.split(/\s+/))];
     const hits=[];
-    for(const [href,title,txt] of searchRows){
-      const i=txt.toLowerCase().indexOf(q), head=title.toLowerCase().includes(q);
-      if(!head&&i<0)continue;
-      const short=txt.slice(Math.max(0,i-24), Math.max(0,i)+q.length+55);
-      const at=short.toLowerCase().indexOf(q);
-      const snip=at===-1?esc(short):esc(short.slice(0,at))+'<mark>'+esc(short.slice(at,at+q.length))+'</mark>'+esc(short.slice(at+q.length));
+    for(const {href,title,txt,head,body} of searchIndex){
+      if(!terms.every(t=>head.includes(t)||body.includes(t)))continue;
+      const score=(head===q?20:head.includes(q)?10:0)+terms.filter(t=>head.includes(t)).length;
       const label=TOC[href.split('#')[0]]||'';
-      hits.push({head,html:'<a href="'+esc(pageURL(href))+'"><small>'+esc(label)+'</small><b>'+esc(title)+'</b><span>'+(i>24?'…':'')+snip+'</span></a>'});
+      const at=Math.max(0,body.indexOf(terms.find(t=>body.includes(t)&&!head.includes(t))||terms[0]));
+      const short=txt.slice(Math.max(0,at-24),at+Math.min(q.length,80)+55);
+      // NFKC can change string length. Only mark ranges whose indices still match.
+      const snippet=normalize(short);
+      let snip=esc(short);
+      if(snippet.length===short.length){
+        const ranges=terms.map(t=>[snippet.indexOf(t),t.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+        let prev=0;snip='';
+        for(const [i,size] of ranges){
+          if(i<prev)continue;
+          snip+=esc(short.slice(prev,i))+'<mark>'+esc(short.slice(i,i+size))+'</mark>';prev=i+size;
+        }
+        snip+=esc(short.slice(prev));
+      }
+      hits.push({score,html:'<a href="'+esc(pageURL(href))+'"><small>'+esc(label)+'</small><b>'+esc(title)+'</b><span>'+(at>24?'…':'')+snip+'</span></a>'});
     }
-    results.innerHTML='<div class="result-label">'+(hits.length?hits.length+' 处匹配':'没有匹配，试试更短的关键词')+'</div>'+
-      hits.sort((a,b)=>b.head-a.head).map(row=>row.html).join('');
+    results.innerHTML='<div class="result-label">'+(hits.length?hits.length+' 处匹配':'没有匹配，试试把两个词用空格分开')+'</div>'+
+      hits.sort((a,b)=>b.score-a.score).map(row=>row.html).join('');
     results.scrollTop=0;
   }
   function find(){finder.showModal();query.focus();query.select();search()}
@@ -154,7 +175,7 @@
     if(home && scrollY+h*0.001>=h)id=['labs','reference','updates'].includes(location.hash.slice(1))?location.hash.slice(1):'reference';
     if(id===activeId)return;
     activeId=id;
-    all('.site-nav a').forEach(a=>a.classList.toggle('on',a.dataset.name===(home?(id||'top'):page==='lab'?'labs':page.startsWith('appendix')?'reference':['lab','charge-journey','tracker-lab','badge-lab'].includes(id)?'labs':'toc')));
+    all('.site-nav a').forEach(a=>a.classList.toggle('on',a.dataset.name===(home?(id||'top'):['lab','practice'].includes(page)?'labs':page.startsWith('appendix')?'reference':['lab','charge-journey','tracker-lab','badge-lab','duck-lab'].includes(id)?'labs':'toc')));
     all('.subnav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id));
     if(/^ch\d+$/.test(page)) lsSet('hwbook.last',{file,id});
   }
@@ -187,9 +208,9 @@
     let heading=$('.code-title',block);
     if(!heading){heading=document.createElement('div');heading.className='code-title';heading.textContent=code.className.slice(5);block.prepend(heading)}
     const filename=heading.textContent;
-    if(filename.endsWith('.ino')){
+    if(/^[a-z0-9_-]+\.(ino|txt|py)$/i.test(filename)){
       const save=document.createElement('button');
-      save.textContent='下载 .ino';
+      save.textContent='下载 '+filename.slice(filename.lastIndexOf('.'));
       save.onclick=()=>{
         const a=document.createElement('a');
         a.download=filename;a.href=URL.createObjectURL(new Blob([code.textContent+'\n'],{type:'text/plain;charset=utf-8'}));
@@ -290,8 +311,16 @@
   if (!Array.isArray(bm)) bm = [];
   bm=bm.filter(f=>Object.hasOwn(TOC,f));
   function pdata() { if (!store[page]) store[page] = { hl: [] }; if (!Array.isArray(store[page].hl)) store[page].hl = []; return store[page]; }
-  function saveMarks() { lsSet(K.marks, store); }
-  function saveBm() { lsSet(K.bm, bm); }
+  const noteStatus=document.createElement('div');
+  noteStatus.className='np-status';noteStatus.setAttribute('role','status');
+  function notice(text){
+    noteStatus.textContent=text;
+    if(!panel.hidden)refreshUi();
+  }
+  function saveMarks() {
+    if(!lsSet(K.marks, store))notice('未能保存到本机。请在离开前导出 JSON。');
+  }
+  function saveBm() { if(!lsSet(K.bm, bm))notice('收藏未能保存到本机。请在离开前导出 JSON。'); }
   function findBy(id) { var a = pdata().hl; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 
   var pop = document.createElement('div');
@@ -415,7 +444,7 @@
     var r = sel.getRangeAt(0);
     if (!art.contains(r.commonAncestorContainer)) return;
     var sc = r.startContainer.parentElement, ec = r.endContainer.parentElement;
-    if (all('.code-block,figure,.sim,.extra-lab,.pal,button,.preflight,.check-row',art).some(n=>r.intersectsNode(n))) return;
+    if (all('.code-block,figure,.sim,.extra-lab,.pal,button,.dk-log-entry,#duck-log,.case-sheet,#case-nav,.preflight,.check-row',art).some(n=>r.intersectsNode(n))) return;
     var offs = getOffsets(art, r);
     if (offs[1] - offs[0] < 2 || offs[1] - offs[0] > 1200) return;
     showSelPop(r.getBoundingClientRect(), offs[0], offs[1]);
@@ -487,6 +516,34 @@
   panel.setAttribute('aria-label', '我的标注与收藏');
   document.body.appendChild(panel);
 
+  async function importNotes(file){
+    if(!file)return;
+    if(file.size>8*1024*1024){notice('文件超过 8 MB，请检查是否选中了标注文件。');return}
+    let staged;
+    try{
+      const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+      staged=mergeBackup(data,TOC,bm,store);
+    }catch(e){
+      notice('读取失败。请选择从本书「标注与收藏」导出的 JSON 文件。现有记录未改动。');return;
+    }
+    const {added,skipped,newPages,conflicts}=staged;
+    const report=(skipped?' 跳过了 '+skipped+' 条无法识别的记录。':'')+
+      (conflicts?' '+conflicts+' 条同名标注将另存一份。':'');
+    if(!added&&!newPages){notice('没有可新增的标注或收藏。'+report);return}
+    if(!window.confirm('将新增 '+added+' 条标注、'+newPages+' 个收藏。已有内容会保留。'+report+'\n确认合并到本机吗？'))return;
+    const prevStore=store;
+    if(added&&!lsSet(K.marks,staged.marks)){
+      notice('保存失败，可能是浏览器空间不足。本次未导入，原有内容未改动。');return;
+    }
+    if(newPages&&!lsSet(K.bm,staged.bookmarks)){
+      if(added)lsSet(K.marks,prevStore);
+      notice('浏览器未能保存收藏，请检查本地存储后重试。');return;
+    }
+    store=staged.marks;bm=staged.bookmarks;
+    pop.hidden=true;pop.dataset.mode='';
+    unwrapMarks();restoreMarks();
+    notice('已导入 '+added+' 条标注、'+newPages+' 个收藏。'+(skipped?'已跳过 '+skipped+' 条。':'')+'正文有改动时可在这里查看原摘录。');
+  }
   function renderPanel() {
     var h = '<div class="np-head"><span>我的标注与收藏</span><button type="button" class="np-close" aria-label="关闭">×</button></div>';
     h += '<div class="np-scroll">';
@@ -507,11 +564,12 @@
       else {
         h += '<ul class="np-hl">';
         hl.forEach(function (x) {
+          var linked=!!document.getElementById(x.id);
           var snip = (x.quote||'旧版划线 · 位置已变化').replace(/\s+/g, ' ').trim();
           if (snip.length > 46) snip = snip.slice(0, 46) + '…';
-          h += '<li data-id="' + x.id + '"><span class="np-dot hl-' + (x.c || 'y') + '"></span><div class="np-body"><div class="np-text">' + esc(snip) + '</div>' +
+          h += '<li data-id="' + esc(x.id) + '"><span class="np-dot hl-' + esc(x.c || 'y') + '"></span><div class="np-body"><div class="np-text">' + esc(snip) + '</div>' + (!linked?'<small>原文已变动，保留摘录</small>':'') +
                (x.note ? '<div class="np-note-txt">' + esc(x.note) + '</div>' : '') + '</div>' +
-               '<button type="button" class="np-x" data-del="' + x.id + '" title="删除划线">×</button></li>';
+               '<button type="button" class="np-x" data-del="' + esc(x.id) + '" title="删除划线">×</button></li>';
         });
         h += '</ul>';
       }
@@ -523,10 +581,14 @@
       h+='</ul>';
     });
     h += '</div><div class="np-foot">';
-    h += '<button type="button" id="npExport">导出标注 JSON</button>';
+    h += '<button type="button" id="npExport">导出 JSON</button><button type="button" id="npImport">导入 JSON</button><input type="file" accept=".json,application/json" hidden id="npFile">';
     if (art) h += '<button type="button" id="npClear" class="danger">清空本页划线</button>';
     h += '</div>';
     panel.innerHTML = h;
+    $('.np-foot',panel).before(noteStatus);
+    const picker=$('#npFile',panel);
+    $('#npImport',panel).onclick=()=>picker.click();
+    picker.onchange=()=>{const chosen=picker.files[0];picker.value='';importNotes(chosen)};
     panel.querySelector('.np-close').addEventListener('click', function () { panel.hidden = true; });
 
     panel.querySelectorAll('[data-bm]').forEach(function (b) {

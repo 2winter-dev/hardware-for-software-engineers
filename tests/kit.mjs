@@ -11,7 +11,7 @@ const run=c=>{
   return r;
 };
 const expected={
-  lamp:[],rc:['open'],motor:[],jam:[],burn:['overload'],divider:[],parallel:[],open:['open'],short:['short','limited'],
+  lamp:[],probes:[],loading:[],cc:['limited'],rc:['open'],motor:[],jam:[],burn:['overload'],divider:[],parallel:[],open:['open'],short:['short','limited'],
   meter:['short','meter','limited'],heat:['overload'],reverse:['reverse','blocked'],
   zener:['breakdown'],bridge:[],empty:['open']
 };
@@ -32,6 +32,24 @@ for(const key of Object.keys(presets)){
   assert.equal(point.invalid,key==='reverse');
   assert.equal(point.danger,r.issues.some(x=>x.level==='danger'));
 }
+// Replay all three fault-isolation worksheets using the same solver as the lab.
+const probes=preset('probes'),negative=run(probes);
+const testMeter=probes.parts.find(p=>p.id==='V1');
+[testMeter.a,testMeter.b]=[testMeter.b,testMeter.a];
+const positive=run(probes);
+close(negative.branches.V1.v,-1.374,.0005);
+close(positive.branches.V1.v,-negative.branches.V1.v);
+close(positive.branches.D1.i,negative.branches.D1.i);
+const loading=preset('loading');
+close(run(loading).branches.V1.v,3,.001);
+loading.parts.find(p=>p.id==='S1').closed=true;
+close(run(loading).branches.V1.v,2.5,.001);
+const cc=preset('cc');
+close(run(cc).branches.V1.v,1,.00001);
+close(run(cc).voltage,1.005,.00001);
+cc.volts=.8;
+assert.equal(run(cc).limited,false);
+close(run(cc).branches.V1.v,.7901,.0001);
 const lamp=preset('lamp');
 close(run(lamp).current,.00913504,1e-8);
 lamp.limit=.01;

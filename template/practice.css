@@ -1,0 +1,96 @@
+/* Fault isolation practice */
+body[data-page=practice] .chapter-head h1{margin:12px 0 6px}
+body[data-page=practice] .ch-sub{margin:0 0 15px;font-size:16px}
+body[data-page=practice] .chapter-body {font:17px/1.7 var(--sans)}
+#case-nav,#case-actions,.case-label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#case-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;scroll-margin-top:calc(var(--head) + 14px);margin:8px 0 19px;padding:14px 16px;border:1px solid var(--rule);border-radius:9px;background:var(--panel);font-size:15px}
+#case-nav select{min-width:0;flex:1;width:100%;font:inherit;font-weight:600;line-height:1.5;padding:8px;background:var(--page);color:var(--ink);border:1px solid var(--rule-strong);border-radius:6px}
+#case-nav button,#case-actions button{background:var(--panel);border:1px solid var(--rule-strong);border-radius:6px;padding:9px 14px;font:600 14px/1.5 var(--sans);color:var(--accent)}
+#case-nav button:hover:not(:disabled),#case-actions button:hover{border-color:var(--accent)}
+#case-nav button:disabled{color:var(--muted);font-weight:400;cursor:default}
+#case-actions{justify-content:space-between;border-top:1px solid var(--rule);padding-top:15px;margin-top:22px}
+#case-actions #case-next{background:var(--accent);color:var(--page);border-color:transparent}
+#case-save{font:14px/1.65 var(--sans);color:var(--muted);margin:15px 0}
+.case-meter{grid-column:1/3;height:5px;flex:1 1 51%;background:var(--rule);border-radius:4px;overflow:hidden}
+.case-meter span{display:block;height:100%;background:var(--tip)}
+#case-total{text-align:right;font-size:13px;color:var(--muted)}
+#case-nav[hidden],#case-actions[hidden],.case-sheet[hidden]{display:none}
+.case-sheet{margin:12px 0}
+.chapter-body .case-sheet h2{border:0;padding:0;margin:0 0 10px;font:700 24px/1.45 var(--sans);letter-spacing:0}
+.chapter-body .case-sheet p{margin:0 0 13px}
+.case-art{display:block;width:100%;height:clamp(92px,22vw,144px);background-color:#16293c;border-radius:7px}
+.case-art .ink{color:#e6eef9}
+.case-art .dim{color:#a9bfd1}
+.case-art,.case-art .blue{color:#70e3e7}
+.case-art .red{color:#ffad8b}
+.case-art :is(rect,circle[class],path){stroke:currentColor;stroke-width:2.4;fill:none;stroke-linejoin:round}
+.case-art rect[class]{fill:#1e364d}
+.case-art text{text-anchor:middle;fill:currentColor;font:600 18px var(--sans)}
+.case-label{font-size:16px;font-weight:700;margin:21px 0 9px}
+.case-label span{font-weight:400;font-size:14px;color:var(--muted)}
+.case-tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start}
+.case-sheet details{border:1px solid var(--rule-strong);border-radius:7px;background:var(--panel);overflow:hidden;font-size:16px;line-height:1.55}
+.case-sheet summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:600;list-style:none}
+.case-sheet summary::-webkit-details-marker{display:none}
+.case-sheet summary:focus-visible{outline-offset:-4px}
+.case-sheet summary:after{content:'＋';margin-left:auto;font:600 16px var(--sans)}
+.case-sheet [open] summary:after{content:'−'}
+.case-sheet details[open]{border-color:var(--accent)}
+.case-sheet summary:hover,.case-sheet [open].evidence summary{background:var(--soft)}
+.case-sheet details div{padding:4px 14px 14px;color:var(--ink-soft);font-size:15px}
+.case-sheet .evidence summary{color:var(--accent)}
+.case-sheet details b{display:block;margin:6px 0;color:var(--accent);font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.case-sheet .diagnosis{margin:9px 0}
+.case-sheet .diagnosis summary[aria-disabled=true]{color:var(--muted);font-weight:400;cursor:default}
+.case-sheet .diagnosis summary span{font:600 14px var(--mono);color:var(--accent);flex:none;align-self:baseline}
+.case-sheet .diagnosis summary:after{content:none}
+.case-sheet .diagnosis[open][data-pass="0"]{border-color:var(--warn);background:var(--warn-soft)}
+.case-sheet .diagnosis[open][data-pass="0"] b{color:var(--warn)}
+.case-sheet .diagnosis[open][data-pass="1"]{border-color:var(--tip);background:var(--tip-soft)}
+.case-sheet .diagnosis[open][data-pass="1"] b{color:var(--tip)}
+.case-ref{font-size:15px;margin:16px 0}
+@media(max-width:620px){
+ .case-tests{grid-template-columns:1fr;gap:7px}
+ #case-nav{display:flex;padding:10px;gap:8px}
+ #case-nav select{flex-basis:78%;font-size:16px}
+ #case-nav button{padding:6px 10px}
+ #case-actions{gap:5px}
+ #case-actions button{padding:8px 9px}
+ .case-meter{flex:1 1 16px}
+ #case-total{font-size:12px}
+ .chapter-body .case-sheet h2{font-size:21px}
+ .case-sheet summary{padding:9px 11px}
+}
+.case-paper{display:none}
+@media print{
+ #case-nav,#case-actions,#case-save,.case-status,.case-sheet summary:after,
+ body[data-page=practice] :is(.ch-sub,.ch-label,.dateline,.chapter-footer,.crumbs,.chapter-head .revision-menu,footer){display:none!important}
+ body[data-page=practice] .chapter-head{display:none}
+ .case-paper{display:block}
+ .case-byline{margin-top:13px;color:var(--muted);font-size:9pt}
+ .case-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--accent);padding:0 0 8px;margin:0 0 16px;color:var(--accent);font-size:11pt}
+ .case-write{margin-top:14px;color:var(--muted);font-size:10pt}
+ .case-write div{height:66px;padding-top:6px;border-bottom:1px solid #abb1b8}
+ .case-write+.case-label{padding-top:9px;border-top:1px dashed #888;margin-top:20px}
+ .case-write+.case-label .case-paper{font-size:10pt}
+ .case-sheet details{break-inside:avoid}
+ body[data-page=practice] .chapter-body{font-size:11pt;line-height:1.5}
+ .chapter-body .case-sheet h2{font-size:14pt;margin-bottom:5px}
+ .case-sheet p{font-size:11pt;line-height:1.5}
+ .case-sheet .case-art{height:112px}
+ .case-label{margin:12px 0 4px;font-size:11pt}
+ .case-tests{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .case-sheet details,.case-sheet details b{font-size:11pt;line-height:1.4}
+ .case-sheet summary{padding:6px 9px;color:var(--ink)!important;font-weight:600!important}
+ .case-sheet details div{padding:0 9px 8px;font-size:10.5pt;line-height:1.45}
+ .case-sheet details b{margin:0 0 2px}
+ .case-sheet .diagnosis b{display:inline;margin-right:8px}
+ .case-sheet .diagnosis[data-pass="1"] b{color:var(--tip)}
+ .case-sheet .diagnosis[data-pass="0"] b{color:var(--warn)}
+ .case-sheet .diagnosis{margin:6px 0}
+ .case-ref{font-size:10pt;margin-top:8px}
+ .case-sheet,.case-sheet[hidden]{display:block!important;break-before:page}
+ .case-sheet:first-of-type{break-before:auto}
+ .case-art{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .case-sheet details::details-content{content-visibility:visible}
+}

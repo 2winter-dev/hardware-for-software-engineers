@@ -18,7 +18,7 @@ import json
 import re
 from urllib.parse import quote, urlencode
 from template.parts import spot
-from template import features, learning, photos, site
+from template import features, learning, photos, practice, site
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.9.0",
+    "edition": "Early Release · 开源版 v0.10.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -335,6 +335,12 @@ def revision_panel(page):
 
 def chapter_html(ch: dict, html_body: str) -> str:
     kind = ch["meta"].get("kind", "chapter")
+    if kind == "practice":
+        m = ch["meta"]
+        return f'''<article class="chapter">
+          <header class="chapter-head"><div class="ch-label">PRACTICE　/　20 道实战题</div>
+          {revision_menu(ch)}<h1>{m['title']}</h1><p class="ch-sub">{m['subtitle']}</p></header>
+          <div class="chapter-body">{html_body}</div>{features.dateline(ch)}</article>'''
     if kind == "lab":
         return f'''<header class="work-title"><h1>{render_inline(ch["meta"]["title"])}</h1>
             <a href="lab.html?demo=guide">跟着接灯</a><a href="#lab-2">接线步骤</a><a href="#lab-5">时间实验</a>{revision_menu(ch)}</header>
@@ -474,7 +480,7 @@ def section_head(title, small, right=""):
 def changelog():
     content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
     content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
-    content = re.sub(r'\]\((ch\d+|lab|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
+    content = re.sub(r'\]\((ch\d+|lab|practice|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
     items = []
     for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
         title, text = section.split('\n', 1)
@@ -510,6 +516,8 @@ def build_toc(parts, appendix):
 <section class="home-section" id="labs">{section_head('互动实验','Labs','无需开发板 · 浏览器内模拟')}
   <a class="open-bench" href="lab.html">{icon('lab')}<div><strong>3D 电路实验室</strong>
     <span>给电容充电，给电机留出转动的空间。断开电源，再看看还有哪些读数在变。</span></div>{icon('arrow')}</a>
+  <a class="open-bench open-cases" href="practice.html">{icon("notes")}<div><strong>故障排查练习册</strong>
+    <span>灯亮着，表上却有个负号。自己挑测点、看日志，从 20 道练习里找出原因。</span></div>{icon("arrow")}</a>
   <div class="lab-index">{labs}</div>
 </section>
 <section class="home-section" id="reference">{section_head('附录速查','Reference')}
@@ -541,6 +549,7 @@ def build_nav(parts, preface, appendix, current):
                 f'<span>{render_inline(m["title"])}</span></a>')
     items = [f'<a href="preface.html" {"aria-current=page" if current=="preface.html" else ""}>前言</a>']
     items.append(f'<a class="nav-part" href="lab.html" {"aria-current=page" if current=="lab.html" else ""}>{icon("lab")} 3D 电路实验室</a>')
+    items.append(f'<a class="nav-part" href="practice.html" {"aria-current=page" if current=="practice.html" else ""}>{icon("notes")} 故障排查练习册</a>')
     for part in parts:
         k = part["id"]
         items.append(f'<a class="nav-part" href="{part["anchor"]}.html"><small>{k}</small>{PART_NAMES.get(k,part["title"])}</a>')
@@ -650,13 +659,17 @@ def build(web_dir=None):
             anchor = meta.get("anchor") or f"ch{meta.get('num', len(chapters))}"
         chapters.append({"meta": meta, "body": body, "anchor": anchor, "file": f.name})
 
+    cases = practice.parse(next(c["body"] for c in chapters if c["anchor"] == "practice"))
+    if [int(c["meta"]["num"]) for c in chapters if "num" in c["meta"]] != list(range(1, len(cases)+1)):
+        raise ValueError("Each chapter needs one troubleshooting case")
     # 渲染正文
     rendered = {}
     search_rows = []
     answers = dict(re.findall(r'^\*\*练习 (\d+)-1\*\*\s*(.+)$', next(c["body"] for c in chapters if c["anchor"]=="appendix-c"), re.M))
     for ch in chapters:
         r = ChapterRenderer({"anchor": ch["anchor"]})
-        html_body = r.render(ch["body"])
+        html_body = (practice.render(cases, render_inline) if ch["anchor"] == "practice"
+                     else r.render(ch["body"]))
         num = ch["meta"].get("num", "")
         if num:
             fig = [0]
@@ -676,9 +689,20 @@ def build(web_dir=None):
         html_body = enrich(ch, html_body, answers)
         if num:
             html_body = photos.insert(num, features.accompany(int(num), html_body))
-        search_rows.extend(index_entries(ch, html_body))
+        if ch["anchor"] == "practice":
+            # Index each case without repeated controls, print headings or other cases.
+            search_rows.extend(index_entries(ch, ""))
+            for n, (title, scene, checks, answers, _) in enumerate(cases, 1):
+                text = " ".join([scene, *(" ".join(c) for c in checks),
+                                 *(" ".join(a[1:]) for a in answers)])
+                search_rows.append([f"practice.html#case-{n}", f"{n:02d} {title}", text])
+        else:
+            search_rows.extend(index_entries(ch, html_body))
         if num:
             html_body = learning.before_summary(int(num), html_body)
+            title = html.escape(cases[int(num)-1][0])
+            html_body += (f'<a class="case-link" href="practice.html#case-{num}">{icon("notes")}'
+                          f'<span><small>动手排查 · 第 {num} 题</small>{title}</span>{icon("arrow")}</a>')
         if ch["anchor"] == "appendix-a":
             definitions, word_index = learning.dictionary(chapters)
             html_body += definitions
@@ -718,6 +742,8 @@ def build(web_dir=None):
     photo_inline, photo_web = photos.assets(web_dir)
     js = (TEMPLATE / "book.js").read_text(encoding="utf-8")
 
+    js = js.replace("/*__BACKUP__*/", (TEMPLATE / "backup.js").read_text(encoding="utf-8"))
+
     font = (ROOT/'assets'/'noto-serif-sc-900.woff2').read_bytes()
     cover = (ROOT/'assets'/'bichon-cover.jpg').read_bytes()
     inline_font = 'data:font/woff2;base64,' + base64.b64encode(font).decode()
@@ -736,7 +762,7 @@ def build(web_dir=None):
         m = ch["meta"]
         if m.get("kind") == "preface":
             return "前言"
-        if m.get("kind") == "lab":
+        if m.get("kind") in ("lab", "practice"):
             return m["title"]
         if m.get("kind") == "appendix":
             return f'附录 {m.get("letter", "")}　{render_inline(m["title"])}'.strip()
@@ -751,8 +777,8 @@ def build(web_dir=None):
         for ch in part["chapters"]:
             pages.append((f'{ch["anchor"]}.html', label_of(ch), "chapter"))
     for ch in chapters:
-        if ch["meta"].get("kind") == "lab":
-            pages.append((ch["anchor"] + ".html", label_of(ch), "lab"))
+        if ch["meta"].get("kind") in ("lab", "practice"):
+            pages.append((ch["anchor"] + ".html", label_of(ch), ch["meta"]["kind"]))
     for ch in appendix:
         pages.append((f'{ch["anchor"]}.html', label_of(ch), "appendix"))
 
@@ -763,6 +789,8 @@ def build(web_dir=None):
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
     scripts['workshop.js'] = (ROOT / 'assets/workshop.min.js').read_text()
     scripts['duck.js'] = (ROOT / 'assets/duck.min.js').read_text()
+    scripts['practice.js'] = (TEMPLATE / 'practice.js').read_text()
+    practice_css = (TEMPLATE / 'practice.css').read_text()
     workshop_css = (TEMPLATE / 'workshop.css').read_text()
     scripts['experiments.js'] = (TEMPLATE / 'experiments.js').read_text().replace(
         '/*__TRACKER__*/[]', json.dumps(features.tracker_data(), separators=(',',':')))
@@ -778,6 +806,7 @@ def build(web_dir=None):
         cover_url = site.asset(web_dir, 'bichon.jpg', cover)
         css_url = site.asset(web_dir, 'book.css', css.replace('FONT_URL', font_url))
         workshop_url = site.asset(web_dir, 'workshop.css', workshop_css)
+        practice_url = site.asset(web_dir, 'practice.css', practice_css)
         web_style = (f'<link rel="preload" as="font" href="{font_url}" type="font/woff2" crossorigin>\n'
                      f'<link rel="stylesheet" href="{css_url}">')
         web_scripts = {name: f'<script defer src="{site.asset(web_dir, name, code)}"></script>'
@@ -799,6 +828,8 @@ def build(web_dir=None):
             ch = next(c for c in chapters if c["anchor"] == current)
             body = rendered[ch["file"]] + revision_panel(ch) + pager
         needed = ['reader.js']
+        if kind == 'practice':
+            needed.append('practice.js')
         if kind == 'lab':
             needed.append('workshop.js')
         if fname in ("ch1.html", "ch9.html", "ch15.html"):
@@ -813,12 +844,16 @@ def build(web_dir=None):
             needed.append('experiments.js')
         inline_js = '<script>' + "\n".join(scripts[name] for name in needed) + '</script>'
         style = inline_style + ('<style>' + workshop_css + '</style>' if kind == 'lab' else '')
+        if kind == 'practice':
+            style += '<style>' + practice_css + '</style>'
         outputs[fname] = page_shell(info[fname], current, photos.resolve(body, photo_inline), nav, style, inline_js)
         if web_dir:
             if current == 'index':
                 body = body.replace(inline_cover, cover_url)
             web_js = '\n'.join(web_scripts[name] for name in needed)
             style = web_style + (f'<link rel="stylesheet" href="{workshop_url}">' if kind == 'lab' else '')
+            if kind == 'practice':
+                style += f'<link rel="stylesheet" href="{practice_url}">'
             page = page_shell(info[fname], current, photos.resolve(body, photo_web), nav, style, web_js, online=True)
             (web_dir / fname).write_text(page, encoding='utf-8')
 
