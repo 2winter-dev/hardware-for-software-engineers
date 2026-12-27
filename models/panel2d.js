@@ -77,12 +77,16 @@ export function drawFlat(root,state,onHole,onPart,onHover){
       <circle cx="${x}" cy="${y}" fill="${probe?'#df3322':col}" r="6"/><circle cx="${u}" cy="${v}" fill="${probe?'#1b212a':col}" r="6"/>
       <text x="${midX}" y="${midY-(img?20:8)}" fill="#182f46" stroke="#fff" stroke-width="4" paint-order="stroke">${p.id} ${status}</text></g>`;
   }).join('');
+  const hints=state.targets?.map((id,i)=>{
+    const [x,y]=xy(id);
+    return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="15" fill="#004fa3" stroke="white" stroke-width="2"/><text x="${x}" y="${y+6}" fill="white">${first===id?'✓':i+1}</text></g>`;
+  }).join('')||'';
   root.innerHTML=`<svg class="dc-flat" viewBox="-1 0 660 510" role="group" aria-label="平面接线板">
     <rect x="0" y="6" width="658" height="498" rx="12" fill="#faf9f4"/>
     <rect x="0" y="239" width="658" height="32" fill="#d0d5da"/>
     <path d="M24 22H648" stroke="#ca4135" stroke-width="4"/><path d="M24 490H648" stroke="#1b539a" stroke-width="4"/>
     <g text-anchor="middle" font-size="16" font-weight="600">${labels}${holes.join('')}
-    <g pointer-events="${tool==='select'?'auto':'none'}">${parts}</g></g></svg>`;
+    <g pointer-events="${tool==='select'?'auto':'none'}">${parts}</g>${hints}</g></svg>`;
   root.onclick=e=>{
     const el=e.target.closest('[data-hole],[data-part]');
     if(el)el.dataset.hole?onHole(el.dataset.hole):onPart(el.dataset.part);

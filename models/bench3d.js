@@ -263,7 +263,7 @@ function addOverlays(scene) {
   }
   let previous;
   return (state,hover,force=false)=>{
-    const key=[state.first,state.selected,state.tool,hover].join('|');
+    const key=[state.first,state.selected,state.tool,hover,state.targets].join('|');
     if(!force&&key===previous)return;
     previous=key;
     const a=holes.get(state.first),b=holes.get(hover);
@@ -279,7 +279,14 @@ function addOverlays(scene) {
       c.setLineDash([.17,.2]);line(a.pos,b.pos,.093,'#0076a9');c.setLineDash([]);
     }
     highlight(b,'#006ed1');highlight(a,'#008267');
-    layer.visible=!!a||!!b||!!pick;
+    state.targets?.forEach((id,i)=>{
+      const {x,z}=holes.get(id).pos;
+      c.fillStyle='#004fa3';c.strokeStyle='white';c.lineWidth=.065;
+      c.beginPath();c.arc(x,z,.435,0,Math.PI*2);c.fill();c.stroke();
+      c.font='bold 0.60px sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='white';c.fillText(state.first===id?'✓':String(i+1),x,z+.04);
+    });
+    layer.visible=!!a||!!b||!!pick||!!state.targets;
     map.needsUpdate=true;
   };
 }

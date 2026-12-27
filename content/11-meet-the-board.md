@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 从选板、认端口到上传程序，分两次验证。
+change: 把板型、针号和程序参数逐个对上，按时间看懂第一轮闪灯和串口输出。
 part: III
 num: 11
 title: 认识一块开发板
@@ -83,7 +83,9 @@ description: 认清经典 ESP32 开发板的排针和 GPIO 编号，在 Arduino 
 <figcaption>正面排针按乐鑫 V4 用户指南排列，中央器件为功能示意。IO18 在右排 J3 的第 9 脚，代码里填 18。J3 第 18 脚标着 D0，它连着闪存。</figcaption>
 </figure>
 
-拿一张纸盖住右侧的注释，重新找到四个位置。J3 从天线一端数，第 1 脚是 GND，第 3 脚 IO22，第 6 脚 IO21，第 9 脚 IO18。后面三章就围绕这几个脚展开。
+先认清手上的三样东西。整块能插 USB 的板子叫**开发板**。上半部有金属罩的那一小块叫**模组**，ESP32 芯片就在里面。两边一排排金属针叫**排针**，把模组和板上电路的接点引出来，方便你接跳线。
+
+拿一张纸盖住右侧的注释，重新找到四个位置。J3 从天线一端数，第 1 脚是 GND，第 3 脚 IO22，第 6 脚 IO21，第 9 脚 IO18。第 13 章会用 21、22 读距离。今天用 18 点灯，第 14 章再用它控制舵机。
 
 ### 数针之前，先看板上的小字
 
@@ -96,11 +98,15 @@ description: 认清经典 ESP32 开发板的排针和 GPIO 编号，在 Arduino 
 | 右排第 3、6 脚 | IO22、IO21 | 分别给时钟 SCL 和数据 SDA 预留 |
 | 右排第 9 脚 | IO18 | 今天控制 LED，第 14 章改作舵机信号 |
 
+**J3、9、18 各指什么？** 想象你要把一根线交给同事去接。告诉他「右边那排 J3，从天线端数第 9 根」，他就能在板上找到那根针。再请他念一遍旁边的字，应该是 IO18。等你写 `LED_PIN = 18`，填进去的是这根针连到的 GPIO 编号。把这三个数各自说清楚，就不会把线插到闪存脚上了。
+
 从背面看，左右正好反过来。母头跳线套上排针后还会遮住板边的小字，插之前拍一张正面照。若自己的板子排针和图不同，请按[乐鑫的排针表与实物照片](https://docs.espressif.com/projects/esp-idf/en/release-v4.4/esp32/hw-reference/esp32/get-started-devkitc.html)先查清型号。
 
 USB 同时做两件事。电源经过稳压器变成 3.3 V，供给模组。数据经过 USB 转串口芯片送到 UART0，既能写入程序，也能把日志送回来。只带供电线芯的充电线也会让电源灯亮，却没法传程序。
 
 ## 11.2 引脚的三类硬约束
+
+将来想把灯换到另一个脚，先拿这张表排除三个问题。复位时它会不会改变启动方式？它能不能向外输出？它是不是已经接给板上的其他器件了？今天只用 IO18，不必把整张表背下来。
 
 Table: 经典 ESP32 选脚时先排除这些情况
 
@@ -122,7 +128,9 @@ Table: 经典 ESP32 选脚时先排除这些情况
 
 ## 11.4 上电之后发生了什么
 
-EN 拉低会让芯片停止运行，释放后重新启动。BOOT 按下会拉低 GPIO0。复位采样时若 GPIO0 为低，且 GPIO2 低或悬空，经典 ESP32 可以进入串口下载模式。烧录工具一般通过 USB 转串口芯片自动完成这套动作。
+第一次用这块板，只要记住两件事。**按一下 EN 松开**，让程序从头跑。**正常运行时松开 BOOT**，先别碰它。后面只有上传卡住，才需要你配合按键。
+
+这两个按钮为什么不能随便互换？EN 拉低会让芯片停止运行，释放后重新启动。BOOT 按下会拉低 GPIO0。复位采样时若 GPIO0 为低，且 GPIO2 低或悬空，经典 ESP32 可以进入串口下载模式。烧录工具一般通过 USB 转串口芯片自动完成这套动作。
 
 <figure class="fig">
 <svg viewBox="0 0 660 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ESP32 启动流程">
@@ -159,19 +167,19 @@ EN 拉低会让芯片停止运行，释放后重新启动。BOOT 按下会拉低
   <text x="456" y="122" text-anchor="middle" class="tiny mut">一次</text>
   <text x="20" y="168" class="sml mut">其余启动配置取默认值。正常启动后，Arduino 框架会反复调用 loop()。</text>
 </svg>
-<figcaption>ESP32 启动流程：复位后 ROM 引导程序采样 strapping 脚决定「正常启动」还是「下载模式」；正常启动加载 bootloader 与应用，初始化后进入 setup() 和 loop()。</figcaption>
+<figcaption>先沿正常启动那条路读图。芯片里固有的 ROM 程序先运行，随后由引导程序（bootloader）带起你写的应用。选到下载模式时，芯片等着接收新程序，原有的闪灯程序就不会跑起来。</figcaption>
 </figure>
 
 ## 11.5 让电脑先认出板子
 
-先拿一块允许覆盖原程序的练习板，暂时拔掉所有跳线。电脑上要装两样东西。Arduino IDE 是你写代码、上传、看串口消息的地方。开发板包让它知道用哪个编译器、怎样把程序写进 ESP32。一个 Arduino 项目叫一份「草图」，通常住在和主文件同名的目录里。
+先拿一块允许覆盖原程序的练习板，暂时拔掉所有跳线。电脑上要装两样东西。Arduino IDE 是你写代码、上传、看串口消息的地方。开发板包让它知道用哪个编译器、怎样把程序写进 ESP32。一个 Arduino 项目叫一份「草图」，通常保存在和主文件同名的目录里。
 
 ### 安装开发板包，挑对串口
 
 1. 安装 [Arduino IDE 2](https://www.arduino.cc/en/software/)。打开偏好设置，找到「其他开发板管理器地址」（Additional Boards Manager URLs）。点右侧编辑按钮，把下方地址单独加一行，保留已有的地址，确认保存。第一次安装需要联网。
 2. 打开开发板管理器，搜索 `esp32`，找到 **esp32 by Espressif Systems**，在版本列表选 3.x 的稳定版本。本书按 3.2.1 的接口写，你可以选相同版本。等到出现已安装标记，记下完整版本。下载困难时可按[乐鑫安装指南](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html)使用国内镜像。
 3. 打开「工具 → 开发板」，为本例的经典 ESP32 选择 `ESP32 Dev Module`。先看一眼端口列表，裸板只接 USB 数据线，再选刚刚多出来的那个串口。若看不到，先换一条验证过能传数据的线。
-4. 新建草图，保存为 `hello_esp32.ino`，粘贴下面的完整代码。先点「验证」编译，成功后再点「上传」。上传会覆盖板上原程序，请使用允许重写的练习板。
+4. 记下板型和端口。下面第一个代码框是第 1 步用到的网址，第二个才是要写进板子的 `hello_esp32.ino`。
 
 ```text title="开发板管理器地址"
 https://espressif.github.io/arduino-esp32/package_esp32_index.json
@@ -181,7 +189,7 @@ https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
 板型决定怎么编译，端口决定发给谁。先拔下裸板，再打开端口菜单。插上 USB，等几秒，关掉菜单再打开。刚多出来的那一项才是要找的端口，Windows 上可能叫 COM5，macOS 上可能以 /dev/cu. 开头，Linux 上可能是 /dev/ttyUSB0。数字会变，别照抄示例。如果显示 Unknown，也可以手动选板型。参见 [Arduino 的开发板和端口图解](https://support.arduino.cc/hc/en-us/articles/4406856349970-Select-board-and-port-in-Arduino-IDE)。
 
-在「文件 → 新建草图」中全选并替换默认内容，保留一对 setup 和 loop。用下方下载按钮得到 .ino 文件也行。IDE 提示创建同名文件夹时同意即可。点工具栏的对勾，只检查代码能否编译。点右箭头才会写入板子。若报错，向上找到第一条具体错误，别只复制最后一行 exit status 1。操作示意见 [Arduino 上传草图指南](https://support.arduino.cc/hc/en-us/articles/4733418441116-Upload-a-sketch-in-Arduino-IDE)。
+点「文件 → 新建草图」，全选并替换默认内容，保存为 `hello_esp32.ino`。也可以直接下载下面的 `.ino` 文件打开。IDE 提示创建同名文件夹时同意即可。先点工具栏的对勾，让电脑把代码编译成板子能执行的程序。这一步通过，板子上仍是旧程序。再点右箭头「上传」，才会覆盖它。若报错，向上找到第一条具体错误，别只复制最后一行 exit status 1。操作示意见 [Arduino 上传草图指南](https://support.arduino.cc/hc/en-us/articles/4733418441116-Upload-a-sketch-in-Arduino-IDE)。
 
 ```cpp title="hello_esp32.ino"
 constexpr int LED_PIN = 18;
@@ -203,6 +211,14 @@ void loop() {
 }
 ```
 
+**从第一行跟到灯亮起来。** 先不用管每个括号，找出下面几个动作就能读懂这份程序。
+
+1. `setup()` 在每次启动时跑一遍。`Serial.begin(115200)` 约定传消息的速率，`pinMode(LED_PIN, OUTPUT)` 把 IO18 设成输出脚。
+2. 进入 `loop()`，`HIGH` 把 IO18 置高。如果已经接好下节的红灯，它就在这时亮起来。`++cycles` 把最初的 0 加到 1，串口送出 `cycle=1`。
+3. `delay(500)` 等 500 毫秒，刚好半秒。`LOW` 再把 IO18 置低，灯灭半秒。走到最后一个花括号，下一轮又从 `HIGH` 开始。
+
+可以把它和 [Arduino 的 Blink 示例](https://docs.arduino.cc/built-in-examples/basics/Blink)并排看。这里特意用了外接灯，第一轮先让 IO18 空着，靠串口看进度。
+
 ### 版本 A：只有串口
 
 看到上传完成的提示后，从「工具 → 串口监视器」打开接收窗口。确认选中的仍是刚才的串口，速率选 **115200**，轻按一下 EN 再放开。忽略开头的 ROM 启动信息，寻找以下几行。
@@ -216,9 +232,11 @@ cycle=3
 
 问候在 `setup()` 里，每次复位只出现一次。计数在 `loop()` 里，每轮有两次 500 ms 等待，约每秒加一。若打开串口太晚，看到的可能是 `cycle=7`，再按 EN 即可从头观察。
 
+**还没有面包板？** 把问候改成 `Hello, Bichon!`，先只点对勾，再按一下 EN，看看收到的是哪句。然后点上传，等上传完成再看一次。两次问候不同，你已经亲眼分清了编译、上传和复位。
+
 ### 版本 B：接回同一颗红灯
 
-这次先在桌上把两根母对公跳线分开。把带孔的一端轻轻套到开发板排针上，带针的一端插进面包板。不要把整块板硬塞在面包板中央，挤到两边都没有空孔。
+**先拔掉 USB。** 拿两根母对公跳线，带孔的一端用来套开发板的排针，带针的一端用来插面包板。不要把整块板硬塞在面包板中央，挤到两边都没有空孔。
 
 <figure class="fig">
 <svg viewBox="0 0 576 166" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="开发板 IO18 到 a4，经 c4 和 c8 之间的 220 欧电阻、e8 和 e10 之间的红 LED，再由 a10 返回 GND">
@@ -233,7 +251,7 @@ cycle=3
   <g text-anchor="middle" class="lb"><text x="225" y="31">第 4 列</text><text x="359" y="31">第 8 列</text><text x="484" y="31">第 10 列</text>
   <text x="225" y="58">a4</text><text x="484" y="58">a10</text><text x="203" y="99">c4</text><text x="359" y="83">c8</text><text x="359" y="142">e8 (+)</text><text x="484" y="142">e10 (−)</text></g>
 </svg>
-<figcaption>这张图刻意省掉了电源轨。绿色线从 IO18 走到第 4 列。沿黑线找到 LED，再绕回 GND。图中每一条竖向浅色带表示面包板上的一组相通插孔。</figcaption>
+<figcaption>这张图刻意省掉了电源轨。绿色线从 IO18 走到第 4 列。再从电阻经过 LED，沿黑线绕回 GND。图中每一条竖向浅色带表示面包板上的一组相通插孔。</figcaption>
 </figure>
 
 :::lab 只改变接线，保留程序

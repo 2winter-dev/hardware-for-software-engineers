@@ -1,3 +1,4 @@
+import {lesson} from './lesson.mjs';
 import {advance} from './transient.mjs';
 import {collisions} from './clearance.mjs';
 import {clock,celsius,timeBar,scope,timeline} from './timeline.js';
@@ -19,14 +20,15 @@ function unit(v,name){
 const volts=v=>unit(v,'V'),amps=i=>unit(i,'A'),watts=p=>unit(p,'W');
 const labels={body:'外壳碰撞',rotor:'扇叶受阻',burned:'烧毁开路',hot:'高温',stall:'电机堵转',overvoltage:'超过耐压',flyback:'感应过压',backfeed:'电流倒灌',surge:'浪涌',short:'短路',reverse:'反向越限',overload:'过载',meter:'检查电流档',bypass:'旁路',limited:'电源限流',floating:'悬空',open:'开路',breakdown:'反向稳压',blocked:'未导通',ballast:'检查限流',parallel:'分流风险',polarity:'反接'};
 const demo=new URLSearchParams(location.search).get('demo');
-const initial=Object.hasOwn(presets,demo)?demo:'lamp';
+let guided=demo==='guide',tip=null;
+const initial=guided?'empty':Object.hasOwn(presets,demo)?demo:'lamp';
 let circuit=preset(initial), running=false, selected='', tool='select', first='', moving='', result=null;
 let lastSample=null, probe=null, view='3d', flow=true, message='',currentDemo=initial;
 const undo=[],redo=[];
 const describe=p=>p.id+' · '+(p.kind==='resistor'?unit(p.value,'Ω'):p.kind==='capacitor'?p.value+' µF':tools[p.kind][0]);
 const toolNames=Object.keys(tools);
 const header=`<div class="dc-menu">
-  <label>电路<select id="dc-demo" aria-label="打开示例电路">${Object.entries(presets).map(([k,[label]])=>`<option value="${k}">${label}</option>`).join('')}<option value="custom" disabled>自定义接线</option></select></label>
+  <label>电路<select id="dc-demo" aria-label="打开示例电路"><option value="guide">跟着接第一盏灯</option>${Object.entries(presets).map(([k,[label]])=>`<option value="${k}">${label}</option>`).join('')}<option value="custom" disabled>自定义接线</option></select></label>
   <button data-do="undo" title="撤销上一步">↶ 撤销</button><button data-do="redo" title="恢复上一步">↷ 重做</button>
   <select id="dc-analysis" aria-label="仿真模式"><option value="steady">直流稳态</option><option value="timed">随时间变化</option></select>
   <span class="dc-gap"></span><button data-do="save">导出接线</button><button data-do="load">导入</button>
@@ -44,6 +46,11 @@ const board=`<div class="dc-work">
    ${toolNames.map((k,i)=>(i===1?'<div>元件</div>':k==='voltmeter'?'<div>万用表</div>':'')+`<button type="button" data-tool="${k}" title="${tools[k][2]}">${glyph(k)}<span>${tools[k][0]}</span></button>`).join('')}
   </aside>
   <div class="dc-center">
+    <section id="dc-lesson" aria-label="跟着接第一盏灯" hidden>
+      <div><div role="status" aria-atomic="true"><b></b><span></span></div>
+        <button data-do="assist"></button><button data-do="leave">退出引导</button></div>
+      <progress max="7" value="0" aria-label="接线进度"></progress>
+    </section>
     <div class="dc-cam"><button data-view="3d">3D</button><button data-view="flat">平面</button>
       <button data-camera="plan">俯视</button><button data-camera="home">复位</button>
       <button data-camera="out" aria-label="缩小">−</button><button data-camera="in" aria-label="放大">＋</button>
@@ -212,7 +219,7 @@ function liveBadge(){
 }
 
 
-function snapshot(){return {data:clone(circuit),name:currentDemo,timed,speed}}
+function snapshot(){return {data:clone(circuit),name:currentDemo,timed,speed,guided}}
 function change(edit,keepPower=false,demoName='custom'){
   const next=clone(circuit);
   edit(next);
@@ -228,11 +235,13 @@ function change(edit,keepPower=false,demoName='custom'){
 function history(from,to){
   if(!from.length)return;
   to.push(snapshot());
-  ({data:circuit,name:currentDemo,timed,speed}=from.pop());
+  ({data:circuit,name:currentDemo,timed,speed,guided}=from.pop());
   stop();resetTool();render();
 }
 function setCircuit(data,name='custom',mode=''){
   change(next=>Object.assign(next,data),false,name);
+  guided=name==='guide';
+  if(guided)model?.camera('plan');
   timed=needsTime()||name==='burn'||mode==='timed';
   speed=name==='motor' ? .1 : 1;
   lastSample=null;
@@ -288,6 +297,7 @@ function connect(a,b){
   if(occupied)return note(occupied+' 已插了 '+slot(occupied).id+'，请换个空孔。');
   if(!moving&&circuit.parts.length>=MAX_PARTS)return note('已放满 48 件，请先拆下一件。');
   let id;
+  const teaching=guided&&!moving;
   change(c=>{
     let p=c.parts.find(x=>x.id===moving);
     if(p)Object.assign(p,{a,b});
@@ -297,8 +307,14 @@ function connect(a,b){
     }
     id=p.id;
   });
-  resetTool();selected=id;render();
-  note(id+' 已接到 '+a+' 和 '+b+'。'+(net(a)===net(b)?'两脚在同一组，元件两端没有压差。':'可修改属性，或继续选下一件。'));
+  resetTool();selected=id;
+  if(teaching){
+    layout();
+    const next=nextTip();
+    if(next.kind){tool=next.kind;selected=''}
+  }
+  render();
+  note(id+' 已接到 '+a+' 和 '+b+'。'+(net(a)===net(b)?'两脚在同一组，元件两端没有压差。':guided?'':'可修改属性，或继续选下一件。'));
 }
 function help(){
   const form=$('#dc-connect'),placing=tool!=='select';
@@ -477,8 +493,66 @@ function render(recompute=true){
   }
   controls();paint(false);
 }
+function nextTip(){
+  return lesson(circuit,result,powered,collisionsNow.find(c=>c.kind==='body'));
+}
+function showLesson(){
+  const panel=$('#dc-lesson');
+  panel.hidden=!guided;
+  tip=guided?nextTip():null;
+  const active=tip?.kind===tool&&!moving;
+  const hints=active?tip.pair:['a2','f9'];
+  for(const [i,k] of ['a','b'].entries())$('#dc-connect').elements[k].placeholder=hints[i];
+  if(!tip)return;
+  const {step,title,pair,text,action,id,lit}=tip;
+  const words=[
+    step+' / 7　'+title+(pair?'　'+pair.join(' → '):''),
+    text+(pair?(active?' 按顺序点两个蓝圈，或在板下填孔号。':' 先选「'+title+'」。'):''),
+    pair?(active?'填入孔号':'选'+title):({
+      flip:'交换两脚',remove:'拆下 '+id,resistor:'换回 330 Ω',run:'运行',supply:'恢复设定',
+      toggle:(lit?'断开 ':'合上 ')+id,disconnect:'接通输出'
+    })[action]
+  ];
+  ['b','span','[data-do=assist]'].forEach((key,i)=>{
+    const el=panel.querySelector(key);
+    if(el.textContent!==words[i])el.textContent=words[i];
+  });
+  panel.querySelector('progress').value=result&&step===7&&action==='toggle'?7:step-1;
+}
+// Starting the lesson from this page should keep the old circuit in Undo.
+for(const link of document.querySelectorAll('a[href$="lab.html?demo=guide"],a[href$="/lab?demo=guide"]')){
+  link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+    event.preventDefault();
+    openGuide();
+    $('#dc-lesson').scrollIntoView({block:'center'});
+  });
+}
+function openGuide(){
+  setCircuit(preset('empty'),'guide');
+  pick('wire');
+}
+function assist(){
+  const {kind,pair,id,action}=tip;
+  if(pair){
+    if(tool!==kind||moving)return pick(kind);
+    const form=$('#dc-connect');
+    form.elements.a.value=first=pair[0];form.elements.b.value=pair[1];
+    render();note('请核对两只脚的孔号，再点「放置」。');
+    $('button[type=submit]').focus();return;
+  }
+  if(action==='supply'){
+    change(c=>{c.volts=5;c.limit=.05});resetTool();render();
+  }else if(action==='remove')$('button[data-remove='+id+']').click();
+  else if(action==='toggle')$('button[data-switch='+id+']').click();
+  else if(action==='resistor')updatePart(id,{value:330});
+  else if(action==='flip'){selected=id;actions.flip()}
+  else actions[action]();
+}
 function paint(live){
   const state={...circuit,running,result,tool,first,selected,flow,physics,collisions:collisionsNow,paused,speed};
+  if(!live)showLesson();
+  if(tip?.pair&&tool===tip.kind&&!moving)state.targets=tip.pair;
   if(tool==='ohm'){
     state.parts=circuit.parts.filter(p=>!meters(p.kind));
     if(probe&&!probe.error&&probe.a!==probe.b){
@@ -490,7 +564,7 @@ function paint(live){
   if(view==='3d')model.update(state);
   else drawFlat($('#dc-plane'),state,onHole,onPart,onHover);
   if(!live){
-  $('#dc-demo').value=currentDemo;
+  $('#dc-demo').value=guided?'guide':currentDemo;
   $('#dc-volts').value=circuit.volts;$('#dc-limit').value=Math.round(circuit.limit*1000);
   }
   $('#dc-mode').textContent=result?(!powered?'输出断开':result.backfeed?'防倒灌':result.limited?'CC 限流':'CV 稳压'):'已断电';
@@ -547,6 +621,7 @@ function focus(on){
   if(!on)root.scrollIntoView({block:'nearest'});
 }
 const actions={
+  assist,leave:()=>{guided=false;currentDemo='custom';resetTool();render()},
   undo:()=>history(undo,redo),redo:()=>history(redo,undo),
   run:()=>{
     if(running){stop();resetTool();render();return}
@@ -601,7 +676,11 @@ root.addEventListener('change',e=>{
     else updatePart(selected,{load:Number(el.value)},true);
     return;
   }
-  if(el.id==='dc-demo'){setCircuit(preset(el.value),el.value);return}
+  if(el.id==='dc-demo'){
+    if(el.value==='guide')openGuide();
+    else setCircuit(preset(el.value),el.value);
+    return;
+  }
   if(el.id==='dc-w'){updatePart(selected,{watts:Number(el.value)});return}
   if(!['dc-r','dc-volts','dc-limit'].includes(el.id))return;
   if(!el.value||!el.checkValidity()){
@@ -634,4 +713,5 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();e.shiftKey?actions.redo():actions.undo();
   }
 });
+if(guided){model?.camera('plan');tool='wire'}
 render();

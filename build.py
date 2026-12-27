@@ -18,7 +18,7 @@ import json
 import re
 from urllib.parse import quote, urlencode
 from template.parts import spot
-from template import features, photos, site
+from template import features, learning, photos, site
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.7.0",
+    "edition": "Early Release · 开源版 v0.8.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -335,7 +335,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
     kind = ch["meta"].get("kind", "chapter")
     if kind == "lab":
         return f'''<header class="work-title"><h1>{render_inline(ch["meta"]["title"])}</h1>
-            <a href="#lab-2">接线步骤</a><a href="#lab-5">时间实验</a>{revision_menu(ch)}</header>
+            <a href="lab.html?demo=guide">跟着接灯</a><a href="#lab-2">接线步骤</a><a href="#lab-5">时间实验</a>{revision_menu(ch)}</header>
           <section id="dc-lab" aria-label="自由接线实验台">
             <noscript>请打开 JavaScript 启动实验台。下方有接线表和计算示例。</noscript>
           </section>
@@ -388,7 +388,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
         f'<div class="ch-label"><span class="ch-num">Chapter {int(num):02d}　/　第 {num} 章</span></div>'
         f'{revision_menu(ch)}'
         f'<h1>{render_inline(ch["meta"]["title"])}</h1>'
-        f'{sub}{features.dateline(ch)}{lead}{goals_html}'
+        f'{sub}{features.dateline(ch)}{lead}{goals_html}{learning.terms(int(num))}'
         f'</header>'
     )
     return (
@@ -448,7 +448,7 @@ def build_cover(src):
   <div class="hero-text">
     <div class="eyebrow">{BOOK["en_title"]}</div>
     <h1>给软件工程师看的<br><em>硬件入门小册子</em></h1>
-    <p>在 <a href="lab.html">3D 实验室</a> 点亮 LED，再做个宠物定位器。</p>
+    <p>从空板出发，<a href="lab.html?demo=guide">亲手接亮一盏灯</a>，再做个宠物定位器。</p>
     <div class="byline"><b>{html.escape(BOOK['cover_authors'])}</b><i></i><a href="#updates">{BOOK['edition'].split(' · ')[-1]} · 更新日志</a><i></i>CC BY-SA 4.0</div>
     <div class="hero-actions">
       <a class="primary" id="start" href="ch1.html">开始阅读 {icon('arrow')}</a>
@@ -471,7 +471,7 @@ def section_head(title, small, right=""):
 def changelog():
     content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
     content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
-    content = re.sub(r'\]\((ch\d+|lab)(?=[#?)]|$)', r'](\1.html', content)
+    content = re.sub(r'\]\((ch\d+|lab|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
     items = []
     for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
         title, text = section.split('\n', 1)
@@ -674,6 +674,12 @@ def build(web_dir=None):
         if num:
             html_body = photos.insert(num, features.accompany(int(num), html_body))
         search_rows.extend(index_entries(ch, html_body))
+        if num:
+            html_body = learning.before_summary(int(num), html_body)
+        if ch["anchor"] == "appendix-a":
+            definitions, word_index = learning.dictionary(chapters)
+            html_body += definitions
+            search_rows[0:0] = word_index
         rendered[ch["file"]] = chapter_html(ch, html_body)
 
     # 按部分分组（保持首次出现顺序）

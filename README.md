@@ -13,11 +13,21 @@
   </picture>
 </a>
 
-## 手边什么都没有，也能从这里开始
+## 第一次接线，可以先不买板子
+
+打开[跟着接第一盏灯](https://bichonworks.2winter.com/lab?demo=guide)。从左上角的红线开始，按顺序点两个蓝圈。接好第一根跳线，接下来该拿哪件、两只脚该往哪儿放，板子上都会标出来。手机上不方便点小孔，可以按「填入孔号」，看清位置再按「放置」。
+
+[![电阻刚刚装好。现在把红灯的两只脚插进标了 1 和 2 的孔，让它跨过面包板中间的沟](docs/screenshots/guide.png)](https://bichonworks.2winter.com/lab?demo=guide)
+
+接到红灯这一步，试着先点 2 再点 1。看完提示，交换两只脚，继续接。灯亮以后再断开开关，仔细看一眼电源的电压和电流。灯灭了，哪一个数还在？
+
+看见「压降」这样的生词，点章首的「查词」，或者直接查[这 60 个常用词](https://bichonworks.2winter.com/appendix-a#appendix-a-6)。每章都有一道小题，点开选项就能看理由。可以先试[前言里的两次读数](https://bichonworks.2winter.com/ch1#quick-check)。
+
+## 开关断了，铜线里的电子还在动吗？
 
 打开[第 1 章的三维电路](https://bichonworks.2winter.com/ch1#charge-journey)，合上开关。灯亮了。现在点「剥开铜线」，再点「进入晶格」。你会看见一群蓝点在动。
 
-先猜一下，关掉开关，蓝点会停下来吗？
+试着断开开关。先盯住一个点，再看看这一群点还会不会一起往左挪。
 
 [![合上开关的 LED 电路，上方铜线里的电子平均向左漂移](docs/screenshots/charge.png)](https://bichonworks.2winter.com/ch1#charge-journey)
 
@@ -81,7 +91,7 @@
 
 [![第 19 章的电子会牌编辑器，修改昵称和配色，用 A、B 键切换页面](docs/screenshots/badge.png)](https://bichonworks.2winter.com/ch19#badge-lab)
 
-网页能把两张中文图片和程序打成一个 ZIP。手头有 Adafruit PyBadge 标准版，就跟着[实拍拆解](https://bichonworks.2winter.com/ch19#scene-badge)找出主控和按键，再按[配套教程](projects/conference-badge/)用 USB 上板，核对换页日志。手边没有板子，也能在电脑上检查图片，试试[AI Passport 怎样用一根信号线区分三个按键](https://bichonworks.2winter.com/ch19#badge-adc)。
+网页能把两张中文图片和程序打成一个 ZIP。手头有 Adafruit PyBadge 标准版，就跟着[实拍拆解](https://bichonworks.2winter.com/ch19#scene-badge)找出主控和按键，再按[配套教程](projects/conference-badge/)用 USB 上板，核对换页日志。没有板子，也能在电脑上检查图片，试试[AI Passport 怎样用一根信号线区分三个按键](https://bichonworks.2winter.com/ch19#badge-adc)。
 
 ### [比熊工坊宠物定位器](https://bichonworks.2winter.com/ch17#tracker-lab)
 
@@ -135,4 +145,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.7.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.8.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

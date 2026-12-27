@@ -30,6 +30,7 @@ jobs:
           node tests/badge_export.cjs
           node tests/dc.mjs
           node tests/kit.mjs
+          node tests/lesson.mjs
           node tests/transient.mjs
           node tests/clearance.mjs
       - name: Check links, metadata, contribution forms and offline package

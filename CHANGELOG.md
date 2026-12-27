@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.8.0 · 2026-12-27
+
+- [从空板接亮第一盏灯](https://bichonworks.2winter.com/lab?demo=guide)。按蓝圈接线，看看一只脚插错会发生什么。同一片金属夹上的空孔可以换着用。七步走完，断开开关，比较电源电压和灯里的电流。
+- 19 章都加了「查词」和「试答一题」。从[电阻两端的读数](https://bichonworks.2winter.com/ch1#quick-check)到会牌第二次按键，每个选项都能展开看理由。[附录 A](https://bichonworks.2winter.com/appendix-a#appendix-a-6)收进了 60 个常用词，点词名就能回原文。
+- 重写了不少容易卡住的步骤。拿两支表笔[从电压算出电流](https://bichonworks.2winter.com/ch1#ch1-4)，沿着[一帧串口信号](https://bichonworks.2winter.com/ch7#ch7-2)逐位读数，再跟着[测距指针](https://bichonworks.2winter.com/ch15#lab)看同一个距离为什么会有两种动作。
+- 做项目时，试着给[定位器](https://bichonworks.2winter.com/ch17#ch17-4)画误差范围，给[心跳日志](https://bichonworks.2winter.com/ch18#ch18-3)改一个时间，再查查[会牌的两张图片](https://bichonworks.2winter.com/ch19#ch19-4)到底哪里不同。都能先在电脑上试。
+
 ## v0.7.0 · 2026-12-27
 
 - [给电容充电](https://bichonworks.2winter.com/lab?demo=rc)。按一次「+1 s」，再断开 S1、合上 S2。观察电流什么时候变成负数，试试只断开 S1 会怎么样。

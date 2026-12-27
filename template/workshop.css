@@ -319,3 +319,12 @@ body:has(.dc-full){overflow:hidden}
   .work-title .revision-menu summary{top:3px;font-size:13px}
   .work-title .revision-box{top:30px}
 }
+#dc-lesson{background:var(--soft);color:var(--ink-soft)}
+#dc-lesson>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 13px}
+#dc-lesson [role=status]{flex:1 1 290px}
+#dc-lesson b{display:block;font-size:16px;color:var(--accent);margin-bottom:2px}
+#dc-lesson progress{display:block;width:100%;height:4px;accent-color:var(--accent);border:0}
+#dc-lesson progress::-webkit-progress-bar{background:var(--rule)}
+#dc-lesson progress::-webkit-progress-value{background:var(--accent)}
+#dc-lab #dc-lesson [data-do=assist]{color:var(--page);background:var(--accent);font-weight:600}
+#dc-lab [data-do=leave]{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:4px}

@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import build
-from template import scenes, site
+from template import learning, scenes, site
 
 
 class Page(HTMLParser):
@@ -98,6 +98,8 @@ def check_pages(directory, stats, online=False):
     target = site.path("lab.html") if online else "lab.html"
     if not {"dc-lab", "lab-2", "lab-4", "lab-5", "lab-6", "lab-7"} <= lab.ids or target not in pages["index.html"].links:
         raise ValueError("Missing circuit workshop or navigation")
+    if target + "?demo=guide" not in pages["index.html"].links:
+        raise ValueError("Missing guided wiring exercise")
     bundle = (build.ROOT / "assets/workshop.min.js").read_bytes()
     if online:
         if not any("workshop" in url and url.endswith(".js") for url in lab.assets):
@@ -123,6 +125,9 @@ def check_pages(directory, stats, online=False):
             num = int(name[2:-5])
             if "exercise" not in page.ids or f"answer-{num}" not in pages["appendix-c.html"].ids:
                 raise ValueError(f"{name}: missing exercise or solution")
+            terms = {f"term-{num}-{i+1}" for i in range(len(learning.TERMS[num]))}
+            if not {"quick-check","check-question"} <= page.ids or not terms or not terms <= page.ids & pages["appendix-a.html"].ids:
+                raise ValueError(f"{name}: missing question or vocabulary")
             if (num in build.LABS) != ("lab" in page.ids):
                 raise ValueError(f"{name}: lab index out of sync")
     return pages
