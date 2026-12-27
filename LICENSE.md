@@ -8,10 +8,12 @@
 | 本项目的阅读器、构建与校验工具、交互实验和三维模型的原创程序代码 | 根目录的 [MIT 许可](LICENSE) |
 | 会牌示例 BMP 和编辑器绘制的比熊图案 | 与会牌程序一起采用 [MIT 许可](LICENSE)。下载的 ZIP 内附 LICENSE.txt，许可不涵盖用户自行填入的文字。 |
 | 实物照片 | [每张照片的原名、作者、来源与许可](assets/photos/credits.json)。各图沿用原许可或公有领域标记，使用来源站提供的图像尺寸，未改动照片内容。离线包内见 `photo-credits.json` 和图注 |
-| [三个独立项目](projects/)的原创程序和测试 | 根目录的 [MIT 许可](LICENSE) |
-| 嵌在书稿里的 Arduino 示例以及从中提取的草图 | [示例代码的 MIT 声明](assets/examples-MIT.txt)，离线包内对应 `examples/LICENSE.txt` |
-| [Three.js](https://github.com/mrdoob/three) | [随章实验](assets/models.min.js)和[电路实验室](assets/workshop.min.js)的脚本开头保留上游 MIT 声明 |
+| [四个独立项目](projects/)的原创程序和测试 | 根目录的 [MIT 许可](LICENSE) |
+| 嵌在书稿里的 Arduino 示例、第 15 章的 Python 检查程序及导出副本 | [示例代码的 MIT 声明](assets/examples-MIT.txt)，离线包内对应 `examples/LICENSE.txt` |
+| [Three.js](https://github.com/mrdoob/three) | [随章实验](assets/models.min.js)、[Microduck 关节示意模型](assets/duck.min.js)和[电路实验室](assets/workshop.min.js)的脚本开头保留上游 MIT 声明 |
 | 标题字体 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的子集 | [SIL Open Font License 1.1](assets/OFL.txt) |
+
+第 20 章引用的两张飞特版装机照片和一张打印件照片来自 [fanhao375 和社区参与者的复刻记录](https://github.com/fanhao375/microduck-replica/tree/15e662650a80c54a8840dc092f6d9865474dc062/build-log/photos)，遵循 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，仅限非商业使用。ZERO 3W 板卡图来自 [Radxa](https://docs.radxa.com/en/zero/zero3)，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。四张图均未改动。社区的 CAD、镜像与运动模型不在随书包中。下载或使用这些材料前请阅读[社区项目的许可说明](https://github.com/fanhao375/microduck-replica/blob/15e662650a80c54a8840dc092f6d9865474dc062/NOTICE.md)。
 
 同一个 Markdown 或 HTML 文件可能同时包含书稿、插图和代码。分发时请保留相应的署名与许可声明。书中的项目链接和产品名称可在[第 16 章](https://bichonworks.2winter.com/ch16)找到背景与上游资料，外部项目的代码、照片、设计文件和商标分别遵循其各自的条款。
 

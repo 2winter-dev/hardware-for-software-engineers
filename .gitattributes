@@ -1,6 +1,8 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+*.webp binary
 *.woff2 binary
 assets/models.min.js linguist-generated=true -diff
 assets/workshop.min.js linguist-generated=true -diff
+assets/duck.min.js linguist-generated=true -diff

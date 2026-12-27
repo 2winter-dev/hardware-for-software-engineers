@@ -23,8 +23,13 @@ LAYOUT = {
     '11-1':'dev uno', '11-h7':'board', '12-1':'header socket',
     '13-2':'tof', '14-1':'micro micro2', '15-1':'tof micro2', '17-6':'gnss', '17-9':'amp speaker', '18-1':'dev',
     '19-1':'badgeevent',
+    '20-1':'duckfront duckhand', '20-3':'duckparts', '20-5':'radxa',
 }
 CAPTIONS = {
+    'duckfront': ('飞特版 Microduck 正面', '先找红鞋和黄色鞋底。从右边那只鞋往上看，黑色的舵机一路排到髋部。小鸭子正对着你，画面右边是它的左腿。'),
+    'duckhand': ('脖子上的舵机和线束', '沿着红嘴往下看，脖子上叠着两颗舵机，线在旁边弯成了圈。想想它低头时哪段线会被拉紧。照片记录装配过程，通电测试时请用支架承托。'),
+    'duckparts': ('社区第一批打印件', '从桌上两块黄色鞋底开始，找出各自相连的黑色支架。试着把它们和上面的整机照片对上。早期样件的眼圈还是红色，认零件要看孔位和形状。'),
+    'radxa': ('Radxa ZERO 3W 正反面', '放大右图，先找顶部的 microSD 卡槽，再往下找标着 Onboard eMMC 的芯片。图里这块板带板载存储，本章选的是没有这颗芯片的版本。'),
     'badgeevent': ('社区里的会牌长什么样？', '这块 PyBadge 正在跑 PyBadger 的名牌示例。中间写着 Blinka，右手边有两颗圆键。待会儿咱们自己写个程序，让它按一下就换张名片。'),
     'amp': ('MAX98357A 数字功放模块', '蓝色小板上，靠近正负标记的两个焊孔是扬声器输出端。先对照丝印找出正、负输出，再找另一侧的电源和信号脚。'),
     'speaker': ('一对动圈扬声器', '黑色圆锥是振膜。翻到背面查阻抗和额定功率，参数不明就先别接。照片只用来认结构。'),
@@ -112,10 +117,13 @@ def assets(web_dir):
     if used != CAPTIONS.keys() or used | scene_photos != CREDITS.keys():
         raise ValueError("Every photo needs a caption, credit and place in the book")
     for name in sorted(used | scene_photos):
-        data = (DIRECTORY/(name+'.jpg')).read_bytes()
-        inline[name] = 'data:image/jpeg;base64,' + base64.b64encode(data).decode()
+        ext = CREDITS[name].get('ext', 'jpg')
+        mime = {'jpg': 'image/jpeg', 'webp': 'image/webp'}[ext]
+        filename = f'{name}.{ext}'
+        data = (DIRECTORY / filename).read_bytes()
+        inline[name] = f'data:{mime};base64,' + base64.b64encode(data).decode()
         if web_dir:
-            online[name] = site.asset(web_dir, name+'.jpg', data)
+            online[name] = site.asset(web_dir, filename, data)
     return inline, online
 
 

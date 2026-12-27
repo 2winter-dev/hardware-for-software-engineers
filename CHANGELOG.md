@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.9.0 · 2026-12-27
+
+- [Microduck 独立成了第 20 章](https://bichonworks.2winter.com/ch20)。对着社区装机照片和主板图认零件，核对飞特平脚版的物料、板号和接头。先给一颗舵机编号，再从左踝装起，学会分开检查零位、姿态和卸力。
+- [转动三维模型](https://bichonworks.2winter.com/ch20#duck-lab)找左膝。选一段线，分别断开信号和供电，看看谁还会回答主控。用[十五张纸签和一张名册](https://bichonworks.2winter.com/ch20#ch20-6)找出一次左右膝互换。每节末尾都能记下观察，回到[工位记录](https://bichonworks.2winter.com/ch20#duck-log)可以导出 TXT。
+- [第 12 章](https://bichonworks.2winter.com/ch12)到[第 16 章](https://bichonworks.2winter.com/ch16)补了拆包认脚、白卡往返复测、空载舵机检查和复现记录。试试[从六行日志里找出第一条错指令](https://bichonworks.2winter.com/ch15#ch15-5)。离线包附练习数据和检查程序。
+- [附录 A](https://bichonworks.2winter.com/appendix-a#appendix-a-6)补了四个常用词，[附录 C](https://bichonworks.2winter.com/appendix-c#answer-20)可以核对超时预算。装配教程按社区资料编写，未在实机验证。三张 Microduck 社区照片按 CC BY-NC-SA 4.0 使用。
+
 ## v0.8.0 · 2026-12-27
 
 - [从空板接亮第一盏灯](https://bichonworks.2winter.com/lab?demo=guide)。按蓝圈接线，看看一只脚插错会发生什么。同一片金属夹上的空孔可以换着用。七步走完，断开开关，比较电源电压和灯里的电流。

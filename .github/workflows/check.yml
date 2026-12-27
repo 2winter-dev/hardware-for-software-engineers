@@ -26,9 +26,11 @@ jobs:
           python3 -B -m unittest discover -s projects/pet-tracker
           python3 -B -m unittest discover -s projects/agent-lab
           python3 -B -m unittest discover -s projects/conference-badge
+          python3 -B -m unittest discover -s projects/microduck
           python3 -B projects/conference-badge/check_badge.py
           node tests/badge_export.cjs
           node tests/dc.mjs
+          node tests/duck.mjs
           node tests/kit.mjs
           node tests/lesson.mjs
           node tests/transient.mjs

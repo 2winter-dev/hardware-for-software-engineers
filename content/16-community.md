@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-27
-change: 加了一份能照着做的指针对照实验，演示怎样把一句「有时不对」写清楚。
+change: 跟着上游程序找三处差异，练习把复现记录交给别人，另附 Microduck 独立章节入口。
 part: IV
 num: 16
 title: 开源硬件社区实践
@@ -42,7 +42,11 @@ pointer-v1/
     distance_pointer.ino
   trials/
     card-near-far.txt
+    trial.txt
+    check_pointer.py
 ```
+
+最后两项是[第 15 章的连续日志和检查程序](ch15.html#ch15-5)。没有做这一项就删掉这两行。如果用的是书里的六行练习数据，请在说明里写「故意留有一处错误，检查应停在第 5 行」。手里有实物时，把连续记录和另外摘出的几行关键变化分开存。给检查器读的是前者，给朋友快速看现象的是后者。
 
 README 的第一段先写「这个版本能做什么」。第二段列出准确型号和软件版本。第三段按顺序写上电、启动和收工动作。最后抄一段自己的串口输出，再加一句「我还没验证什么」。照片里把传感器的 VIN 拍清楚。日志里保留一次错误比删到只剩漂亮数字更有用。
 
@@ -68,7 +72,7 @@ README 的第一段先写「这个版本能做什么」。第二段列出准确�
 刚接触开源硬件，最容易走通的一条路，是从手里已经能工作的器件出发，找到它的驱动作者。我们用第 13 章那只传感器练一次。只接 ESP32 和 #2490，舵机与独立电源全部撤下。改线前照旧先断电，核对[四根线的位置](ch13.html#ch13-2)。
 
 1. 打开 [Pololu #2490 的产品页](https://www.pololu.com/product/2490)，在资料区找 Arduino 库的链接。也可在 GitHub 搜 `VL53L0X user:pololu`。进到 [pololu/vl53l0x-arduino](https://github.com/pololu/vl53l0x-arduino) 后，先确认仓库所有者和你安装的库作者一致。留意型号中间是数字 0。
-2. 从仓库的分支选择器切到 Tags，选 1.3.1，依次打开 examples、Continuous、Continuous.ino。也可直接看[该版本的上游例程](https://github.com/pololu/vl53l0x-arduino/blob/1.3.1/examples/Continuous/Continuous.ino)。找三处调用，分别写下串口速率、I2C 引脚从哪里来、测距间隔由谁决定。
+2. 从仓库的分支选择器切到 Tags，选 1.3.1，依次打开 examples、Continuous、Continuous.ino。也可直接看[该版本的上游例程](https://github.com/pololu/vl53l0x-arduino/blob/1.3.1/examples/Continuous/Continuous.ino)。先找 `Serial.begin` 和 `Wire.begin`，再找 `sensor.startContinuous`。最后一个名字出现了两次，先看行首有没有 `//`。有这两个斜杠的是作者写给你看的注释。真正运行的那行，括号里填了什么？
 3. 在 Arduino IDE 里确认已安装 Pololu 的 1.3.1，打开「文件 → 示例」，在用户安装的库中找 VL53L0X 下的 Continuous。对照网页源码，检查它用的是默认 Wire 引脚。打开你所选板型的引脚定义，只有默认 SDA、SCL 与实际接线的 21、22 一致，才按原样继续。另见[乐鑫 I2C 接口说明](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/i2c.html)。
 4. 先保存原来的草图，确认允许覆盖板上程序，再验证和上传。把串口监视器从本书的 115200 改到 **9600**，按一下 EN。上游例程直接打印毫米数。把白卡从 150 mm 移到 300 mm，再移回来，保存每一处的五行。超时行单独留着。
 5. 若全是乱码，先看 Serial.begin。若出现初始化失败提示，用第 7 章扫描程序复查地址。若不断出现 TIMEOUT，回到[第 13 章排查供电、通信和光路](ch13.html#ch13-5)。做完重新上传自己的 tof_read.ino，**把监视器切回 115200**，在相同位置重复测试。
@@ -79,6 +83,9 @@ README 的第一段先写「这个版本能做什么」。第二段列出准确�
 | 总线设置 | 沿用板型默认引脚 | 明写 21、22 和 100 kHz |
 | 连续测量 | 上一次结束就开始下一次 | 目标间隔 50 ms |
 | 日志 | 毫米数，超时时附 TIMEOUT | READY 后记录 OK、OUT 或 ERROR |
+| 等待测量就绪的超时参数 | `setTimeout(500)` | `setTimeout(150)` |
+
+**试着比较一次。** 假设同一处白卡，左边连续五行是 `149、150、65535 TIMEOUT、148、151`。先圈整条超时记录，别只抄数字。有效的四个数排序后，中间两个是 149、150，中位数 149.5 mm。右边若连续五行都是 `OK mm=150`，中位数只差 0.5 mm。记录里还得分别写上 4/5 和 5/5。两份程序连等多久才算超时都不同，单凭这五行，能断言哪个驱动更可靠吗？
 
 现在可以解释开头那段乱码了。两份程序都能工作，但打开监视器时要跟着程序换速率。对照实验要看同一组白卡位置对应的读数走势。两边日志行数不同，本身不能证明谁丢了数据。
 
@@ -89,6 +96,8 @@ README 的第一段先写「这个版本能做什么」。第二段列出准确�
 ### Microduck · 先挑机械版本
 
 翻开 [fanhao375 的 Microduck 复刻仓库](https://github.com/fanhao375/microduck-replica)，再打开它的 [CAD 和打印资料](https://github.com/fanhao375/microduck-replica-cad)。找到 HD-1910 与 XL330 的分支资料。两种舵机的配合件不同，先定舵机版本，再找配套打印文件、紧固件、供电和控制配置。试着追踪一个关节，从 BOM 行号一路找到对应的装配图。
+
+想跟着做，直接去[第 20 章 Microduck](ch20.html)。先选一个关节，把「安装在哪边、舵机型号、图上编号、软件里的名字、我对照的是哪个版本」各写一行。暂时对不上的位置留空，下一步就带着这个问题回到资料里找。
 
 ### HachimoDock · 看懂固件和硬件的分工
 
@@ -172,7 +181,7 @@ Table: 再发布前的核对入口，点击名称查看条款
 ### 只改一句话，用浏览器完成
 
 1. 进入 [第 15 章的书稿](https://github.com/2winter-dev/hardware-for-software-engineers/blob/main/content/15-system.md)。点铅笔图标。没有直接写入权限时，GitHub 会引导你创建自己账号下的副本，也就是 Fork。也可以先在[仓库首页](https://github.com/2winter-dev/hardware-for-software-engineers)点 Fork，再点 Create fork，在自己的副本里编辑。
-2. 搜「同样是 221 mm」，在相应解释后另起一段，试写「从待机开始，依次给出 200、249、250 mm。三个样本中，哪两个会触发状态切换？」只改这一处。仓库根目录已经能看见 content，路径前面不需要再加 book。
+2. 搜「把两行 221 mm 单独圈出来」，在相应解释后另起一段，试写「从待机开始，依次给出 200、249、250 mm。三个样本中，哪两个会触发状态切换？」只改这一处。仓库根目录已经能看见 content，路径前面不需要再加 book。
 3. 点 Preview 看改动。GitHub 的预览只能帮你核对 Markdown，书里的互动模型还要用本地生成的阅读器检查。点 Commit changes 或 Propose changes，写简短标题，选新分支，例如 `docs/ch15-boundaries`。
 4. 只练习就保留在自己账号的分支里。真的希望合并，再在 Compare & pull request 页面检查左边的目标是上游 2winter-dev 的 main，右边是自己的新分支。查看 Files changed，确认只出现预期的书稿差异，再写说明并提交。
 

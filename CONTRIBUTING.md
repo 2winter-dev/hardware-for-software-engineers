@@ -19,7 +19,7 @@
 
 [第 16 章](https://bichonworks.2winter.com/ch16#ch16-4)有一份完整示例。报告第 15 章测距指针的问题时，可以这样写。
 
-> 使用 v0.8.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
+> 使用 v0.9.0 网页版。在第 15 章重置实验，保持测量状态为「正常」，按顺序点击 300、221、199、221、250。双门槛版在第一次 221 时应待机，第二次 221 时应保持靠近。我实际看到的状态是……。附浏览器版本和两次读数的截图。
 
 - **网页问题**请提供访问地址、操作顺序、浏览器和屏幕尺寸。说明是在网站、解压文件还是本地服务里复现，涉及图例时也请注明主题和动效设置。
 - **硬件问题**请列出板型与修订号、库和工具链版本、接线、输入、预期结果与实际读数。注明哪些来自手册、哪些是模拟或实测。涉及数值变化时附上资料版本和核对日期。
@@ -38,7 +38,7 @@
 | 阅读器、全书搜索、收藏和笔记 | [template/book.html](template/book.html)、[book.css](template/book.css)、[book.js](template/book.js) |
 | 实物照片、许可和章节图注 | [照片清单](assets/photos/credits.json)和 [template/photos.py](template/photos.py) |
 | 电子模型、定位器回放和比熊提示 | [template/experiments.js](template/experiments.js)、[template/features.py](template/features.py) 和 [models/charge.js](models/charge.js) |
-| 配套项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/)、[电子会牌](projects/conference-badge/) |
+| 配套项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/)、[电子会牌](projects/conference-badge/)、[Microduck](projects/microduck/) |
 | 会牌编辑器、文件导出与分压按键 | [badge.js](template/badge.js)、[badge_export.js](template/badge_export.js)、[badge_adc.js](template/badge_adc.js)，样式在 badge.css 和 badge_adc.css |
 | 实验参数、计算、二维图与读数对照 | [template/labs.js](template/labs.js) |
 | 3D 电路实验室的接线、求解、操作和教程 | [接灯引导](models/lesson.mjs)、[kit.mjs](models/kit.mjs)、[dc.mjs](models/dc.mjs)、[workshop.js](models/workshop.js)、[教程](content/80-lab.md) |
@@ -76,6 +76,12 @@ Pull Request 由 [GitHub Actions](https://github.com/2winter-dev/hardware-for-so
 
 用 `node tests/badge_export.cjs` 检查导出文件和像素方向，用 `python3 -B -m unittest discover -s projects/conference-badge` 检查按键、换页和文件格式。另在分压图上点 446 和 447 mV，候选键应从「下」变成「确定」。
 
+### 修改 Microduck
+
+[第 20 章](http://127.0.0.1:8000/ch20.html#duck-lab)用 [joints.json](projects/microduck/joints.json) 对齐网页和离线表。修改前请确认机型、板卡版次、上游链接和查证日期。关节外形在 [duck.js](models/duck.js)，总线和供电路径在 [duck-map.mjs](models/duck-map.mjs)，交互和本地记录分别在 [duck-lab.js](models/duck-lab.js) 和 [duck-notes.js](models/duck-notes.js)。请勿提交带个人记录的表格。
+
+运行 `node tests/duck.mjs` 和 `python3 -B -m unittest discover -s projects/microduck`。按下节重建脚本后，在模型里断开 34 到 32 的信号线，应只有 32、33 应答。改断正电源线，主控应无法扫描。检查无 WebGL 模式下的表格、空白 CSV、工位记录保存和 TXT 下载。实机反馈请注明你实际验证过的步骤。
+
 ### 修改三维模型
 
 普通书稿修改可以跳过这一步。修改 [models/](models/) 下的源码后，用 Node.js 和 npm 按锁定版本重新打包，再执行完整构建。
@@ -88,7 +94,7 @@ cd ..
 python3 release.py
 ```
 
-请一并提交模型源码和对应的构建产物。随章实验用 `assets/models.min.js`，独立实验室用 `assets/workshop.min.js`。两个文件开头都要保留 Three.js 的许可。第 1 章要分别看断开和闭合状态，检查四档放大和电流方向。再打开第 9、15 章，检查拖动、键盘操作、俯视、复位和切换平面图，并核对模型动作与实验读数是否一致。
+请一并提交模型源码和对应的构建产物。随章实验用 `assets/models.min.js`，独立实验室用 `assets/workshop.min.js`，Microduck 用 `assets/duck.min.js`。三个文件开头都要保留 Three.js 的许可。第 1 章要分别看断开和闭合状态，检查四档放大和电流方向。再打开第 9、15 章，检查拖动、键盘操作、俯视、复位和切换平面图，并核对模型动作与实验读数是否一致。
 
 修改[章首查词与随手题](template/learning.py)时，点一下术语，确认能回到对应小节。新题请给三个选项都写理由，特别是读者选错后，可以回到哪一个读数上检查。
 

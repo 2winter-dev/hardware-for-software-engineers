@@ -1,0 +1,58 @@
+#duck-lab{padding:clamp(12px,2vw,20px)}
+.dk-views,.dk-toolbar,.dk-inputs,.dk-card>div{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.dk-views{margin:14px 0 9px}
+#duck-lab button{padding:6px 10px;font-size:14px;min-height:36px;border-radius:6px}
+#duck-lab button:hover{border-color:var(--accent)}
+.dk-views button{flex:auto}
+.dk-model{position:relative;height:clamp(315px,60vw,460px);border-radius:8px;overflow:hidden;background:#21364b}
+.dk-model svg,.dk-model canvas{max-width:none!important;margin:0!important}
+.dk-card{margin:12px 0;background:var(--soft);padding:12px 15px;border-left:3px solid var(--accent);font-size:15px}
+.dk-card b{color:var(--accent);font-size:17px}
+.dk-card>div{margin-bottom:5px}
+.dk-card strong{margin-left:auto;color:var(--ink);font-size:14px}
+.dk-paths{display:grid;gap:6px;margin:15px 0}
+.dk-row{display:grid;grid-template-columns:3.2em 48px repeat(5,1fr) 48px;gap:10px;align-items:center;text-align:center}
+.dk-row strong{font-size:14px}
+.dk-row small{font:700 13px var(--mono);color:var(--muted)}
+.dk-row button{position:relative}
+.dk-row button+button:before{content:'';position:absolute;background:var(--rule-strong);height:1px;width:10px;right:100%;top:50%}
+#duck-lab .dk-row button{font:600 16px var(--mono);min-width:0;padding:6px 0}
+.dk-row .lost{border-style:dashed;text-decoration:line-through}
+.dk-toolbar{justify-content:space-between;margin:16px 0}
+.dk-fault{border-top:1px solid var(--rule);padding-top:16px;font-size:15px}
+#duck-lab .dk-fault h3{font-size:18px;margin:0 0 5px}
+.dk-inputs{margin-top:10px;align-items:end}
+.dk-inputs label{flex:1 0 120px;font-size:14px}
+.dk-inputs select{display:block;background:var(--page);color:var(--ink);border:1px solid var(--rule-strong);border-radius:6px;padding:6px;width:100%;min-height:37px;font:15px var(--sans)}
+.dk-answer{background:var(--panel-warm);border:1px solid var(--rule);padding:12px;margin:12px 0;border-radius:7px}
+.dk-answer b{font-size:17px}
+.dk-strip{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:10px 0}
+.dk-strip span{font:600 14px/1.9 var(--mono);color:var(--tip);background:var(--tip-soft);text-align:center;border:1px solid var(--tip);border-radius:5px}
+.dk-strip .lost{background:var(--warn-soft);color:var(--warn);border:1px dashed;text-decoration:line-through}
+@media(max-width:630px){
+ .dk-row{grid-template-columns:2em 28px repeat(5,1fr) 28px;gap:4px}
+ .dk-row button+button:before{width:4px}
+ .dk-row small{font-size:11px}
+ .dk-strip{grid-template-columns:repeat(5,1fr)}
+ #duck-lab .dk-views button{padding:5px 7px}
+ .dk-card strong{margin-left:0}
+ .dk-card code{font-size:13px}
+}
+@media print{.dk-views,.dk-toolbar,.dk-inputs{display:none}}
+
+#duck-log,.dk-log-entry{border:1px solid var(--rule);border-radius:8px;background:var(--panel);font:15px/1.7 var(--sans);padding:15px 19px;margin:24px 0;scroll-margin-top:calc(var(--head) + 15px)}
+#duck-log b{font-size:18px}
+#duck-log p{margin:8px 0}
+.dk-log-head,.dk-log-entry div{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#duck-log nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:5px 12px;margin:12px 0}
+#duck-log nav a{font-size:14px}
+#duck-log .written:after{content:' · 已记';font-size:12px;color:var(--tip)}
+#duck-log small,.dk-log-entry small{font-size:13px;color:var(--muted)}
+.dk-log-entry{padding:10px 16px;background:var(--soft)}
+.dk-log-entry summary{cursor:pointer;color:var(--accent);font-weight:600}
+.dk-log-entry summary span{font-size:13px;color:var(--tip);font-weight:400;float:right}
+.dk-log-entry label{display:block;margin-top:12px}
+.dk-log-entry textarea{display:block;width:100%;min-height:6em;resize:vertical;background:var(--page);border:1px solid var(--rule-strong);color:var(--ink);border-radius:5px;padding:9px;font:16px/1.55 var(--sans);margin:9px 0}
+.dk-log-entry button,#duck-log button{color:var(--accent);border:1px solid var(--accent);border-radius:5px;font:14px/1.5 var(--sans);padding:6px 10px}
+.dk-log-entry button:hover,#duck-log button:hover{background:var(--accent);color:var(--page)}
+@media print{#duck-log,.dk-log-entry{display:none}}

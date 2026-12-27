@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.8.0",
+    "edition": "Early Release · 开源版 v0.9.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -264,7 +264,9 @@ class ChapterRenderer:
                     items.append(re.sub(r"^\d+\.\s+", "", lines[i].strip()))
                     i += 1
                 lis = "".join(f"<li>{render_inline(t)}</li>" for t in items)
-                out.append(f"<ol>{lis}</ol>")
+                first = int(s.split(".", 1)[0])
+                start = f' start="{first}"' if first != 1 else ""
+                out.append(f"<ol{start}>{lis}</ol>")
                 continue
 
             # 段落
@@ -432,7 +434,8 @@ LABS = {
 }
 EXTRA = [(1, "charge-journey", "从电路到一个电子", "合上开关，再放大铜线，找找哪些东西在动。"),
          (17, "tracker-lab", "宠物定位器的电子围栏", "第 60 秒收到消息，可以说它回家了吗？"),
-         (19, "badge-lab", "做一枚可编程电子会牌", "填上昵称，按 B 展示项目，再把两页画面和程序一起带走。")]
+         (19, "badge-lab", "做一枚可编程电子会牌", "填上昵称，按 B 展示项目，再把两页画面和程序一起带走。"),
+         (20, "duck-lab", "Microduck 的十五个关节", "找到左膝，再断开一根线。哪几颗舵机会一起失联？")]
 EXPERIMENTS = [EXTRA[0], *((n, 'lab', name, hint) for n, (_, name, hint) in LABS.items()), *EXTRA[1:]]
 PART_NAMES = {"I":"电的物理基础", "II":"从开关到计算", "III":"工具与实操", "IV":"从零件到系统"}
 
@@ -519,7 +522,7 @@ def build_toc(parts, appendix):
   <details><summary>关于本书与版权</summary>
     <p>《{BOOK["title"]}》由 {html.escape(BOOK["authors"])} 共同创作。{BOOK['credit']}。{BOOK['edition']}，{BOOK["year"]}。这是比熊工坊第 001 号作品，封面主角是比熊犬。</p>
     <p>封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。</p>
-    <p>实物照片的作者和许可见各图下方。正文与原作插图采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。阅读器和示例代码采用 MIT 许可，见<a href="{REPOSITORY}/blob/main/LICENSE.md">分项许可说明</a>。标题字体为 Noto Serif SC 子集，采用 <a href="OFL.txt">SIL OFL 1.1</a>。</p>
+    <p>实物照片的作者和许可见各图下方。第 20 章三张社区照片采用 CC BY-NC-SA 4.0，仅限非商业使用。正文与原作插图采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。阅读器和示例代码采用 MIT 许可，见<a href="{REPOSITORY}/blob/main/LICENSE.md">分项许可说明</a>。标题字体为 Noto Serif SC 子集，采用 <a href="OFL.txt">SIL OFL 1.1</a>。</p>
     <p>互动实验使用简化模型。实际接线前请核对器件版本、额定值与供电方式，先阅读<a href="ch10.html">第 10 章</a>。</p>
   </details>
   <div class="book-links">{repository_link()}
@@ -710,7 +713,7 @@ def build(web_dir=None):
     appendix = [c for c in chapters if c["meta"].get("kind") == "appendix"]
 
     css = (TEMPLATE / "book.css").read_text(encoding="utf-8")
-    for stylesheet in ('features.css', 'badge.css', 'badge_adc.css'):
+    for stylesheet in ('features.css', 'duck.css', 'badge.css', 'badge_adc.css'):
         css += (TEMPLATE / stylesheet).read_text()
     photo_inline, photo_web = photos.assets(web_dir)
     js = (TEMPLATE / "book.js").read_text(encoding="utf-8")
@@ -759,6 +762,7 @@ def build(web_dir=None):
     info = site.page_info(BOOK, parts, chapters, len(EXPERIMENTS))
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
     scripts['workshop.js'] = (ROOT / 'assets/workshop.min.js').read_text()
+    scripts['duck.js'] = (ROOT / 'assets/duck.min.js').read_text()
     workshop_css = (TEMPLATE / 'workshop.css').read_text()
     scripts['experiments.js'] = (TEMPLATE / 'experiments.js').read_text().replace(
         '/*__TRACKER__*/[]', json.dumps(features.tracker_data(), separators=(',',':')))
@@ -803,6 +807,8 @@ def build(web_dir=None):
             needed.append('labs.js')
         if 'id="badge-lab"' in body:
             needed.append('badge.js')
+        elif 'id="duck-lab"' in body:
+            needed.append('duck.js')
         elif 'class="extra-lab"' in body:
             needed.append('experiments.js')
         inline_js = '<script>' + "\n".join(scripts[name] for name in needed) + '</script>'

@@ -1,0 +1,17 @@
+[
+  {"id":10,"name":"right_hip_yaw","label":"右髋偏航","hint":"像脚尖朝外撇，整条腿朝左或朝右转。"},
+  {"id":11,"name":"right_hip_roll","label":"右髋横滚","hint":"想象把腿往身体侧面抬，从正面更好看。"},
+  {"id":12,"name":"right_hip_pitch","label":"右髋俯仰","hint":"想象大腿向前迈，从侧面找这根轴。"},
+  {"id":13,"name":"right_knee","label":"右膝","hint":"小腿相对大腿弯曲。先找脚，沿着小腿往上看。"},
+  {"id":14,"name":"right_ankle","label":"右踝","hint":"脚掌与小腿相接的地方，想象抬起脚尖。"},
+  {"id":20,"name":"left_hip_yaw","label":"左髋偏航","hint":"像脚尖朝外撇，整条腿朝左或朝右转。"},
+  {"id":21,"name":"left_hip_roll","label":"左髋横滚","hint":"想象把腿往身体侧面抬，从正面更好看。"},
+  {"id":22,"name":"left_hip_pitch","label":"左髋俯仰","hint":"想象大腿向前迈，从侧面找这根轴。"},
+  {"id":23,"name":"left_knee","label":"左膝","hint":"小腿相对大腿弯曲。先找脚，沿着小腿往上看。"},
+  {"id":24,"name":"left_ankle","label":"左踝","hint":"脚掌与小腿相接的地方，想象抬起脚尖。"},
+  {"id":30,"name":"neck_pitch","label":"颈俯仰","hint":"靠躯干这一端，整根脖子向前或向后摆。"},
+  {"id":31,"name":"head_pitch","label":"头俯仰","hint":"靠头的这一端，做点头动作。和颈根的 30 号分开找。"},
+  {"id":34,"name":"mouth","label":"嘴","hint":"控制下巴开合。这里只标舵机位置，不画旋转轴。"},
+  {"id":32,"name":"head_yaw","label":"头偏航","hint":"像左右摇头说「不」，眼睛从左边转到右边。"},
+  {"id":33,"name":"head_roll","label":"头横滚","hint":"像把头歪向一侧。沿线再往前，就是头里的 HAT。"}
+]

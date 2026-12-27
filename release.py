@@ -100,12 +100,20 @@ def check_pages(directory, stats, online=False):
         raise ValueError("Missing circuit workshop or navigation")
     if target + "?demo=guide" not in pages["index.html"].links:
         raise ValueError("Missing guided wiring exercise")
-    bundle = (build.ROOT / "assets/workshop.min.js").read_bytes()
-    if online:
-        if not any("workshop" in url and url.endswith(".js") for url in lab.assets):
-            raise ValueError("Missing online workshop script")
-    elif bundle not in lab.file.read_bytes():
-        raise ValueError("Missing offline workshop script")
+    for name, script, anchors in [
+        ("lab.html", "workshop", {"dc-lab"}),
+        ("ch20.html", "duck", {"duck-lab", "duck-log", *(f"ch20-{n}" for n in range(2, 13))}),
+    ]:
+        page = pages[name]
+        bundle = (build.ROOT / f"assets/{script}.min.js").read_bytes()
+        if not anchors <= page.ids:
+            raise ValueError(f"{name}: missing {script} controls or section anchors")
+        if online:
+            matches = [url for url in page.assets if url.startswith(f"/assets/{script}.") and url.endswith(".js")]
+            if len(matches) != 1 or (directory / matches[0][1:]).read_bytes() != bundle:
+                raise ValueError(f"{name}: missing or mismatched online {script} script")
+        elif bundle not in page.file.read_bytes():
+            raise ValueError(f"{name}: missing offline {script} script")
     scene_keys = [key for page in pages.values() for key in page.scenes]
     if sorted(scene_keys) != sorted(scenes.SCENES):
         raise ValueError("Each application photo must appear exactly once")
@@ -208,7 +216,7 @@ def release():
 从各章的「勘误与补充」可在 GitHub 参与修订，需要联网。
 作者与贡献指南见 {build.REPOSITORY} 。
 首次阅读可以从前言开始。按 / 搜索全书，按 Esc 关闭面板。模型无法显示时使用平面图。
-把这个目录完整保留在同一位置。浏览器按来源保存笔记，迁移之前先导出 JSON。
+把这个目录完整保留在同一位置。浏览器按来源保存笔记，迁移之前先导出 JSON。第 20 章的工位记录单独导出为 TXT。
 
 随书 Arduino 草图
 先读第 9–11 章，核对板型、供电、限流和接线。换线前先断电并确认无残压。
@@ -218,8 +226,9 @@ def release():
 """
     for name, (num, _) in examples.items():
         note += f"第 {num} 章    examples/{name}/{name}.ino\n"
-    note += "\n第 17–19 章配套项目在 projects/ 下的 pet-tracker、agent-lab 和 conference-badge。运行方法见各自的 README.md。\n"
+    note += "\n第 17–20 章配套项目在 projects/ 下的 pet-tracker、agent-lab、conference-badge 和 microduck。运行方法见各自的 README.md。\n"
     note += "第 19 章可离线制作中文会牌。实机用标准版 PyBadge 和 CircuitPython，首次安装固件需另行下载。未在开发板上验证。\n"
+    note += "第 15 章有意留错一行的日志和检查程序在 examples/pointer-check/。第 20 章可离线练关节编号和断线排查。未在机器人上验证，不含社区系统镜像。三张社区照片按 CC BY-NC-SA 4.0 许可，仅限非商业使用。\n"
     note += "实拍照片各自的作者与许可见图注和 photo-credits.json，原图未经内容修改。\n"
     note += "\n正文和原作插图按 CC BY-SA 4.0 共享。示例代码许可见 examples/LICENSE.txt。\n"
     note += "阅读器及构建工具的 MIT 许可见 LICENSE.txt。字体许可见 OFL.txt。Three.js 的 MIT 许可内嵌在含三维模型的章节。\n"
@@ -231,6 +240,7 @@ def release():
             z.writestr(f"{folder}/README.txt", note)
             z.write(build.ROOT / "assets/photos/credits.json", f"{folder}/photo-credits.json")
             for project, files in {
+                "microduck": ("README.md", "check.py", "test_duck.py", "joints.json"),
                 "pet-tracker": ("README.md", "tracker.py", "remote_demo.py", "route.jsonl",
                                 "PetReplay/PetReplay.ino", "test_tracker.py", "test_remote_demo.py"),
                 "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "test_bench.py"),
@@ -240,6 +250,12 @@ def release():
                 for name in files:
                     file = Path("projects") / project / name
                     z.write(build.ROOT / file, f"{folder}/{file}")
+            pointer = (build.ROOT / "content/15-system.md").read_text(encoding="utf-8")
+            samples = re.findall(r'^```(?:text|python) title="(trial\.txt|check_pointer\.py)"\n(.*?)^```', pointer, re.M | re.S)
+            if len(samples) != 2 or len(dict(samples)) != 2:
+                raise ValueError("Missing pointer log or checker")
+            for name, code in samples:
+                z.writestr(f"{folder}/examples/pointer-check/{name}", code)
             z.write(build.ROOT / "LICENSE", f"{folder}/LICENSE.txt")
             z.write(build.ROOT / "assets" / "examples-MIT.txt", f"{folder}/examples/LICENSE.txt")
             for name, (_, code) in examples.items():

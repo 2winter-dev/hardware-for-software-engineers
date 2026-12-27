@@ -134,6 +134,33 @@
     "url": "https://creativecommons.org/licenses/by-sa/2.5",
     "width": 960
   },
+  "duckfront": {
+    "artist": "fanhao375 / Microduck 复刻项目参与者",
+    "height": 1400,
+    "license": "CC BY-NC-SA 4.0",
+    "source": "https://github.com/fanhao375/microduck-replica/blob/15e662650a80c54a8840dc092f6d9865474dc062/build-log/photos/2026-09-13-飞特版装机-正面.jpg",
+    "title": "2026-09-13-飞特版装机-正面.jpg",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "width": 1050
+  },
+  "duckhand": {
+    "artist": "fanhao375 / Microduck 复刻项目参与者",
+    "height": 1400,
+    "license": "CC BY-NC-SA 4.0",
+    "source": "https://github.com/fanhao375/microduck-replica/blob/15e662650a80c54a8840dc092f6d9865474dc062/build-log/photos/2026-09-13-飞特版装机-手持.jpg",
+    "title": "2026-09-13-飞特版装机-手持.jpg",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "width": 1050
+  },
+  "duckparts": {
+    "artist": "fanhao375 / Microduck 复刻项目参与者",
+    "height": 1706,
+    "license": "CC BY-NC-SA 4.0",
+    "source": "https://github.com/fanhao375/microduck-replica/blob/15e662650a80c54a8840dc092f6d9865474dc062/build-log/photos/2026-09-02-首批打印件.jpg",
+    "title": "2026-09-02-首批打印件.jpg",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "width": 1279
+  },
   "gnss": {
     "artist": "oomlout",
     "height": 640,
@@ -313,6 +340,17 @@
     "title": "Mastech test leads.JPG",
     "url": "https://commons.wikimedia.org/wiki/File:Mastech_test_leads.JPG",
     "width": 960
+  },
+  "radxa": {
+    "artist": "Radxa Computer (Shenzhen) Co., Ltd.",
+    "ext": "webp",
+    "height": 651,
+    "license": "CC BY 4.0",
+    "original": "https://docs.radxa.com/en/assets/images/radxa_zero_3w-ca1d8a6f59f7aa5dc338d48e678c6dd2.webp",
+    "source": "https://docs.radxa.com/en/zero/zero3",
+    "title": "Radxa ZERO 3W",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "width": 1350
   },
   "rcbench": {
     "artist": "2007siddharthsingh2006",
