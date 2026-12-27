@@ -1,3 +1,6 @@
+import {advance} from './transient.mjs';
+import {collisions} from './clearance.mjs';
+import {clock,celsius,timeBar,scope,timeline} from './timeline.js';
 import {solve,net} from './dc.mjs';
 import {tools,colors,ratings,validHole,meters,polarized,clone,MAX_PARTS,presets,makePart,preset,validate,resistance,sweep} from './kit.mjs';
 import {drawFlat,glyph} from './panel2d.js';
@@ -14,17 +17,18 @@ function unit(v,name){
   return number(v/factor)+' '+prefix+name;
 }
 const volts=v=>unit(v,'V'),amps=i=>unit(i,'A'),watts=p=>unit(p,'W');
-const labels={short:'短路',reverse:'反向越限',overload:'过载',meter:'检查电流档',bypass:'旁路',limited:'电源限流',floating:'悬空',open:'开路',breakdown:'反向稳压',blocked:'未导通',ballast:'检查限流',parallel:'分流风险',polarity:'反接'};
+const labels={body:'外壳碰撞',rotor:'扇叶受阻',burned:'烧毁开路',hot:'高温',stall:'电机堵转',overvoltage:'超过耐压',flyback:'感应过压',backfeed:'电流倒灌',surge:'浪涌',short:'短路',reverse:'反向越限',overload:'过载',meter:'检查电流档',bypass:'旁路',limited:'电源限流',floating:'悬空',open:'开路',breakdown:'反向稳压',blocked:'未导通',ballast:'检查限流',parallel:'分流风险',polarity:'反接'};
 const demo=new URLSearchParams(location.search).get('demo');
 const initial=Object.hasOwn(presets,demo)?demo:'lamp';
 let circuit=preset(initial), running=false, selected='', tool='select', first='', moving='', result=null;
 let lastSample=null, probe=null, view='3d', flow=true, message='',currentDemo=initial;
 const undo=[],redo=[];
-const describe=p=>p.id+' · '+(p.kind==='resistor'?unit(p.value,'Ω'):tools[p.kind][0]);
+const describe=p=>p.id+' · '+(p.kind==='resistor'?unit(p.value,'Ω'):p.kind==='capacitor'?p.value+' µF':tools[p.kind][0]);
 const toolNames=Object.keys(tools);
 const header=`<div class="dc-menu">
   <label>电路<select id="dc-demo" aria-label="打开示例电路">${Object.entries(presets).map(([k,[label]])=>`<option value="${k}">${label}</option>`).join('')}<option value="custom" disabled>自定义接线</option></select></label>
   <button data-do="undo" title="撤销上一步">↶ 撤销</button><button data-do="redo" title="恢复上一步">↷ 重做</button>
+  <select id="dc-analysis" aria-label="仿真模式"><option value="steady">直流稳态</option><option value="timed">随时间变化</option></select>
   <span class="dc-gap"></span><button data-do="save">导出接线</button><button data-do="load">导入</button>
   <input type="file" accept=".json,application/json" hidden>
   <button data-do="clear">清空</button><button data-do="focus">铺满窗口</button>
@@ -37,7 +41,7 @@ const supply=`<div class="dc-power">
 </div>`;
 const board=`<div class="dc-work">
   <aside class="dc-palette" aria-label="元件与工具">
-   ${toolNames.map((k,i)=>(i===1?'<div>元件</div>':i===8?'<div>万用表</div>':'')+`<button type="button" data-tool="${k}" title="${tools[k][2]}">${glyph(k)}<span>${tools[k][0]}</span></button>`).join('')}
+   ${toolNames.map((k,i)=>(i===1?'<div>元件</div>':k==='voltmeter'?'<div>万用表</div>':'')+`<button type="button" data-tool="${k}" title="${tools[k][2]}">${glyph(k)}<span>${tools[k][0]}</span></button>`).join('')}
   </aside>
   <div class="dc-center">
     <div class="dc-cam"><button data-view="3d">3D</button><button data-view="flat">平面</button>
@@ -45,7 +49,7 @@ const board=`<div class="dc-work">
       <button data-camera="out" aria-label="缩小">−</button><button data-camera="in" aria-label="放大">＋</button>
       <button data-do="flow" aria-pressed="true">电流方向</button></div>
     <div class="dc-stage"><div id="dc-space"></div><div id="dc-plane" hidden></div>
-      <span id="dc-hover" hidden></span><span id="dc-warning" hidden></span>
+      <span id="dc-badge" hidden></span><span id="dc-hover" hidden></span><span id="dc-warning" hidden></span>
     </div>
     <div class="dc-guide"><div id="dc-help" role="status"></div>
       <form id="dc-connect" autocomplete="off">
@@ -59,6 +63,7 @@ const board=`<div class="dc-work">
     <div class="dc-box"><div class="dc-head">仪表读数 <small>直流</small></div><div id="dc-meters"></div><div id="dc-switches"></div></div>
     <div class="dc-box"><div class="dc-head">元件属性 <small id="dc-count"></small></div><div id="dc-inspector"></div></div>
     <div class="dc-box dc-diag"><div class="dc-head">电路检查 <small id="dc-qty"></small></div><div id="dc-alerts" aria-live="polite"></div></div>
+    ${scope}
     <div class="dc-box" id="dc-sweep" hidden>
       <div class="dc-head">总电流曲线 <small id="dc-scale"></small></div>
       <div id="dc-trace"></div>
@@ -68,12 +73,12 @@ const board=`<div class="dc-work">
     </div>
   </aside>
 </div>`;
-root.innerHTML=header+supply+board+`<div class="dc-data">
+root.innerHTML=header+supply+timeBar+board+`<div class="dc-data">
   <div class="dc-title"><strong>支路读数</strong><span>以第一孔 → 第二孔为正方向</span>
   <button data-do="sample">记下读数</button><button data-do="forget" hidden>清除对照</button></div>
-  <div id="dc-saved"></div><div class="dc-scroll"><table><thead><tr><th>编号 / 元件</th><th>两脚孔位</th><th>电压差</th><th>电流</th><th>耗散功率</th><th>操作</th></tr></thead><tbody></tbody></table></div>
+  <div id="dc-saved"></div><div class="dc-scroll"><table><thead><tr><th>编号 / 元件</th><th>两脚孔位</th><th>电压差</th><th>电流</th><th>端口功率</th><th>温度</th><th>操作</th></tr></thead><tbody></tbody></table></div>
   <div id="dc-balance"></div>
-</div><div class="dc-foot">教学模型 · 低压直流稳态。只在仿真中试接故障电路。<a href="#lab-4">查看参数与适用范围 →</a></div>`;
+</div><div class="dc-foot">负功率表示元件向外送电。温度和失效时间是模型估算，故障接法只在网页里试。<a href="#lab-4">查看参数与适用范围 →</a></div>`;
 
 let model;
 try{model=bench3d($('#dc-space'),{onHole,onPart,onHover})}catch(e){console.warn('无法启动三维视图',e)}
@@ -85,6 +90,7 @@ if(!model){
 const current=()=>circuit.parts.find(p=>p.id===selected);
 const slot=h=>circuit.parts.find(p=>p.id!==moving&&(p.a===h||p.b===h));
 function onHover(hole){
+  watchedHole=hole;
   const hover=$('#dc-hover');
   hover.hidden=!hole;
   if(!hole)return;
@@ -96,8 +102,117 @@ function onHover(hole){
 function resetTool(){
   tool='select';first=moving=selected='';probe=null;message='';$('#dc-connect').reset();
 }
-function stop(){running=false;result=null}
-function snapshot(){return {data:clone(circuit),name:currentDemo}}
+const labTrace=timeline($,unit);
+const needsTime=()=>circuit.parts.some(p=>p.kind==='capacitor'||p.kind==='motor');
+let timed=needsTime()||initial==='burn',paused=false,physics=null,powered=true,frame=0,stamp=0;
+let collisionsNow=[],layoutKey='',physicsError='',lastFaults='',watchedHole='';
+let speed=initial==='motor' ? .1 : 1;
+const blocked=new Set();
+function layout(){
+  const key=JSON.stringify(circuit.parts);
+  if(key===layoutKey)return;
+  layoutKey=key;
+  collisionsNow=collisions(circuit.parts);
+  blocked.clear();
+  for(const clash of collisionsNow)for(const id of clash.blocked)blocked.add(id);
+}
+const impossible=()=>collisionsNow.some(hit=>hit.kind==='body');
+function stop(){
+  running=paused=false;physics=null;result=null;powered=true;
+  cancelAnimationFrame(frame);frame=stamp=0;physicsError='';
+  labTrace.clear();
+}
+function stepTime(seconds){
+  // Capture the electrical inrush even if a render frame is much longer.
+  const parts=blocked.size?circuit.parts.map(p=>blocked.has(p.id)?{...p,stalled:true}:p):circuit.parts;
+  const motor=parts.some(p=>p.kind==='motor');
+  const input={...circuit,parts,powered};
+  if(!seconds && physics?.signature===JSON.stringify([powered,input.volts,input.limit,parts]))return;
+  let remaining=seconds;
+  do{
+    const t=physics?.time||0;
+    const max=motor&&t<.004 ? .0002 : motor&&t<.05 ? .004 : seconds>.1 ? .04 : .1;
+    const h=Math.min(max,remaining);
+    const step=advance(input,physics,h);
+    if(!step.ok){
+      stop();physicsError=step.error;
+      return;
+    }
+    physics=step.state;result=step.result;
+    labTrace.record(physics,result);
+    remaining-=h;
+  }while(remaining>1e-10);
+}
+function animate(now){
+  frame=0;
+  if(!running||!timed||paused||document.hidden)return;
+  if(!stamp)stamp=now;
+  const elapsed=(now-stamp)/1000;
+  if(elapsed>=.039){
+    stamp=now;
+    stepTime(Math.min(.25,speed*elapsed));
+    if(!running)return render();
+    paint(true);
+  }
+  frame=requestAnimationFrame(animate);
+}
+function schedule(){
+  const play=timed&&running&&!paused&&!document.hidden;
+  if(play&&!frame){stamp=0;frame=requestAnimationFrame(animate)}
+  if(!play){cancelAnimationFrame(frame);frame=stamp=0}
+}
+document.addEventListener('visibilitychange',schedule);
+function controls(){
+  $('#dc-timebar').hidden=!timed;
+  $('#dc-analysis').value=timed?'timed':'steady';
+  $('#dc-analysis option[value=steady]').disabled=needsTime();
+  $('#dc-speed').value=String(speed);
+  $('[data-do=pause]').disabled=!running;
+  $('[data-do=pause]').textContent=paused?'继续':'暂停';
+  $('[data-do=disconnect]').disabled=!running;
+  $('[data-do=disconnect]').textContent=powered?'切断输出':'接通输出';
+  $('[data-do=disconnect]').setAttribute('aria-pressed',!powered);
+  $('[data-do=reset]').disabled=!physics&&!physicsError;
+  $('#dc-run').disabled=impossible();
+  for(const b of all('[data-step]'))b.disabled=impossible();
+  root.dataset.paused=String(paused);
+  schedule();
+}
+function playStep(seconds){
+  if(!timed||impossible())return;
+  if(!running){
+    const id=selected;resetTool();selected=id;running=true;physicsError='';labTrace.configure(circuit.parts);
+    stepTime(0);
+  }
+  if(running){paused=true;stepTime(seconds)}
+  render(false);
+}
+function status(p){
+  const s=physics?.parts[p.id];
+  if(!s)return '';
+  const values=[];
+  if(s.burned)values.push('烧毁 · 已开路');
+  if(s.kind==='capacitor')values.push('储能 '+unit(s.energy,'J'));
+  if(s.kind==='motor')values.push(Math.round(s.rpm)+' rpm','反电动势 '+volts(s.backEmf),'绕组峰值 '+amps(s.peakCurrent));
+  if(s.temp!=null)values.push(celsius(s.temp),'发热 '+watts(s.heat));
+  return values.join(' · ');
+}
+function liveBadge(){
+  const card=$('#dc-badge');
+  const id=labTrace.channel(),p=physics?.parts[id];
+  card.hidden=!p;
+  if(!p)return;
+  const txt=[id];
+  if(p.burned)txt.push('已烧毁');
+  if(p.kind==='motor')txt.push(Math.round(p.rpm)+' rpm');
+  if(p.kind==='capacitor')txt.push(volts(p.voltage),unit(p.energy,'J'));
+  if(p.temp!=null)txt.push(celsius(p.temp));
+  if(!['motor','capacitor'].includes(p.kind))txt.push(watts(result.branches[id].p));
+  card.textContent=txt.join('  ·  ');card.dataset.hot=String(p.burned||p.temp>=80);
+}
+
+
+function snapshot(){return {data:clone(circuit),name:currentDemo,timed,speed}}
 function change(edit,keepPower=false,demoName='custom'){
   const next=clone(circuit);
   edit(next);
@@ -107,16 +222,20 @@ function change(edit,keepPower=false,demoName='custom'){
   currentDemo=demoName;
   circuit=checked;
   if(!keepPower)stop();
+  if(needsTime())timed=true;
   probe=null; message='';
 }
 function history(from,to){
   if(!from.length)return;
   to.push(snapshot());
-  ({data:circuit,name:currentDemo}=from.pop());
+  ({data:circuit,name:currentDemo,timed,speed}=from.pop());
   stop();resetTool();render();
 }
-function setCircuit(data,name='custom'){
+function setCircuit(data,name='custom',mode=''){
   change(next=>Object.assign(next,data),false,name);
+  timed=needsTime()||name==='burn'||mode==='timed';
+  speed=name==='motor' ? .1 : 1;
+  lastSample=null;
   resetTool();render();
 }
 function note(text){message=text;help()}
@@ -124,7 +243,7 @@ function pick(k,move=''){
   const cut=running&&k!=='select';
   if(cut)stop();
   resetTool();tool=k;moving=move;selected=move;
-  if(cut)message='已断电。';
+  if(cut)message=timed?'本次仿真已结束，储能和温度已重置。':'已断电。';
   render();
 }
 function onPart(id){
@@ -204,21 +323,27 @@ function inspect(){
     resistor:()=>`<div class="dc-values"><label>阻值 Ω<input id="dc-r" type="number" min="1" max="10000000" step="1" value="${p.value}"></label>
       <label>额定功率<select id="dc-w">${ratings.map(w=>`<option value="${w}" ${p.watts===w?'selected':''}>${w} W</option>`).join('')}</select></label></div>
       <div class="dc-quick">${[100,220,330,1000,10000].map(v=>`<button data-ohms="${v}">${v>=1000?v/1000+'k':v}</button>`).join('')}</div>`,
+    capacitor:()=>`<div class="dc-values"><label>电容量 µF<input type="number" id="dc-cap" min="1" max="10000" step="1" value="${p.value}"></label><label>耐压<select id="dc-rating">${[6.3,10,16,25].map(v=>`<option value="${v}" ${p.rating===v?'selected':''}>${v} V</option>`).join('')}</select></label></div>`,
+    motor:()=>`<div class="dc-values"><label>负载 %<input id="dc-load" type="number" min="0" max="100" step="1" value="${p.load}"></label>
+      <button data-do="stall" ${blocked.has(p.id)?'disabled':''}>${blocked.has(p.id)?'扇叶受阻':p.stalled?'松开转轴':'模拟堵转'}</button></div>`,
     wire:()=>`<div class="dc-colors">${colors.map((color,i)=>`<button data-color="${i}" style="--wire:${color}" aria-pressed="${color===p.color}" aria-label="${['红','黑','蓝','绿','黄','紫'][i]}色线"></button>`).join('')}</div>`,
     switch:()=>`<button data-switch="${p.id}">${p.closed?'断开':'合上'}开关</button>`,
   };
   const [a,b]=meters(p.kind)?['红','黑']:polarized(p.kind)?['阳','阴']:['',''];
   q.innerHTML=`<div class="dc-name"><strong>${p.id}　${tools[p.kind][0]}</strong><span>${a} ${p.a} → ${b} ${p.b}</span></div>
     ${branch?`<div class="dc-reading">${branch.v==null?'悬空':volts(branch.v)} · ${amps(branch.i)} · ${watts(branch.p)}</div>`:''}
+    ${timed?`<div id="dc-physical">${status(p)}</div>`:''}
     ${settings[p.kind]?.()||''}
     <div class="dc-edit"><button data-do="move">换孔</button><button data-do="flip">交换两脚</button><button data-remove="${p.id}">拆下</button></div>`;
 }
-function instrument(){
+function instrument(live=false){
+  if(!live){
   $('#dc-switches').innerHTML=circuit.parts.filter(p=>p.kind==='switch').map(p=>
     `<button data-switch="${p.id}" aria-pressed="${p.closed}"><i></i>${p.id} · ${p.closed?'已合上，点此断开':'已断开，点此合上'}</button>`).join('');
+  }
   const list=circuit.parts.filter(p=>meters(p.kind));
   const e=$('#dc-meters');
-  e.innerHTML='';
+  if(!live)e.innerHTML='';
   if(tool==='ohm'){
     const reading=!probe?'等待两支表笔':probe.error?'不能确定':probe.value===Infinity?'OL · 超过 10 MΩ 或开路':unit(probe.value,'Ω')+(probe.value<=30?' · 通':' · 不鸣响');
     e.innerHTML=`<div class="dc-display">${probe?probe.a+' ↔ '+probe.b:'Ω'} <b>${reading}</b></div>
@@ -228,33 +353,41 @@ function instrument(){
   for(const p of list){
     const b=result?.branches[p.id],isV=p.kind==='voltmeter';
     const reading=!b?'—':isV?(b.v==null?'悬空':volts(b.v)):(Math.abs(b.i)>.2000000001?'OL':amps(b.i));
+    if(live){e.querySelector('[data-id='+p.id+'] b').textContent=reading;continue}
     e.innerHTML+=`<button data-id="${p.id}" class="dc-display"><span>${p.id}　${p.a} → ${p.b}</span><b>${reading}</b></button>`;
   }
-  if(!list.length)e.innerHTML='<span class="dc-muted">选电压档并联测压，选电流档串联测流。</span>';
+  if(!live&&!list.length)e.innerHTML='<span class="dc-muted">选电压档并联测压，选电流档串联测流。</span>';
 }
 
 
 function diagnosis(error){
-  const issues=result?.issues||[],box=$('#dc-alerts'),warn=$('#dc-warning');
+  const mechanical=collisionsNow.map(c=>({...c,code:c.kind,level:c.kind==='body'?'danger':'warn'}));
+  const issues=[...mechanical,...(result?.issues||[])].sort((a,b)=>
+    (a.level==='danger'?0:1)-(b.level==='danger'?0:1));
+  const key=JSON.stringify([error,!!result,issues,powered,timed]);
+  if(key===lastFaults)return;
+  lastFaults=key;
+  const box=$('#dc-alerts'),warn=$('#dc-warning');
   const worst=issues[0];
-  $('#dc-qty').textContent=result?(issues.length?issues.length+' 条':'已计算'):'';
+  $('#dc-qty').textContent=issues.length?issues.length+' 条':result?'已计算':'';
   warn.hidden=!worst;
   if(worst){
     warn.dataset.level=worst.level;
     warn.textContent=(labels[worst.code]||'请检查')+' '+worst.ids.slice(0,4).join(' · ');
   }
-  if(!result){
-    box.textContent=error||'输出已断开。运行后检查短路、反压、过流和耗散功率。';
+  if(!result&&(!issues.length||error)){
+    box.textContent=error||'运行前先核对孔位。运行后会检查短路、反接、过流和功率。';
   }else if(!issues.length){
-    box.textContent='未发现模型内的异常。仍需核对实物的接线、电压、电流和额定功率。';
+    box.textContent=!powered?'电源已断开。电容可能还有电，电机也可能还在转。':'暂未发现异常。实物上电前，还要核对接线和额定值。';
   }else{
     box.innerHTML=issues.map(f=>`<div data-level="${f.level}"><strong>${labels[f.code]||'检查'} </strong>${f.message}
       <div>${f.ids.map(id=>`<button data-id="${id}" title="定位元件">${id}</button>`).join('')}</div></div>`).join('');
   }
 }
-function details(){
+function details(live=false){
+  if(!live){
   const before=lastSample?.result;
-  const saved=before?`上次 · 端电压 ${volts(before.voltage)}　总电流 ${amps(before.current)}　功率 ${watts(before.voltage*before.current)}`:'';
+  const saved=before?`上次 · ${lastSample.physics?clock(lastSample.physics.time)+' · ':''}端电压 ${volts(before.voltage)}　总电流 ${amps(before.current)}　功率 ${watts(before.voltage==null?0:before.voltage*before.current)}`:'';
   $('#dc-saved').textContent=saved+(before?'　同一元件的上次读数列在本次下方。':'');
   $('[data-do=forget]').hidden=!before;
   $('[data-do=sample]').disabled=!result;
@@ -263,16 +396,25 @@ function details(){
     const old=lastSample?.circuit.parts.find(t=>t.id===p.id&&t.a===p.a&&t.b===p.b);
     const value=(key,fmt)=>{
       const show=r=>key==='v'&&r?.v===null?'悬空':fmt(r?.[key]);
-      return `<td>${show(b)}${old?`<small>${show(before.branches[p.id])}</small>`:''}</td>`;
+      return `<td><span>${show(b)}</span>${old?`<small>${show(before.branches[p.id])}</small>`:''}</td>`;
     };
     return `<tr class="${p.id===selected?'dc-active':''}"><td><button data-id="${p.id}">${describe(p)}</button></td>
       <td>${p.a} → ${p.b}</td>${value('v',volts)}${value('i',amps)}${value('p',watts)}
+      <td><span>${celsius(physics?.parts[p.id]?.temp)}</span>${old?`<small>${celsius(lastSample.physics?.parts[p.id]?.temp)}</small>`:''}</td>
       <td>${p.kind==='switch'?`<button data-switch="${p.id}">${p.closed?'断开':'合上'}</button>`:''}<button data-remove="${p.id}">拆下</button></td></tr>`;
-  }).join('')||'<tr><td colspan="6">从工具栏选一件元件，或者从上方加载接线示例。</td></tr>';
+  }).join('')||'<tr><td colspan="7">从工具栏选一件元件，或者从上方加载接线示例。</td></tr>';
+  }else{
+    const rows=$('tbody').rows;
+    circuit.parts.forEach((p,i)=>{
+      const b=result.branches[p.id],cells=rows[i].cells;
+      const readings=[b.v==null?'悬空':volts(b.v),amps(b.i),watts(b.p),celsius(physics.parts[p.id]?.temp)];
+      readings.forEach((v,j)=>{const span=cells[j+2].firstElementChild;if(span.textContent!==v)span.textContent=v});
+    });
+  }
   const balance=$('#dc-balance');
   if(!result)balance.textContent='点上方的「运行」求解。断电时保留接线，读数清空。';
   else{
-    const supplied=result.current*result.voltage;
+    const supplied=result.current*(result.voltage??0);
     const consumed=Object.values(result.branches).reduce((s,b)=>s+(b.p||0),0);
     const residue=(x,u)=>x<1e-12?'< 1 p'+u:number(x*1e9,3)+' n'+u;
     balance.textContent=`电源端输出 ${watts(supplied)}　支路合计 ${watts(consumed)}　功率差 ${residue(Math.abs(supplied-consumed),'W')}　最大节点电流残差 ${residue(result.residual,'A')}`;
@@ -282,8 +424,8 @@ function details(){
 let traceKey='',trace;
 function plot(){
   const plot=$('#dc-sweep');
-  plot.hidden=!result;
-  if(!result)return;
+  plot.hidden=timed||!result;
+  if(timed||!result)return;
   const key=JSON.stringify([circuit.parts,circuit.limit]);
   if(traceKey!==key){
     traceKey=key;trace=sweep(circuit);
@@ -323,14 +465,20 @@ $('#dc-slide').oninput=e=>{
 $('#dc-slide').onchange=()=>{sliding=false};
 
 
-function render(){
-  let error='';
-  if(running){
+function render(recompute=true){
+  layout();
+  if(impossible()&&running)stop();
+  if(timed)labTrace.configure(circuit.parts);
+  if(running&&timed&&recompute)stepTime(0);
+  if(running&&!timed){
     const r=solve(circuit);
-    if(!r.ok){stop();error=r.error}
+    if(!r.ok){stop();physicsError=r.error}
     else result=r;
   }
-  const state={...circuit,running,result,tool,first,selected,flow};
+  controls();paint(false);
+}
+function paint(live){
+  const state={...circuit,running,result,tool,first,selected,flow,physics,collisions:collisionsNow,paused,speed};
   if(tool==='ohm'){
     state.parts=circuit.parts.filter(p=>!meters(p.kind));
     if(probe&&!probe.error&&probe.a!==probe.b){
@@ -341,31 +489,46 @@ function render(){
   $('#dc-space').hidden=view!=='3d';$('#dc-plane').hidden=view!=='flat';
   if(view==='3d')model.update(state);
   else drawFlat($('#dc-plane'),state,onHole,onPart,onHover);
+  if(!live){
   $('#dc-demo').value=currentDemo;
   $('#dc-volts').value=circuit.volts;$('#dc-limit').value=Math.round(circuit.limit*1000);
-  $('#dc-mode').textContent=result?(result.limited?'CC 限流':'CV 稳压'):'已断电';
-  $('#dc-run').textContent=running?'■  断电':'▶  运行';
+  }
+  $('#dc-mode').textContent=result?(!powered?'输出断开':result.backfeed?'防倒灌':result.limited?'CC 限流':'CV 稳压'):'已断电';
+  if(!live)$('#dc-run').textContent=impossible()?'先移开元件':running?timed?'■  结束':'■  断电':'▶  运行';
   $('#dc-run').setAttribute('aria-pressed',running);
   $('#dc-v').textContent=result?.voltage>=1?result.voltage.toFixed(3)+' V':volts(result?.voltage);
   $('#dc-i').textContent=amps(result?.current);
   root.dataset.mode=!running?'off':result.limited?'cc':'cv';
+  if(!live){
   $('[data-do=undo]').disabled=!undo.length;$('[data-do=redo]').disabled=!redo.length;
   all('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',tool===b.dataset.tool));
   all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',view===b.dataset.view));
   all('[data-camera]').forEach(b=>b.disabled=view==='flat');
   $('[data-do=flow]').setAttribute('aria-pressed',flow);
-  onHover('');help();inspect();instrument();diagnosis(error);details();plot();
+  onHover('');help();inspect();plot();
+  }else{
+    if(watchedHole)onHover(watchedHole);
+    const p=current(),b=p&&result.branches[p.id];
+    if(b&&$('.dc-reading'))$('.dc-reading').textContent=(b.v==null?'悬空':volts(b.v))+' · '+amps(b.i)+' · '+watts(b.p);
+    if(p&&$('#dc-physical'))$('#dc-physical').textContent=status(p);
+  }
+  $('#dc-time').textContent=clock(physics?.time||0);
+  instrument(live);diagnosis(physicsError);details(live);liveBadge();labTrace.show(timed,paused);
+
 }
 function updatePart(id,props,keepPower=false){
   change(c=>Object.assign(c.parts.find(p=>p.id===id),props),keepPower);
   resetTool();selected=id;render();
 }
-function save(){
-  const file=new Blob([JSON.stringify({format:'bichon-dc/1',...circuit},null,2)],{type:'application/json'});
+function download(file,name){
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(file);a.download='bichon-circuit.json';root.append(a);a.click();a.remove();
+  a.href=URL.createObjectURL(file);a.download=name;root.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-  note('接线和电源设定已导出。下次用「导入」继续。');
+}
+function save(){
+  const file=new Blob([JSON.stringify({format:'bichon-dc/1',mode:timed?'timed':'steady',...circuit},null,2)],{type:'application/json'});
+  download(file,'bichon-circuit.json');
+  note('已导出接线和参数。导入时从常温、无储能的初始状态开始。');
 }
 const upload=$('input[type=file]');
 upload.onchange=async()=>{
@@ -375,7 +538,7 @@ upload.onchange=async()=>{
     if(file.size>65536)throw Error('接线文件不能超过 64 KB。');
     const data=JSON.parse(await file.text());
     if(data?.format!=='bichon-dc/1')throw Error('请选择从实验台导出的接线 JSON。');
-    setCircuit(validate(data));note('已导入接线，电源处于断开状态。');
+    setCircuit(validate(data),'custom',data.mode);note('已导入接线，电源处于断开状态。');
   }catch(e){note(e instanceof SyntaxError?'无法读取 JSON。原来的接线已保留。':e.message)}
 };
 function focus(on){
@@ -385,12 +548,20 @@ function focus(on){
 }
 const actions={
   undo:()=>history(undo,redo),redo:()=>history(redo,undo),
-  run:()=>{const id=selected;resetTool();selected=id;running=!running;render()},
+  run:()=>{
+    if(running){stop();resetTool();render();return}
+    const id=selected;resetTool();selected=id;physicsError='';running=true;render();
+  },
+  pause:()=>{paused=!paused;render(false)},
+  disconnect:()=>{powered=!powered;render()},
+  reset:()=>{stop();resetTool();render();note('已换上完好的元件，温度回到 25 °C，电容和电机储能已清零。')},
+  stall:()=>updatePart(selected,{stalled:!current().stalled},true),
+  csv:()=>download(new Blob(['\uFEFF',labTrace.csv()],{type:'text/csv;charset=utf-8'}),'bichon-'+labTrace.channel()+'.csv'),
   move:()=>pick(current().kind,selected),
   flip:()=>{const p=current();updatePart(p.id,{a:p.b,b:p.a})},
   clear:()=>setCircuit({...circuit,parts:[]},'empty'),
   save,load:()=>upload.click(),cancel:()=>pick('select'),
-  sample:()=>{if(result){lastSample={circuit:clone(circuit),result};details()}},
+  sample:()=>{if(result){lastSample={circuit:clone(circuit),result,physics};details()}},
   forget:()=>{lastSample=null;details()},
   flow:()=>{flow=!flow;render()},
   focus:()=>focus(!root.classList.contains('dc-full')),
@@ -399,6 +570,7 @@ root.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button||button.disabled)return;
   const d=button.dataset;
+  if(d.step)playStep(Number(d.step));
   if(d.do)actions[d.do]();
   if(d.tool)pick(d.tool);
   if(d.view){view=d.view;render()}
@@ -417,6 +589,18 @@ root.addEventListener('click',event=>{
 });
 root.addEventListener('change',e=>{
   const el=e.target;
+  if(el.id==='dc-watch'){liveBadge();return}
+  if(el.id==='dc-analysis'){
+    stop();resetTool();timed=needsTime()||el.value==='timed';speed=1;render();return;
+  }
+  if(el.id==='dc-speed'){speed=Number(el.value);return}
+  if(el.id==='dc-rating'){updatePart(selected,{rating:Number(el.value)});return}
+  if(['dc-cap','dc-load'].includes(el.id)){
+    if(!el.value||!el.checkValidity()){render();note(el.id==='dc-load'?'负载填 0 到 100 的整数。':'电容量填 1 到 10000 之间的整数，单位是 µF。');return}
+    if(el.id==='dc-cap')updatePart(selected,{value:Number(el.value)});
+    else updatePart(selected,{load:Number(el.value)},true);
+    return;
+  }
   if(el.id==='dc-demo'){setCircuit(preset(el.value),el.value);return}
   if(el.id==='dc-w'){updatePart(selected,{watts:Number(el.value)});return}
   if(!['dc-r','dc-volts','dc-limit'].includes(el.id))return;

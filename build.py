@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.6.0",
+    "edition": "Early Release · 开源版 v0.7.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -335,11 +335,12 @@ def chapter_html(ch: dict, html_body: str) -> str:
     kind = ch["meta"].get("kind", "chapter")
     if kind == "lab":
         return f'''<header class="work-title"><h1>{render_inline(ch["meta"]["title"])}</h1>
-            <a href="#lab-2">怎么接线？</a>{revision_menu(ch)}</header>
+            <a href="#lab-2">接线步骤</a><a href="#lab-5">时间实验</a>{revision_menu(ch)}</header>
           <section id="dc-lab" aria-label="自由接线实验台">
             <noscript>请打开 JavaScript 启动实验台。下方有接线表和计算示例。</noscript>
           </section>
           <article class="chapter work-copy">{features.dateline(ch)}
+          <aside class="pal">{features.puppy(0)}<div><b>比熊的观察题</b>我把电源关了，扇叶还在转。要是按下「暂停」，它也停了。哪一次是电流真的变了？试试<a href="lab.html?demo=motor">电机实验</a>，看电源上的数字。</div></aside>
           <div class="chapter-body">{html_body}</div></article>'''
     if kind == "preface":
         label = ch["meta"].get("label", "前言 · PREFACE")
@@ -505,7 +506,7 @@ def build_toc(parts, appendix):
 </section>
 <section class="home-section" id="labs">{section_head('互动实验','Labs','无需开发板 · 浏览器内模拟')}
   <a class="open-bench" href="lab.html">{icon('lab')}<div><strong>3D 电路实验室</strong>
-    <span>自由接线，拿万用表测一测。试试短路时，限流电源会怎么做。</span></div>{icon('arrow')}</a>
+    <span>给电容充电，给电机留出转动的空间。断开电源，再看看还有哪些读数在变。</span></div>{icon('arrow')}</a>
   <div class="lab-index">{labs}</div>
 </section>
 <section class="home-section" id="reference">{section_head('附录速查','Reference')}

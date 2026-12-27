@@ -133,7 +133,7 @@ function axial(parent,part,gap,lift) {
     wire(...loop,v(x,-.24,0));
     path=[v(-x,0,0),...loop];
   }
-  return {path,material:mat};
+  return {path,material:mat,center:body.position.clone()};
 }
 
 function jumper(parent,part,gap,lift) {
@@ -211,6 +211,174 @@ function led(parent,green,gap,lift) {
       core.material.opacity=amount*.82;
       pool.material.opacity=amount*.51;
     }
+  };
+}
+
+
+// Both radial packages have their terminals centred on the ordered pair of
+// holes. Body radii, bottom/top heights and rotor sweep match clearance.mjs.
+function radialLeads(parent,gap,foot,base,mat) {
+  const legs=[];
+  for(const d of [-1,1]){
+    const x=d*gap/2;
+    const leg=[v(x,-.24,0),v(x,.16,0),v(x*.8+d*foot*.2,.37,0),
+      v(d*foot,base-.08,0),v(d*foot,base+.16,0)];
+    tube(parent,leg,.078,mat);
+    legs.push(leg);
+  }
+  return legs[0].concat(legs[1].reverse());
+}
+function capacitor(parent,part,gap,lift) {
+  const base=.8+lift,top=base+3.54;
+  const leads=standard(silver,metal);
+  const path=radialLeads(parent,gap,.49,base,leads);
+  const paint=standard(0x174f86,{roughness:.34,metalness:.27});
+  const body=new T.Group();parent.add(body);
+  body.position.y=base;
+  lathe(body,v(0,0,0),[[0,0],[.94,0],[1.04,.05],[1.07,.13],[1.07,.22],[.978,.3],
+    [.978,.39],[1.07,.47],[1.07,3.41],[1.04,3.5],[.99,3.54],[.87,3.54],[.85,3.49]],paint);
+  cyl(body,v(0,3.46,0),.883,.079,leads);
+  cyl(body,v(0,.35,0),.986,.042,standard(0x6194b2));
+  // Non-polar sleeve, without a negative stripe. Repeated silkscreen can be
+  // read from either side. The overlay on the lid is a charge indicator.
+  const [map,c]=canvasMap(1024,352);
+  c.fillStyle='#195583';c.fillRect(0,0,1024,352);
+  c.textAlign='center';
+  for(const x of [256,768]){
+    c.fillStyle='#f7f4da';c.font='bold 65px sans-serif';c.fillText(part.value+' µF',x,115);
+    c.font='bold 54px sans-serif';c.fillText(part.rating+' V',x,191);
+    c.fillStyle='#b7e0f2';c.font='bold 43px sans-serif';c.fillText('NP • BW',x,282);
+  }
+  add(body,new T.CylinderGeometry(1.072,1.072,2.79,48,1,true,-Math.PI/2),
+    standard(0xffffff,{map,roughness:.38}),v(0,1.91,0));
+  // Face camera at the default viewing angle regardless of lead orientation.
+  body.rotation.y=-parent.rotation.y;
+  const [gauge,g]=canvasMap(192,192);
+  const dial=face(body,v(0,3.507,0),1.25,1.25,gauge);
+  // Keep the pedagogical readout legible over the animated copper clip.
+  dial.material.transparent=true;dial.renderOrder=7;
+  let last;
+  return {material:paint,path,center:v(0,top-.5,0),
+    set(branch,state){
+      const charge=state?.voltage;
+      const next=charge==null?'':charge.toFixed(2);
+      if(last===next)return;
+      last=next;
+      g.fillStyle='#b6c3c7';g.fillRect(0,0,192,192);
+      g.lineWidth=11;g.strokeStyle='#7b9098';g.beginPath();g.arc(96,96,87,0,2*Math.PI);g.stroke();
+      if(next){
+        g.strokeStyle=Math.abs(charge)>part.rating?'#ac230d':'#037572';
+        g.beginPath();g.arc(96,96,87,-Math.PI/2,2*Math.PI*(Math.min(1,Math.abs(charge)/part.rating)-.25));g.stroke();
+      }
+      g.textAlign='center';g.fillStyle='#142c42';g.font='bold 60px sans-serif';
+      g.fillText(next||'NP',96,111,152);
+      if(next){g.font='bold 31px sans-serif';g.fillText('V',96,154)}
+      gauge.needsUpdate=true;
+    }};
+}
+
+function motor(parent,part,gap,lift) {
+  const base=.65+lift, can=new T.Group();parent.add(can);can.position.y=base;
+  const steel=standard(0xadb8c3,{metalness:.73,roughness:.34});
+  const brass=standard(0xd69c47,metal),blackMat=standard(0x1d2835);
+  const path=radialLeads(parent,gap,.86,base,brass);
+  for(const d of [-1,1])box(can,v(.86*d,.03,0),.33,.26,.33,brass,.04);
+  cyl(can,v(0,.23,0),1.43,.45,blackMat);
+  lathe(can,v(0,0,0),[[1.33,.16],[1.48,.19],[1.54,.29],[1.54,.45],[1.49,.50],
+    [1.49,.57],[1.54,.61],[1.54,2.54],[1.5,2.67],[1.4,2.74],[.5,2.74]],steel);
+  const copper=standard(0xb36636,metal);
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3;
+    const slot=new T.Group();can.add(slot);slot.rotation.y=a;
+    box(slot,v(0,2.746,1.06),.38,.027,.49,blackMat,.01);
+    for(const dx of [-.09,.09])box(slot,v(dx,2.761,1.07),.045,.01,.33,copper);
+    box(slot,v(.0,1.21,1.533),.34,.87,.025,blackMat,.008);
+  }
+  cyl(can,v(0,2.774,0),.54,.111,steel,.49);
+  cyl(can,v(0,2.851,0),.354,.095,brass);
+  const rotor=new T.Group();can.add(rotor);
+  cyl(rotor,v(0,3.39,0),.153,1.03,steel);
+  cyl(rotor,v(0,3.42,0),.506,.489,standard(0x105960),.4);
+  const bladeMat=standard(0x14a39c,{roughness:.37,side:T.DoubleSide});
+  const cream=standard(0xf5d474);
+  const bladeShape=new T.Shape();
+  bladeShape.moveTo(.28,-.16);
+  bladeShape.bezierCurveTo(.92,-.6,1.91,-.74,2.46,-.29);
+  bladeShape.bezierCurveTo(2.65,-.14,2.65,.52,2.31,.57);
+  bladeShape.bezierCurveTo(1.39,.72,.98,.13,.28,.18);bladeShape.closePath();
+  const geo=new T.ExtrudeGeometry(bladeShape,{depth:.066,bevelSize:.024,bevelThickness:.022,bevelSegments:2,curveSegments:10});
+  geo.rotateX(-Math.PI/2);geo.rotateX(.245);
+  for(let i=0;i<3;i++){
+    const arm=new T.Group();rotor.add(arm);arm.rotation.y=i*2*Math.PI/3;
+    add(arm,geo,bladeMat,v(0,3.4,0));
+    if(!i)box(arm,v(2.22,3.48,.023),.23,.051,.90,cream,.021).rotation.x=.245;
+  }
+  cyl(rotor,v(0,3.704,0),.319,.103,steel,.27);
+  box(rotor,v(0,3.76,0),.484,.018,.1,blackMat);
+  // Moving geometry doesn't cast a stale baked shadow. Its ambient shadow
+  // is the swept-disc approximation in the board's contact layer.
+  rotor.traverse(m=>m.userData.noShadow=true);
+  let rpm=0, phase=0, lastT=0, simTime=-1, speed=1, frozen=false, contact;
+  return {path,material:steel,center:v(0,base+2.42,0),
+    set(branch,state,frame){
+      rpm=state?.rpm||0;
+      const time=frame.time||0;
+      speed=frame.speed??1;
+      const hit=frame.collisions?.find(x=>x.blocked?.includes(part.id))?.point;
+      // Freeze the leading edge next to the obstacle in a jammed assembly.
+      contact=hit?-Math.atan2(hit[2]-parent.position.z,hit[0]-parent.position.x)-parent.rotation.y-.48:null;
+      frozen=frame.paused||part.stalled||!rpm||contact!=null;
+      if(time<simTime||simTime<0)phase=state?.angle||0;
+      simTime=time;
+    },
+    turn(t,reduced){
+      // Cap the apparent blade frequency to avoid stroboscopic reversal.
+      const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
+      if(!frozen&&!reduced)phase+=dt*T.MathUtils.clamp(rpm*speed*Math.PI/30,-11,11);
+      rotor.rotation.y=contact??(reduced?0:phase);
+      return !frozen&&!reduced;
+    }};
+}
+
+// Thermal colours and the brief failure plume are annotations. No optical
+// radiation, smoke production or fire propagation is inferred from °C.
+function faultEffects(span,center) {
+  const patch=halo(span,v(center.x,.041,center.z),3.1,0x352417,true);
+  const glow=halo(span,center,2.55,0xff6408);
+  const [map,c]=canvasMap(128,128);
+  // Soft overlapping eddies, deterministic so pausing never changes the image.
+  for(let i=0;i<23;i++){
+    const x=64+Math.sin(i*4.53)*29,y=64+Math.cos(i*5.32)*29;
+    const field=c.createRadialGradient(x,y,0,x,y,32);
+    field.addColorStop(0,'#ffffff80');field.addColorStop(1,'#ffffff00');
+    c.fillStyle=field;c.fillRect(0,0,128,128);
+  }
+  const wisps=Array.from({length:8},(_,i)=>{
+    const smoke=effect(new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,
+      color:i%3===0?0x46433e:0x827e76})));
+    smoke.visible=false;smoke.renderOrder=1;span.add(smoke);
+    return smoke;
+  });
+  return (age,heat,burned,still)=>{
+    const active=burned&&!still&&age>=0&&age<3.4;
+    patch.visible=burned||heat>.02;
+    patch.material.opacity=burned?.78:heat*.31;
+    glow.visible=heat>.02||(active&&age<.22);
+    glow.material.opacity=active&&age<.22?1-age/.22:heat*(burned?.17:.46);
+    wisps.forEach((s,i)=>{
+      const f=(age-.164*i)/2.21;
+      s.visible=active&&f>=0&&f<1;
+      if(!s.visible)return;
+      const theta=f*7+i*.45;
+      s.position.copy(center);
+      s.position.x+=f*.91+Math.sin(theta)*.36;
+      s.position.y+=.43+f*4.71;
+      s.position.z+=Math.sin(theta+3.6)*.39;
+      s.scale.setScalar(.74+f*2.61);
+      s.material.rotation=theta*.72;
+      s.material.opacity=.81*Math.sqrt(1-f);
+    });
+    return active;
   };
 }
 
@@ -389,12 +557,14 @@ function meter(parent,part,a,b,index,lift) {
 export function makePart(part,A,B,{height=0,meterIndex=0}={}) {
   const object=new T.Group();
   const isMeter=part.kind==='voltmeter'||part.kind==='ammeter'||part.kind==='ohm';
-  const center=A.clone().lerp(B,.5), gap=A.distanceTo(B);
+  const midpoint=A.clone().lerp(B,.5), gap=A.distanceTo(B);
   const span=new T.Group();object.add(span);
-  span.position.copy(center);
+  span.position.copy(midpoint);
   span.rotation.y=-Math.atan2(B.z-A.z,B.x-A.x);
   let model;
   switch(part.kind) {
+    case 'capacitor': model=capacitor(span,part,gap,height);break;
+    case 'motor': model=motor(span,part,gap,height);break;
     case 'wire': model=jumper(span,part,gap,height);break;
     case 'led': case 'green': model=led(span,part.kind==='green',gap,height);break;
     case 'resistor': case 'diode': case 'zener': model=axial(span,part,gap,height);break;
@@ -403,28 +573,67 @@ export function makePart(part,A,B,{height=0,meterIndex=0}={}) {
     default: throw new RangeError('Unsupported part: '+part.kind);
   }
   span.updateMatrix();
-  const path=curve(isMeter?model.path:model.path.map(p=>p.applyMatrix4(span.matrix)));
+  const center=model.center??(isMeter?A:model.path[Math.floor(model.path.length/2)]);
+  const target=isMeter?center.clone():center.clone().applyMatrix4(span.matrix);
+  const points=isMeter?model.path:model.path.map(p=>p.clone().applyMatrix4(span.matrix));
+  const path=curve(points);
+  // Charge accumulates on opposite plates. Show conventional current on
+  // the two leads only; no conduction particles cross the dielectric.
+  const paths=part.kind==='capacitor'
+    ?[curve(points.slice(0,points.length/2)),curve(points.slice(points.length/2))]
+    :[path];
   const rings=[A,B].map(p=>{
     const m=effect(add(object,new T.RingGeometry(.266,.39,28),new T.MeshBasicMaterial({color:0xf58714}),p.clone().add(v(0,.045,0))));
     m.rotation.x=-Math.PI/2;
     return m;
   });
-  let hot=false,selected=false;
   const mat=model.material;
-  function update(branch,issues,running,active){
-    model.set?.(running?branch:null);
+  let hot=false,selected=false,heat=0,burned=false,fx,damage,age=Infinity,paused=false,prevT=0;
+  function char(on){
+    if(!damage){
+      damage=new Map();
+      span.traverse(m=>{
+        if(!m.isMesh||!m.material.isMeshStandardMaterial||damage.has(m.material))return;
+        const material=m.material;
+        // Leave plated leads and blade tips legible after a failure.
+        if(material.metalness>.65&&material!==mat)return;
+        damage.set(material,{color:material.color.clone(),roughness:material.roughness,metalness:material.metalness});
+      });
+    }
+    for(const [material,original] of damage){
+      material.color.copy(original.color);
+      if(on)material.color.lerp(new T.Color(0x231916),.982);
+      material.roughness=on?.89:original.roughness;
+      material.metalness=on?.04:original.metalness;
+    }
+  }
+  function update(branch,issues,running,active,state,frame={}){
+    paused=!!frame.paused;
+    if(burned!==!!state?.burned){
+      burned=!!state?.burned;
+      age=burned?0:Infinity;
+      char(burned);
+    }
+    const threshold=part.kind==='resistor'?180:part.kind==='motor'?130:part.kind==='diode'||part.kind==='zener'?160:125;
+    heat=T.MathUtils.clamp(((state?.temp||25)-55)/(threshold-55),0,1);
+    if((heat>0||burned)&&!fx)fx=faultEffects(span,center);
+    model.set?.(running&&!burned?branch:null,state,frame);
     selected=!!active;
     rings.forEach(r=>r.visible=selected);
-    hot=running && (issues||[]).some(issue=>issue.level==='danger');
-    animate(0,true);
+    hot=!burned&&running && (issues||[]).some(issue=>issue.level==='danger');
   }
   function animate(t,reduced) {
+    const dt=Math.min(.1,Math.max(0,t-prevT));prevT=t;
+    age+=dt;
+    const turning=model.turn?.(t,reduced);
+    const plume=fx?.(age,heat,burned,reduced);
     if(mat) {
-      mat.emissive.setHex(hot?0xff3106:0xe68927);
-      mat.emissiveIntensity=hot ? (reduced?.45:.4+.29*Math.sin(t*6.28)) : selected?.18:0;
+      mat.emissive.setHex(hot||heat>0?0xff3106:0xe68927);
+      const level=hot?(reduced||paused?.36:.33+.16*Math.sin(t*6.28)):selected?.14:0;
+      mat.emissiveIntensity=burned?heat*.054:level+heat*.46;
     }
-    return hot && !reduced;
+    return !reduced&&(plume||(!paused&&(hot||turning)));
   }
   update(null,[],false,false);
-  return {object,path,update,animate};
+  return {object,path,paths,target,update,animate};
 }

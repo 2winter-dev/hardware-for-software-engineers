@@ -17,13 +17,36 @@ function between(x, lo, hi) {
   return Number.isFinite(x) && x >= lo && x <= hi;
 }
 
-function device(part) {
+// Generic motor, not a datasheet fit. Units Ω, H, V·s/rad (= N·m/A),
+// kg·m². The clamp is an explicit simulation boundary, not a physical TVS.
+export const MOTOR = Object.freeze({R:8, L:.004, K:.01, J:2e-6, clamp:24});
+export const ESR = .2;
+export const damping = part => (1 + .2*(part.load ?? 0))*1e-6;
+
+function device(part, history, h) {
   const {id, kind, value, watts, closed} = part;
   const a = net(part.a), b = net(part.b);
   if (!a || !b) throw Error('孔位无效，请用 a1 到 j17，或电源轨 p1 到 p17、n1 到 n17。');
   if (typeof id !== 'string' || !id.trim()) throw Error('每个元件都要有独立的编号。');
   const e = {id, kind, a, b, part};
+  if (history?.burned) return {...e, g:0, failed:true};
   switch (kind) {
+    case 'capacitor':
+      if (!between(value,1,10000) || !between(part.rating ?? 16,1,100))
+        throw Error(id+' 的电容值或耐压不在范围内。');
+      // Backward Euler: v(t+h) = vC(t) + (ESR + h/C) i(t+h).
+      return {...e, g:h ? 1/(ESR + h/(value*1e-6)) : 0, emf:history?.voltage ?? 0};
+    case 'motor': {
+      if (!between(part.load ?? 0,0,100) || (part.stalled != null && typeof part.stalled!=='boolean'))
+        throw Error(id+' 的负载或堵转设置无效。');
+      const {R,L,K,J} = MOTOR;
+      // Eliminate omega(t+h) from the coupled winding + shaft equations.
+      // h absent gives a stationary DC operating point, not the winding R.
+      const inertia = h ? J/h : 0, inductive = h ? L/h : 0;
+      const mechanical = part.stalled ? 0 : K/(inertia+damping(part));
+      const emf = mechanical*inertia*(history?.omega ?? 0) - inductive*(history?.current ?? 0);
+      return {...e, g:1/(R+inductive+mechanical*K), emf, clamp:h ? MOTOR.clamp : 0};
+    }
     case 'resistor':
       if (!between(value, 1, 1e7)) throw Error(id + ' 的电阻值应在 1 Ω 至 10 MΩ 之间。');
       if (watts != null && !(Number.isFinite(watts) && watts > 0)) throw Error(id + ' 的额定功率必须为正数。');
@@ -72,14 +95,15 @@ function path(start, end, links) {
 }
 
 function current(e, v) {
-  let i = e.g * v;
+  let i = e.g * (v-(e.emf??0));
+  if (e.clamp && Math.abs(v)>e.clamp) i += v-Math.sign(v)*e.clamp;
   if (v > e.knee) i += (v - e.knee) * e.slope;
   if (v < -e.reverse) i += (v + e.reverse) / 5;
   return i;
 }
 
 function slope(e, v) {
-  return e.g + (v > e.knee ? e.slope : 0) + (v < -e.reverse ? 1 / 5 : 0);
+  return e.g + (e.clamp && Math.abs(v)>e.clamp ? 1 : 0) + (v > e.knee ? e.slope : 0) + (v < -e.reverse ? 1 / 5 : 0);
 }
 
 // Eliminate each node via a star-mesh transform on the positive conductances
@@ -123,6 +147,10 @@ function operatingPoint(edges, n, volts, cc, guess) {
       rhs[w] += i;
       g[Math.min(u, w)][Math.max(u, w)] += slope(e, v);
     }
+    // A floating group tied only by leakage can accumulate sub-pA
+    // cancellation noise. Allow residual convergence as well as voltage
+    // convergence. The final KCL check still applies to every branch.
+    if (step>=6 && rhs.every((i,k)=>k===n-1 || Math.abs(i)<1e-12)) return x;
     const d = reduce(g, rhs);
     if (d.every(v => Math.abs(v) <= 1e-12)) return x;
     function derivative(t) {
@@ -195,7 +223,7 @@ function seriesShunt(meter, loads, wires, endpoints) {
   }
 }
 
-function inspect(parts, positive, negative, limited, voltage, branches) {
+function inspect(parts, positive, negative, limited, voltage, branches, powered) {
   const issues = [];
   const unreliable = new Set();
   const add = (level, code, ids, message) => issues.push({level, code, ids, message});
@@ -209,7 +237,7 @@ function inspect(parts, positive, negative, limited, voltage, branches) {
   const connected = reachable(endpoints, loads);
   const shorted = fromP.has(negative);
   const shortIds = new Set();
-  if (shorted) {
+  if (powered && shorted) {
     // Mark low-impedance paths in the direction of current, excluding stubs.
     const route = conductingRoutes(links,branches,positive,negative);
     for (const e of route.length ? route : path(positive,negative,links)) shortIds.add(e.id);
@@ -217,15 +245,15 @@ function inspect(parts, positive, negative, limited, voltage, branches) {
   }
   if (limited) add('warn','limited',[],'电源已进入恒流区，端电压随负载降低。先检查接线，再核对各支路电流。');
   const floating = parts.filter(e => !grounded.has(e.a) || !grounded.has(e.b));
-  if (floating.length) add('warn','floating',floating.map(e => e.id),'有引脚所在的网络没有接到任何电源端，无法确定对地电压。');
-  if (!reachable([positive], loads).has(negative)) {
+  if (powered && floating.length) add('warn','floating',floating.map(e => e.id),'有引脚所在的网络没有接到任何电源端，无法确定对地电压。');
+  if (powered && !reachable([positive], loads).has(negative)) {
     const ends = new Map();
     for (const e of loads) for (const [u,h] of [[e.a,e.part.a],[e.b,e.part.b]]) {
       if (connected.has(u) && !endpoints.includes(u))
         ends.set(u,ends.has(u) ? null : {id:e.id,hole:h});
     }
     const gaps = [...ends.values()].filter(Boolean);
-    const off = parts.filter(e => !e.g).map(e => e.id);
+    const off = parts.filter(e => e.kind==='switch' && !e.g).map(e => e.id);
     const hint = off.length ? '检查断开的开关。' : gaps.length ?
       '先看只有一只脚接入的孔组，' + gaps.map(g => g.hole).join('、') + '。' :
       '检查接线、列号和中间沟槽。';
@@ -258,11 +286,15 @@ function inspect(parts, positive, negative, limited, voltage, branches) {
       add('warn','bypass',[id],id + ' 两端接在同一片金属夹或同一条电源轨上，没有压差。');
       continue;
     }
+    if (e.failed) continue;
     if (kind === 'voltmeter') {
       // Remove just this meter, not every instrument. Two meters connected
       // in series across the rails are themselves a valid voltage divider.
       const reference = reachable(endpoints,conductors.filter(other => other !== e));
-      if (!reference.has(a) || !reference.has(b)) {
+      // A differential measurement on a floating capacitor/motor loop
+      // remains valid when there is a return path even without earth.
+      if ((!reference.has(a) || !reference.has(b)) && !(v!=null &&
+          reachable([a],conductors.filter(other => other !== e)).has(b))) {
         branches[id].v = null;
         for (const n of grounded) if (!reference.has(n)) unreliable.add(n);
         if (grounded.has(a) && grounded.has(b))
@@ -293,7 +325,7 @@ function inspect(parts, positive, negative, limited, voltage, branches) {
       add('info','breakdown',[id],id + ' 进入反向稳压区。稳压管允许在额定范围内这样工作，还要检查耗散功率。');
     const direct = !shorted && fromP.has(a) && fromN.has(b);
     const directZener = !shorted && e.reverse && fromN.has(a) && fromP.has(b) && v < -e.reverse;
-    if ((direct && (e.light || v > e.knee)) || directZener || unprotected.has(id))
+    if (powered && ((direct && (e.light || v > e.knee)) || directZener || unprotected.has(id)))
       add('warn','ballast',[id],id + ' 的支路没有串联限流电阻，电流取决于电源限流、接触电阻和器件特性。');
     if (!e.light) continue;
     if (v < -5 - 1e-10) add('danger','reverse',[id],id + ' 反向电压超过演示上限 5 V，有击穿风险。这里只算越限前的反压，未模拟损坏后的电流。');
@@ -310,50 +342,80 @@ function inspect(parts, positive, negative, limited, voltage, branches) {
   return {issues, unreliableNodes:[...unreliable]};
 }
 
-export function solve({volts, limit, parts, positive = 'P', negative = 'N'} = {}) {
+export function solve(circuit={}) {
+  return solveNetwork(circuit);
+}
+
+// For the time solver only: history is the previous state keyed by ID.
+// Coalesce each floating island's LOCAL origin with the solver's reference
+// index for elimination. Never expose its artificial common-mode voltage.
+export function solveNetwork({volts, limit, parts, positive = 'P', negative = 'N', powered=true},
+                             history=null, h=0, diagnose=true) {
   try {
     if (!between(volts, 0, 12) || !between(limit, 1e-6, 1)) throw Error('请检查电压与限流设置，计算单位是 V 和 A。');
     if (!RAILS.includes(positive) || !RAILS.includes(negative) || positive === negative)
       throw Error('需要两个不同的有效电源节点。');
     if (!Array.isArray(parts)) throw Error('缺少元件表。');
-    const devices = parts.map(device);
+    const devices = parts.map(p=>device(p,history?.[p.id],h));
     if (new Set(devices.map(e=>e.id)).size !== devices.length) throw Error('元件编号重复。');
     const live = devices.filter(e => e.g && e.a !== e.b);
-    const nodesInUse = reachable([positive,negative], live);
-    nodesInUse.delete(negative);
-    const names = [...nodesInUse, negative];
-    const edges = live.filter(e => nodesInUse.has(e.a) || nodesInUse.has(e.b));
-    for (const e of edges) {
-      e.u = names.indexOf(e.a);
-      e.w = names.indexOf(e.b);
+    const main = powered ? reachable([positive,negative], live) : new Set();
+    const group = new Map([...main].map(k=>[k,negative]));
+    if (h) {
+      for (const e of live) {
+        if (group.has(e.a)) continue;
+        for (const k of reachable([e.a],live)) group.set(k,e.a);
+      }
     }
-    const n = names.length;
+    const index = new Map();
+    let n=1; // For an isolated supply, index zero is an unused 0 V source.
+    for (const [k,ref] of group) {
+      if (k===ref) continue;
+      index.set(k, powered && k===positive ? 0 : n++);
+    }
+    for (const ref of group.values()) index.set(ref,n);
+    n++;
+    const edges = live.filter(e => index.has(e.a));
+    for (const e of edges) {
+      e.u = index.get(e.a);
+      e.w = index.get(e.b);
+    }
+    if (!powered) volts=0;
     let x = operatingPoint(edges, n, volts);
-    const limited = (volts - x[0]) / SOURCE_R > limit + 1e-11;
-    if (limited) x = operatingPoint(edges, n, volts, limit, x);
-    const nodes = Object.fromEntries(RAILS.map(name => [name, null]));
-    names.forEach((name,k) => nodes[name] = x[k]);
+    const requested = (volts - x[0]) / SOURCE_R;
+    const limited = requested > limit + 1e-11;
+    // A single-quadrant supply cannot sink stored energy. Leave its rails
+    // open when an external network holds them above the requested voltage.
+    const backfeed = h>0 && requested < -1e-10;
+    if (limited || backfeed) x = operatingPoint(edges, n, volts, limited ? limit : 0, x);
+    const nodes = Object.fromEntries(RAILS.map(name => [name, main.has(name) ? x[index.get(name)] : null]));
     const branches = Object.create(null);
     const kcl = new Float64Array(n);
     for (const e of devices) {
-      const v = e.a === e.b ? 0 : nodes[e.a] == null || nodes[e.b] == null ? null : nodes[e.a] - nodes[e.b];
-      const i = v == null ? 0 : current(e, v);
-      branches[e.id] = {v,i,p:v == null ? 0 : v*i};
+      const same = group.has(e.a) && group.get(e.a)===group.get(e.b);
+      const v = e.a===e.b ? 0 : same ? x[index.get(e.a)]-x[index.get(e.b)] : null;
+      const i = v==null ? 0 : current(e,v);
+      const branch = branches[e.id] = {v,i,p:v==null ? 0 : v*i};
+      if (e.clamp) {
+        branch.winding = e.g*((v??0)-e.emf);
+        branch.clamped = Math.abs(v)>e.clamp;
+      }
       if (e.u != null) {
         kcl[e.u] += i;
         kcl[e.w] -= i;
       }
     }
-    // Measure at the reference terminal to avoid subtracting two nearly
-    // identical potentials at the high end of a wire carrying a few nA.
-    const voltage = x[0], amps = limited ? limit : -kcl[n-1];
+    const voltage = powered ? x[0] : null;
+    const amps = backfeed || !powered ? 0 : limited ? limit : Math.max(0,-kcl[n-1]);
     kcl[0] -= amps;
     kcl[n-1] += amps;
-    const residual = Math.max(...kcl.map(Math.abs), Math.abs(amps - Math.min(limit,(volts-voltage)/SOURCE_R)));
-    if (!(residual < 1e-9) || amps < -1e-10 || x.some(v => v < -1e-7 || v > volts + 1e-7))
+    const expected = Math.min(limit,(volts-x[0])/SOURCE_R);
+    const residual = Math.max(...kcl.map(Math.abs),Math.abs(amps-(h ? Math.max(0,expected) : expected)));
+    if (!(residual < 1e-9) || x.some(v => !Number.isFinite(v) || (h ? Math.abs(v)>1e3 : v < -1e-7 || v > volts + 1e-7)))
       throw Error('电压或电流未通过节点平衡检查，当前没有可信读数。');
-    const {issues,unreliableNodes} = inspect(devices,positive,negative,limited,voltage,branches);
-    return {ok:true,voltage,current:Math.max(0,amps),limited,nodes,unreliableNodes,branches,issues,residual};
+    const report = diagnose ? inspect(devices,positive,negative,limited,voltage,branches,powered)
+                            : {issues:[],unreliableNodes:[]};
+    return {ok:true,voltage,current:amps,limited,backfeed,nodes,branches,...report,residual};
   } catch (error) {
     return {ok:false,error:error.message};
   }

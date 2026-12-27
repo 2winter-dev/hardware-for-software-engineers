@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.7.0 · 2026-12-27
+
+- [给电容充电](https://bichonworks.2winter.com/lab?demo=rc)。按一次「+1 s」，再断开 S1、合上 S2。观察电流什么时候变成负数，试试只断开 S1 会怎么样。
+- [看电阻升温和烧断](https://bichonworks.2winter.com/lab?demo=burn)。切断输出可以观察冷却，烧断后重新接通也不会恢复。失效时间只适用于本书的教学参数。
+- [让电机转起来](https://bichonworks.2winter.com/lab?demo=motor)，再试[扇叶被电容挡住的接法](https://bichonworks.2winter.com/lab?demo=jam)。外壳重叠会阻止运行。扇叶受阻会让电机堵转，绕组随之发热。
+- 实验室增加慢放、暂停、单步和两条时间曲线。暂停后可以拖动查看历史样本，或者把读数导出为 CSV。第 2、4、8 章和[实验教程](https://bichonworks.2winter.com/lab#lab-5)补上了操作步骤和计算方法。离线版也能用。
+
 ## v0.6.0 · 2026-12-27
 
 - 新增[3D 电路实验室](https://bichonworks.2winter.com/lab)。从一盏灯开始，或在[空白面包板](https://bichonworks.2winter.com/lab?demo=empty)上自己接线。可以旋转、俯视、按孔号放元件，接错了也能撤销。想下次接着做，记得先导出接线。

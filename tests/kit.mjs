@@ -11,7 +11,7 @@ const run=c=>{
   return r;
 };
 const expected={
-  lamp:[],divider:[],parallel:[],open:['open'],short:['short','limited'],
+  lamp:[],rc:['open'],motor:[],jam:[],burn:['overload'],divider:[],parallel:[],open:['open'],short:['short','limited'],
   meter:['short','meter','limited'],heat:['overload'],reverse:['reverse','blocked'],
   zener:['breakdown'],bridge:[],empty:['open']
 };
@@ -80,6 +80,15 @@ const invalid=[
 for(const change of invalid){
   const c=preset('lamp');change(c);assert.throws(()=>validate(c));
 }
+for(const [name,bad] of [
+  ['rc',{value:0}],['rc',{value:1.5}],['rc',{value:10001}],['rc',{rating:125}],
+  ['motor',{load:101}],['motor',{stalled:'false'}],['motor',{load:-1}]]){
+  const c=preset(name);
+  Object.assign(c.parts.find(p=>['capacitor','motor'].includes(p.kind)),bad);
+  assert.throws(()=>validate(c));
+}
+close(resistance([makePart([],'motor','a1','f1')],'b1','g1').value,8);
+assert.equal(resistance([makePart([],'capacitor','a1','f1')],'b1','g1').value,Infinity);
 const clean=preset('lamp');clean.parts[0].label='ignored';clean.reading=999;
 assert.deepEqual(validate(clean),preset('lamp'));
 console.log('PASS lab · '+points+' sweep samples · presets, H-bridge, meter limits, import and occupancy');

@@ -31,7 +31,20 @@
 
 再打开[两只电阻分压](https://bichonworks.2winter.com/lab?demo=divider)。两只电阻都是 1 MΩ，按说应该平分 5 V，表上却只有 2.38 V。记下读数，拆下 V1，重新运行。看 R2 的压降变了多少。原来表笔接上去，电路里也多了一条路。
 
-想自己搭就从[空板](https://bichonworks.2winter.com/lab?demo=empty)开始。照着[孔位表](https://bichonworks.2winter.com/lab#lab-2)搭好，导出接线，下一次还能接着改。想练习排错，试试[找短路线](https://bichonworks.2winter.com/lab?demo=short)或[让 H 桥换向](https://bichonworks.2winter.com/lab?demo=bridge)。故障只在网页里试。实验室算的是[低压直流稳态](https://bichonworks.2winter.com/lab#lab-4)，不能用来判断实物能否安全上电。
+想自己搭就从[空板](https://bichonworks.2winter.com/lab?demo=empty)开始。照着[孔位表](https://bichonworks.2winter.com/lab#lab-2)搭好，导出接线，下一次还能接着改。想练习排错，试试[找短路线](https://bichonworks.2winter.com/lab?demo=short)或[让 H 桥换向](https://bichonworks.2winter.com/lab?demo=bridge)。故障只在网页里试。
+
+## 切断电源，什么还在动？
+
+打开[电机起动实验](https://bichonworks.2winter.com/lab?demo=motor)，点一次「+1 s」。记下转速，点「切断输出」，再走一秒。电源上的电流已经是零了，扇叶怎么还没停？
+
+[![电机起动一秒后转速约 4400 rpm，蓝线是转速，橙线是支路电流](docs/screenshots/motor.png)](https://bichonworks.2winter.com/lab?demo=motor)
+
+再试试[扇叶旁边多了一只电容](https://bichonworks.2winter.com/lab?demo=jam)的接法。按同样的步骤，电机这回转不起来，电流却大了十几倍。照着[换孔表](https://bichonworks.2winter.com/lab#lab-7)把电容挪开一列，再运行一次。接线关系没变，电机却能转了。
+
+- 想看电压怎么慢慢降下来？[给电容充放电](https://bichonworks.2winter.com/lab?demo=rc)，看着表笔，试试只断开充电开关。
+- 想知道超功率会怎样？[观察电阻发热和烧断](https://bichonworks.2winter.com/lab?demo=burn)，再换只额定功率更大的电阻。点「暂停」可以拖动曲线查读数，也能导出 CSV。
+
+实验室按[教学参数](https://bichonworks.2winter.com/lab#lab-6)估算温升和失效，用简化的外形检查碰撞。实际器件能承受多大电流、能否安全安装，还得查规格书、核对尺寸和实测。
 
 ## 电路图里的一个点，在桌上长什么样？
 
@@ -122,4 +135,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.6.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.7.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

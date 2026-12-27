@@ -2,6 +2,7 @@
 // Node voltages and signed currents come from the same solver as the reader.
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {placement} from './clearance.mjs';
 import {makePart} from './bench-parts.js';
 
 const V=T.Vector3, cols=17, width=19.45, depth=15.68, floor=-1.7;
@@ -200,32 +201,6 @@ function addBoard(root) {
   sockets(root);
 }
 
-// Reserve higher lanes where leads overlap in plan. This is a drawing aid,
-// not a mechanical clearance guarantee or an instruction to connect crossings.
-function assembly(parts) {
-  const levels=[];
-  let meterIndex=0;
-  const priority=p=>(p.kind.endsWith('meter')||p.kind==='ohm')?2:p.kind==='wire'?1:0;
-  const crosses=(a,b,c,d)=>{
-    const side=(p,q,r)=>(q.x-p.x)*(r.z-p.z)-(q.z-p.z)*(r.x-p.x);
-    const overlaps=k=>Math.min(a[k],b[k])<=Math.max(c[k],d[k])&&Math.min(c[k],d[k])<=Math.max(a[k],b[k]);
-    return overlaps('x')&&overlaps('z')&&side(a,b,c)*side(a,b,d)<=0&&side(c,d,a)*side(c,d,b)<=0;
-  };
-  for (const part of [...parts].sort((a,b)=>priority(a)-priority(b))) {
-    const a=holes.get(part.a).pos,b=holes.get(part.b).pos;
-    const probe=priority(part)===2;
-    let height=0;
-    if(!probe) for (const lower of levels) {
-      if (crosses(a,b,lower.a,lower.b)) {
-        const lift=['led','green'].includes(lower.part.kind)?2.1:lower.part.kind==='wire' ? .5:1.03;
-        height=Math.min(4.8,Math.max(height,lower.height+lift));
-      }
-    }
-    levels.push({part,a,b,height,meterIndex:probe?meterIndex++:-1});
-  }
-  return levels;
-}
-
 // Soft occlusion around the feet and under the low parts supplements the
 // directional shadow. Nothing here is used to infer electrical connectivity.
 function contactLayer(scene) {
@@ -250,7 +225,8 @@ function contactLayer(scene) {
       c.save();c.translate((a.x+b.x)/2,(a.z+b.z)/2);
       c.rotate(Math.atan2(b.z-a.z,b.x-a.x));
       const led=part.kind==='led'||part.kind==='green';
-      c.scale(led?1.49:2.35,led?1.37:part.kind==='switch'?1.31:.94);
+      const radius=part.kind==='motor'?2.63:part.kind==='capacitor'?1.74:0;
+      c.scale(radius||(led?1.49:2.35),radius||(led?1.37:part.kind==='switch'?1.31:.94));
       c.globalAlpha=1/(1+height);
       spot();c.restore();
     }
@@ -285,7 +261,11 @@ function addOverlays(scene) {
     c.beginPath();c.arc(p.x,p.z,.41,0,Math.PI*2);c.stroke();
     c.lineWidth=.096;c.strokeStyle=color;c.stroke();
   }
-  return (state,hover)=>{
+  let previous;
+  return (state,hover,force=false)=>{
+    const key=[state.first,state.selected,state.tool,hover].join('|');
+    if(!force&&key===previous)return;
+    previous=key;
     const a=holes.get(state.first),b=holes.get(hover);
     const pick=state.parts.find(p=>p.id===state.selected);
     c.clearRect(-w/2,-h/2,w,h);
@@ -306,13 +286,24 @@ function addOverlays(scene) {
 
 // At each contact strip, signed currents add along the copper clip. A lamp
 // and a parallel voltmeter, for example, do not draw equal currents.
-function runningEffects(group,models,result,flow) {
+function runningEffects(group,models,result,flow,oldKey) {
+  // A transient step can update every meter without rebuilding the 3D lines.
+  // Keys include each clip segment's direction; branch directions alone are
+  // insufficient at junctions where two currents can cancel.
+  const plan=[];
+  let key=(flow?'1':'0')+result.issues.filter(i=>i.level==='danger'||i.code==='breakdown')
+    .map(i=>i.code+i.ids.join(',')).join(';');
   const links=[],alarms=[];
   const stamps=new Map();
   const hot=new Set(result.issues.filter(i=>i.level==='danger').flatMap(i=>i.ids));
   const signal=0x03b6d3,alert=0xff5722;
   function pulse(path,i,color,clip=false) {
-    if(!flow||Math.abs(i)<1e-7||!path)return;
+    if(!flow)return;
+    const sign=Math.abs(i)<1e-7||!path?0:Math.sign(i);
+    key+=sign===1?'+':sign===0?'0':'-';
+    if(sign)plan.push({path,i,color,clip});
+  }
+  function lineFor({path,i,color,clip}){
     const points=path.getSpacedPoints(Math.max(8,Math.ceil(path.getLength()*7)));
     const line=new T.Line(new T.BufferGeometry().setFromPoints(points),
       new T.LineBasicMaterial({color,opacity:clip ? .74:.42,transparent:true,depthWrite:false,depthTest:false}));
@@ -327,19 +318,19 @@ function runningEffects(group,models,result,flow) {
   }
   for (const {part:p,model} of models.values()) {
     const branch=result.branches[p.id],i=branch?.i??0;
-    if(p.kind!=='voltmeter')pulse(model.path,i,hot.has(p.id)?alert:0x0defee);
+    if(p.kind!=='voltmeter')for(const path of model.paths)pulse(path,i,hot.has(p.id)?alert:0x0defee);
     stamp(p.a,i);stamp(p.b,-i);
     const issue=result.issues.find(x=>x.ids.includes(p.id)&&
        (x.level==='danger'||x.code==='breakdown'||x.code==='reverse'));
-    if(issue){
+    if(issue)alarms.push({issue,model});
+  }
+  function alarmFor({issue,model}){
       const calm=issue.code==='breakdown'&&issue.level!=='danger';
       const ring=mesh(group,new T.RingGeometry(.86,1,48),
         new T.MeshBasicMaterial({color:calm?0x038ac2:0xeb431c,side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false}));
-      if(model.path&&!p.kind.endsWith('meter'))ring.position.copy(model.path.getPointAt(.5));
-      else ring.position.copy(holes.get(p.a).pos);
+      ring.position.copy(model.target);
       ring.rotation.x=-Math.PI/2;ring.renderOrder=6;
-      alarms.push(ring);
-    }
+      return ring;
   }
   for(const [net,list] of stamps){
     const rail=net==='P'||net==='N';
@@ -354,8 +345,12 @@ function runningEffects(group,models,result,flow) {
       pulse(new T.LineCurve3(a,b),current,signal,true);
     }
   }
+  if(key===oldKey)return null;
+  disposeGroup(group);
+  plan.forEach(lineFor);
+  const rings=alarms.map(alarmFor);
   const count=links.reduce((n,l)=>n+l.count,0);
-  if(!count&&!alarms.length)return null;
+  if(!count&&!rings.length)return {key,step:null};
   const dots=new T.InstancedMesh(new T.SphereGeometry(.094,10,7),
     new T.MeshBasicMaterial({depthWrite:false,depthTest:false,transparent:true}),count);
   dots.frustumCulled=false;dots.renderOrder=5;
@@ -368,8 +363,8 @@ function runningEffects(group,models,result,flow) {
     for (const {color,count:n} of links) for(let j=0;j<n;j++)dots.setColorAt(index++,new T.Color(color));
   }
   const matrix=new T.Matrix4(),v=new V();
-  return (seconds,still)=>{
-    for(const ring of alarms){
+  return {key,step:(seconds,still)=>{
+    for(const ring of rings){
       const f=still ? .36:seconds%1;
       ring.scale.setScalar(.46+.8*f);ring.material.opacity=.93-.64*f;
     }
@@ -381,7 +376,27 @@ function runningEffects(group,models,result,flow) {
       dots.setMatrixAt(k,matrix);shadow.setMatrixAt(k++,matrix);
     }
     if(count)dots.instanceMatrix.needsUpdate=shadow.instanceMatrix.needsUpdate=true;
-  };
+  }};
+}
+
+// The contact symbol is projected at the computed 3D overlap, independent
+// of current flow. It stays visible before power is applied.
+function contactsAt(group,collisions){
+  disposeGroup(group);
+  if(!collisions.length)return;
+  const ink=canvas(128,128);
+  ink.fillStyle='#b22d0c';ink.beginPath();ink.arc(64,64,56,0,2*Math.PI);ink.fill();
+  ink.lineWidth=7;ink.strokeStyle='white';ink.stroke();
+  ink.lineWidth=14;ink.lineCap='round';ink.beginPath();
+  ink.moveTo(43,43);ink.lineTo(85,85);ink.moveTo(85,43);ink.lineTo(43,85);ink.stroke();
+  const mat=new T.SpriteMaterial({map:mapOf(ink),transparent:true,depthTest:false,depthWrite:false});
+  for(const {point} of collisions){
+    if(!point)continue;
+    const x=new T.Sprite(mat);
+    x.renderOrder=10;
+    x.position.fromArray(point);x.scale.setScalar(.90);
+    group.add(x);
+  }
 }
 
 function lightScene(world,renderer) {
@@ -424,7 +439,9 @@ export function bench3d(parent,{onHole,onPart,onHover}) {
   scene.background=new T.Color('#23384c');
   addMat(scene);addBoard(scene);
   const overlay=addOverlays(scene),contacts=contactLayer(scene);
-  scene.add(parts,effects);
+  const impacts=new T.Group();
+  scene.add(parts,effects,impacts);
+  let effectKey='',contactKey='',shapeKey='',ordered=[];
 
   let data={tool:'select',parts:[]},flowStep=null,frame=0,disposed=false,visible=true;
   let w=0,h=0,az=.095,el=.53,zoom=1,panX=0,panY=0,hover='',withMeter=false;
@@ -437,10 +454,10 @@ export function bench3d(parent,{onHole,onPart,onHover}) {
     seconds+=Math.min(.1,(now-lastTime)/1000);lastTime=now;
     let moving=false;
     for(const {model} of models.values())moving=model.animate?.(seconds,still)||moving;
-    flowStep?.(seconds,still);
+    flowStep?.(seconds,still||!!data.paused);
     renderer.render(scene,cam);
     lastPaint=now;
-    if(!still&&(moving||flowStep))frame=requestAnimationFrame(animate);
+    if(!still&&(moving||(flowStep&&!data.paused)))frame=requestAnimationFrame(animate);
   }
   function animate(now){
     frame=0;
@@ -603,7 +620,12 @@ export function bench3d(parent,{onHole,onPart,onHover}) {
     const result=data.running&&data.result?.ok?data.result:null;
     const existing=new Set(models.keys());
     let changed=false,hasMeter=false;
-    const ordered=assembly(data.parts);
+    const layout=JSON.stringify(data.parts);
+    if(layout!==shapeKey){
+      shapeKey=layout;
+      ordered=placement(data.parts);
+    }
+    const playback={time:data.physics?.time,speed:data.speed,paused:data.paused,collisions:data.collisions};
     for(const spec of ordered){
       const {part,a,b,height,meterIndex}=spec;
       if(meterIndex===0)hasMeter=true;
@@ -612,7 +634,7 @@ export function bench3d(parent,{onHole,onPart,onHover}) {
       let entry=models.get(part.id);
       if(!entry||entry.signature!==signature){
         if(entry){parts.remove(entry.model.object);disposeGroup(entry.model.object)}
-        const model=makePart(part,a.clone(),b.clone(),{height,meterIndex});
+        const model=makePart(part,new V().copy(a),new V().copy(b),{height,meterIndex});
         model.object.traverse(m=>{
           m.userData.part=part.id;
           if(!m.isMesh||m.userData.noShadow||m.material?.transparent)return;
@@ -628,7 +650,7 @@ export function bench3d(parent,{onHole,onPart,onHover}) {
       // It receives the UI's independent resistance-measurement result.
       const ohms=part.kind==='ohm'&&data.tool==='ohm'&&!data.running&&data.probe;
       const reading=ohms?{v:ohms.value,i:0,p:0}:result?.branches[part.id]??null;
-      entry.model.update(reading,issues,!!result||!!ohms,data.selected===part.id);
+      entry.model.update(reading,issues,!!result||!!ohms,data.selected===part.id,data.physics?.parts?.[part.id],playback);
     }
     for(const id of existing){
       const old=models.get(id).model.object;
@@ -637,9 +659,15 @@ export function bench3d(parent,{onHole,onPart,onHover}) {
     parts.updateMatrixWorld(true);
     if(withMeter!==hasMeter){withMeter=hasMeter;frameCamera()}
     if(changed){contacts(ordered);renderer.shadowMap.needsUpdate=true}
-    disposeGroup(effects);
-    flowStep=result?runningEffects(effects,models,result,state.flow!==false):null;
-    overlay(data,hover);
+    if(result){
+      const next=runningEffects(effects,models,result,state.flow!==false,changed?'':effectKey);
+      if(next){flowStep=next.step;effectKey=next.key}
+    }else if(effectKey){
+      disposeGroup(effects);effectKey='';flowStep=null;
+    }
+    const contactsNow=JSON.stringify(data.collisions||[]);
+    if(contactKey!==contactsNow){contactsAt(impacts,data.collisions||[]);contactKey=contactsNow}
+    overlay(data,hover,changed);
     draw();
   }
   return {update,camera,project,destroy(){

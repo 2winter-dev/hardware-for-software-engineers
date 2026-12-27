@@ -7,6 +7,8 @@ const xy=h=>[48+(Number(h.slice(1))-1)*36, [42,100,130,160,190,220,290,320,350,3
 const glyphs={
   select:'<path d="M9 4l21 12-10 1 5 9-5 2-5-10-7 6z" fill="#edf4fb" stroke="#345683" stroke-width="2"/>',
   wire:'<path d="M3 25v-3m34 3v-3" stroke="#929fac" stroke-width="3"/><path d="M3 22C3 2 37 2 37 22" stroke="#287bdd" stroke-width="5" fill="none"/>',
+  capacitor:'<path d="M14 20v10m12-10v10" stroke="#657988" stroke-width="2"/><rect x="9" y="7" width="22" height="17" rx="3" fill="#247497"/><ellipse cx="20" cy="7" rx="11" ry="4" fill="#c4deea" stroke="#377197"/><path d="M13 13v8" stroke="#79b6ca" stroke-width="2"/>',
+  motor:'<circle cx="20" cy="16" r="12" fill="#afbbc0" stroke="#526572"/><path d="M19 16C-4 28 1 5 20 14C18-6 38 3 22 16C41 29 19 35 19 16" fill="#d87b24"/><circle cx="20" cy="16" r="4" fill="#183757"/>',
   switch:'<rect x="5" y="8" width="30" height="16" rx="3" fill="#929ea6"/><rect x="8" y="11" width="24" height="10" rx="2" fill="#172634"/><rect x="9" y="12" width="12" height="8" rx="1" fill="#607684"/>',
   diode:'<rect x="8" y="9" width="24" height="14" rx="3" fill="#263547"/><path d="M26 9v14" stroke="#d1dbe5" stroke-width="4"/>',
   zener:'<rect x="8" y="9" width="24" height="14" rx="3" fill="#e39854"/><path d="M26 9v14" stroke="#343340" stroke-width="4"/>',
@@ -56,21 +58,24 @@ export function drawFlat(root,state,onHole,onPart,onHover){
     const offset=probe?(x+u>1150?-28:28):0, midX=(x+u)/2+offset,midY=(y+v)/2;
     const issue=result?.issues?.find(f=>f.ids.includes(p.id));
     const reading=result?.branches?.[p.id];
-    const col=issue?.level==='danger'?'#ef4b2f':p.color||'#445b73';
+    const bodyState=state.physics?.parts[p.id];
+    const interference=state.collisions?.some(c=>c.ids.includes(p.id));
+    const col=bodyState?.burned?'#34291e':issue?.level==='danger'?'#ef4b2f':p.color||'#445b73';
     const line=`M${x} ${y} L${midX} ${midY} L${u} ${v}`;
-    const flow=state.flow && reading && Math.abs(reading.i)>=1e-7 && p.kind!=='voltmeter';
+    const flow=state.flow && reading && Math.abs(reading.i)>=1e-7 && !['voltmeter','capacitor'].includes(p.kind);
     const on=(p.kind==='led'||p.kind==='green')&&reading?.i>1e-5;
     const axis=['resistor','switch','diode','zener'].includes(p.kind);
     const angle=axis?Math.atan2(v-y,u-x)*180/Math.PI:0;
-    const ring=issue?.level==='danger'?'#cf3617':issue?.code==='breakdown'?'#1470b4':'';
+    const ring=bodyState?.burned?'#462913':interference?'#dd7e15':bodyState?.temp>80?'#e84623':issue?.level==='danger'?'#cf3617':issue?.code==='breakdown'?'#1470b4':'';
     const img=p.kind==='wire'?'':`<g transform="translate(${midX} ${midY}) rotate(${angle}) translate(-18 -14)"><svg width="36" height="28" x="0" y="0" viewBox="0 0 40 32">${body(p.kind,p.value)}</svg></g>`;
+    const status=bodyState?.burned?'烧毁':p.kind==='motor'&&bodyState?Math.round(bodyState.rpm)+' rpm':p.kind==='switch'?(p.closed?'合':'断'):'';
     return `<g data-part="${p.id}"><path d="${line}" stroke="${p.id===selected?'#ffbd36':'white'}" stroke-width="${p.id===selected?15:10}" fill="none"/>
       <path d="${line}" stroke="${col}" stroke-width="7" stroke-linecap="round" fill="none"/>
       ${flow?`<path d="${line}" stroke="#fff7ac" stroke-width="3" fill="none" stroke-dasharray="5 16" class="dc-pulse" style="animation-direction:${reading.i>0?'normal':'reverse'}"/>`:''}
       ${ring?`<circle cx="${midX}" cy="${midY}" r="22" stroke="${ring}" stroke-width="3" fill="none" class="dc-ring"/>`:''}
       ${on?`<circle cx="${midX}" cy="${midY}" fill="${p.kind==='led'?'#f43e15':'#21cc56'}" opacity=".45" r="24"/>`:''}${img}
       <circle cx="${x}" cy="${y}" fill="${probe?'#df3322':col}" r="6"/><circle cx="${u}" cy="${v}" fill="${probe?'#1b212a':col}" r="6"/>
-      <text x="${midX}" y="${midY-(img?20:8)}" fill="#182f46" stroke="#fff" stroke-width="4" paint-order="stroke">${p.id}${p.kind==='switch'?(p.closed?'合':'断'):''}</text></g>`;
+      <text x="${midX}" y="${midY-(img?20:8)}" fill="#182f46" stroke="#fff" stroke-width="4" paint-order="stroke">${p.id} ${status}</text></g>`;
   }).join('');
   root.innerHTML=`<svg class="dc-flat" viewBox="-1 0 660 510" role="group" aria-label="平面接线板">
     <rect x="0" y="6" width="658" height="498" rx="12" fill="#faf9f4"/>

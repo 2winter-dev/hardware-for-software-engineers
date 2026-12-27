@@ -9,9 +9,11 @@ export const tools = {
   green: ['绿 LED', 'G', '先点阳极长脚，再点阴极。和红灯比较正向压降。'],
   diode: ['硅二极管', 'Q', '先点阳极，再点有色环的阴极。'],
   zener: ['稳压管', 'Z', '先点阳极，再点带环的阴极。反向稳压需要限流。'],
+  capacitor: ['无极性电容','C','两脚没有正负之分。选定容量和耐压后，用时间曲线看它充放电。'],
+  motor: ['直流电机','M','交换两脚可以换向。给扇叶留出空间，单向驱动记得加续流二极管。'],
   voltmeter: ['电压档', 'V', '先点红笔，再点黑笔。并在元件两端，输入电阻 10 MΩ。'],
   ammeter: ['电流档', 'A', '先断开支路，再串入红、黑表笔。切勿跨接电源。'],
-  ohm: ['通断 / Ω', '', '仿真电源已断开。点两个孔测等效电阻，测量时临时移除所有表。']
+  ohm: ['通断 / Ω', '', '仿真电源已断开。点两个孔测等效电阻。其他表已移除，电容按开路、电机按静止绕组计算。']
 };
 export const colors = ['#e34b36','#202b3a','#2786df','#159662','#e6ac25','#9c60d7'];
 export const ratings = [.125,.25,.5,1,2];
@@ -24,6 +26,14 @@ export const MAX_PARTS = 48;
 export const presets = {
   lamp: ['第一盏灯','先运行，再拨动 S1。电压表并在灯的两端。',5,50,
     'wire p2 a2 0;resistor c2 c8 330;led e8 f8;switch h8 h14 1;wire j14 n14 1;voltmeter b8 i8'],
+  rc: ['电容充放电','先让 C1 充电，等到约 5 秒。先断开 S1，再合上 S2，观察电流变号。',5,50,
+    'wire p2 a2 0;switch b2 b5 1;resistor c5 c11 1000;capacitor e11 f11 1000;wire j11 n11 1;voltmeter a11 i11;resistor d11 d16 1000;switch e16 f16 0;wire j16 n16 1'],
+  motor: ['电机起动与断电','运行后看电流先上升再回落。断开 S1，留意扇叶还能转多久。',5,1000,
+    'wire p2 a2 0;switch c2 c10 1;motor e10 f10 0;diode i10 c16;wire b16 b10 2;wire j10 n10 1'],
+  jam: ['扇叶碰撞与堵转','C1 挡住了扇叶。观察堵转电流，结束后把 C1 移开，再比较转速。',5,1000,
+    'wire p2 a2 0;switch c2 c10 1;motor e10 f10 0;diode i10 c16;wire b16 b10 2;wire j10 n10 1;capacitor e7 f7 100;wire a7 a10 2;wire j7 n7 1'],
+  burn: ['电阻升温与烧毁','R1 额定 0.25 W。先观察它发热，再切断输出，看温度和电流谁先降下来。',9,150,
+    'wire p4 a4 0;resistor c4 c12 100;wire e12 n12 1'],
   divider: ['分压与表内阻','两只 1 MΩ 电阻分 5 V。接上表后，中点还是 2.5 V 吗？',5,50,
     'wire p3 a3 0;resistor c3 c9 1000000;resistor e9 f9 1000000;wire j9 n9 1;voltmeter b9 i9'],
   parallel: ['红绿灯并联','拨动 S1 关掉红灯。比较电流表和两条支路的电流。',5,60,
@@ -51,6 +61,8 @@ export function makePart(parts, kind, a, b, option) {
   while(parts.some(p=>p.id===prefix+i))i++;
   const p={id:prefix+i,kind,a,b};
   if(kind==='resistor')Object.assign(p,{value:option??330,watts:.25});
+  if(kind==='capacitor')Object.assign(p,{value:option??1000,rating:16});
+  if(kind==='motor')Object.assign(p,{load:option??0,stalled:false});
   if(kind==='wire')p.color=colors[option]||colors[2];
   if(kind==='switch')p.closed=Boolean(option);
   return p;
@@ -89,6 +101,14 @@ export function validate(obj){
       if(!Number.isInteger(p.value)||!inRange(p.value,1,1e7)||!ratings.includes(p.watts))throw Error('电阻值或功率不在可选范围。');
       Object.assign(item,{value:p.value,watts:p.watts});
     }
+    if(p.kind==='capacitor'){
+      if(!Number.isInteger(p.value)||!inRange(p.value,1,10000)||![6.3,10,16,25].includes(p.rating))throw Error('请核对电容量和耐压。');
+      Object.assign(item,{value:p.value,rating:p.rating});
+    }
+    if(p.kind==='motor'){
+      if(!Number.isInteger(p.load)||!inRange(p.load,0,100)||typeof p.stalled!=='boolean')throw Error('请核对电机负载和堵转设置。');
+      Object.assign(item,{load:p.load,stalled:p.stalled});
+    }
     if(p.kind==='switch'){
       if(typeof p.closed!=='boolean')throw Error('开关状态无效。');
       item.closed=p.closed;
@@ -101,7 +121,8 @@ export function validate(obj){
 export function resistance(parts,a,b){
   const positive=net(a),negative=net(b);
   if(positive===negative)return {value:0,metal:true};
-  const scan=solve({positive,negative,volts:.6,limit:.0001,parts:parts.filter(p=>!meters(p.kind))});
+  const scan=solve({positive,negative,volts:.6,limit:.0001,parts:parts.filter(p=>!meters(p.kind)).map(p=>
+    p.kind==='motor'?{...p,stalled:true}:p)});
   if(!scan.ok)return {error:scan.error};
   const r=scan.current>1e-12?scan.voltage/scan.current:Infinity;
   // Avoid a false open or missed beep at the exact range boundaries.
