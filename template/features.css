@@ -210,3 +210,15 @@ html[data-theme=night] .pair-pane.application .pair-tag{color:#a4e4c3;background
 .np-foot button.danger{grid-column:1/-1;border-color:transparent;background:transparent;font-size:13px}
 .np-body small{color:var(--muted);font-size:12px}
 .np-note-txt,.np-text,.np-hl li a{overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* Foreword vignette */
+#lid-demo{max-width:545px;margin:1.35em auto 1.6em;break-inside:avoid}
+#lid-demo>svg{display:block;width:100%;height:auto;color:var(--ink-soft);user-select:none}
+#lid-handle{cursor:grab;touch-action:none}
+#lid-handle:active{cursor:grabbing}
+#lid-controls:not([hidden]){display:flex;align-items:center;gap:12px;padding:0 6%;color:var(--ink-soft);font:15px/1.5 var(--sans)}
+#lid-position{flex:1;min-width:0;min-height:44px;cursor:pointer;accent-color:var(--accent);margin:0}
+#lid-state{font-weight:600;color:var(--accent);border-left:1px solid var(--rule-strong);padding-left:12px}
+.preface .dateline{margin:30px 0 0;padding-top:15px;border-top:1px solid var(--rule)}
+.preface .credits{font:15px/1.85 var(--sans);color:var(--muted);margin-top:2.4em}
+@media print{#lid-controls:not([hidden]){display:none}#lid-demo{max-width:390px}}

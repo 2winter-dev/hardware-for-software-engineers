@@ -1,5 +1,10 @@
 # 更新日志
 
+## v0.10.1 · 2026-12-28
+
+- [前言《门缝里的那点光》](https://bichonworks.2winter.com/preface)从一个小疑问说起。冰箱门还剩一条缝的时候，里面的灯灭了没有？试着慢慢合上图里的木盒，看看按钮和灯的变化。
+- 想拿起表笔试试，可以直接看[第一次上电的两组读数](https://bichonworks.2winter.com/ch10#ch10-3)。随手记下测量结果的空表也搬到了这里。
+
 ## v0.10.0 · 2026-12-27
 
 - [故障排查练习册](https://bichonworks.2winter.com/practice)有 20 道题，每章一道。挑两项记录说说自己的判断，再点开选项核对理由。答错过的题可以单独复习。[打印版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/download/v0.10.0/bichonworks-practice-v0.10.0.pdf)一页一题，留了两行给你写判断和复测办法。

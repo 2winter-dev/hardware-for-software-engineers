@@ -178,7 +178,7 @@ Windows 的 PowerShell 可以用 `Get-FileHash .\microduck-replica-20261104.img.
 
 ### 只用电脑和纸片做一遍
 
-下载[随书离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.10.0)里的 `hardware-for-software-engineers-v0.10.0.zip`，解压后进入 [projects/microduck](https://github.com/2winter-dev/hardware-for-software-engineers/tree/v0.10.0/projects/microduck) 文件夹，确认能同时看见 `check.py` 和 `joints.json`。脚本用 Python 3.9 或更新版本，不需要安装库。Windows 有 Python 启动器的话，下面的 `python3` 可以换成 `py -3`。
+下载[随书离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/tag/v0.10.1)里的 `hardware-for-software-engineers-v0.10.1.zip`，解压后进入 [projects/microduck](https://github.com/2winter-dev/hardware-for-software-engineers/tree/v0.10.1/projects/microduck) 文件夹，确认能同时看见 `check.py` 和 `joints.json`。脚本用 Python 3.9 或更新版本，不需要安装库。Windows 有 Python 启动器的话，下面的 `python3` 可以换成 `py -3`。
 
 ```bash
 python3 check.py demo

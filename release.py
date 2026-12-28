@@ -99,11 +99,6 @@ def check_pages(directory, stats, online=False):
         link = ("/practice" if online else "practice.html") + f"#case-{n}"
         if f"case-{n}" not in cases.ids or link not in pages[f"ch{n}.html"].links:
             raise ValueError(f"Chapter {n} needs its own practice link")
-    if online:
-        if not any(url.startswith("/assets/practice.") and url.endswith(".js") for url in cases.assets):
-            raise ValueError("Missing practice script")
-    elif (build.TEMPLATE / "practice.js").read_bytes() not in cases.file.read_bytes():
-        raise ValueError("Missing offline practice script")
     lab = pages["lab.html"]
     target = site.path("lab.html") if online else "lab.html"
     if not {"dc-lab", "lab-2", "lab-4", "lab-5", "lab-6", "lab-7"} <= lab.ids or target not in pages["index.html"].links:
@@ -111,11 +106,14 @@ def check_pages(directory, stats, online=False):
     if target + "?demo=guide" not in pages["index.html"].links:
         raise ValueError("Missing guided wiring exercise")
     for name, script, anchors in [
+        ("preface.html", "lid", {"lid-demo", "lid-handle", "lid-pin", "lid-position", "lid-state"}),
+        ("practice.html", "practice", {"case-list", "case-review"}),
         ("lab.html", "workshop", {"dc-lab"}),
         ("ch20.html", "duck", {"duck-lab", "duck-log", *(f"ch20-{n}" for n in range(2, 13))}),
     ]:
         page = pages[name]
-        bundle = (build.ROOT / f"assets/{script}.min.js").read_bytes()
+        source = build.TEMPLATE / f"{script}.js" if script in ("lid", "practice") else build.ROOT / f"assets/{script}.min.js"
+        bundle = source.read_bytes()
         if not anchors <= page.ids:
             raise ValueError(f"{name}: missing {script} controls or section anchors")
         if online:

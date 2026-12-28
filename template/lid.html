@@ -1,0 +1,56 @@
+<figure id="lid-demo" aria-label="盒盖和灯的联动示意">
+  <svg viewBox="0 0 540 258" role="img" aria-label="从侧面看小木盒。盖子合到快要碰上盒沿时，右边的红色按钮被压下去，灯灭了。" stroke="#483630" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <defs>
+      <pattern id="lid-wood" width="58" height="9" patternUnits="userSpaceOnUse">
+        <rect width="58" height="9" fill="#dfa66c" stroke="none"/>
+        <path d="M2 6q20-3 36-2m6-1h10" stroke="#a56637" stroke-width="1" opacity=".5"/>
+      </pattern>
+      <radialGradient id="lid-aura">
+        <stop stop-color="#ffe587" stop-opacity=".96"/>
+        <stop offset="1" stop-color="#ffd550" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="226" cy="237" rx="191" ry="8" fill="currentColor" stroke="none" opacity=".10"/>
+    <path d="M30 236h469m8 0h7" stroke="currentColor" opacity=".55"/>
+    <path d="M80 231v5h30v-5m226 0v5h30v-5" fill="#905d37"/>
+    <path d="M66 132v99h316v-99h-16v82H82v-82Z" fill="url(#lid-wood)"/>
+    <path d="M83 135v78h282v-78" fill="#957354" opacity=".09" stroke="none"/>
+    <g transform="translate(31 30) scale(.86)">
+    <g id="lid-shine">
+      <ellipse cx="221" cy="151" rx="126" ry="83" fill="url(#lid-aura)" stroke="none"/>
+      <path d="M221 113V106m-28 11-9-8m65 8 9-8m-82 33-14-4m105 4 14-4m-105 31-12 5m102-5 12 5" stroke="#c58214" stroke-width="3.5"/>
+    </g>
+    <path id="lid-bulb" fill="#ffda62" d="M208 186c0-14-15-16-15-35a28 28 0 1 1 56 0c0 19-15 21-15 35Z"/>
+    <path d="M202 147q2-10 11-13" stroke="white" stroke-width="4"/>
+    <path d="m216 186-4-33 6 5 4-5 4 5 5-5-5 33" stroke-width="1.9"/>
+    <rect x="206" y="185" width="30" height="18" rx="4" fill="#c7d3d7"/>
+    <path d="m207 192 28-3m-28 9 28-3"/>
+    <path d="M191 214v-7l16-6h28l16 6v7Z" fill="#627880"/>
+    </g>
+    <g id="lid-pin">
+      <rect x="344" y="102" width="12" height="52" fill="#c0ced3"/>
+      <rect x="338" y="99" width="24" height="12" rx="5" fill="#f46947"/>
+      <path d="M344 103h9" stroke="#ffbfa0" stroke-width="2"/>
+    </g>
+    <rect x="334" y="137" width="32" height="59" rx="3" fill="#536771"/>
+    <path d="M343 147h14m-14 5h14" stroke="#bfcfd4" stroke-width="1.5"/>
+    <circle cx="350" cy="182" r="4" fill="#ffe3b2"/>
+    <g id="lid-handle" transform="rotate(-16 74 132)">
+      <rect x="74" y="94" width="312" height="48" stroke="none" fill="transparent"/>
+      <rect x="60" y="118" width="328" height="14" rx="3" fill="url(#lid-wood)"/>
+      <path d="M202 118v-4l8-4h22l8 4v4Z" fill="#ae7e45"/>
+      <path d="M215 111v-6c-10-3-7-12 6-12s16 9 6 12v6Z" fill="#ffca69"/>
+      <path d="M361 120v10m5-10v10" stroke-width="1.7"/>
+    </g>
+    <circle cx="74" cy="132" r="10" fill="#edbf76"/>
+    <path d="m70 136 8-8"/>
+    <g transform="translate(384 119) scale(1.18)">{{puppy}}</g>
+  </svg>
+  <div id="lid-controls" hidden>
+    <span>合上</span>
+    <input id="lid-position" type="range" min="0" max="100" value="89" aria-label="盒盖打开的程度">
+    <span>打开</span>
+    <output for="lid-position" id="lid-state">灯亮着</output>
+  </div>
+  <noscript>图中盒盖打开，按钮弹起，灯亮着。合上盒盖会把按钮压下去，灯就灭了。</noscript>
+</figure>

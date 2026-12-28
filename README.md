@@ -2,9 +2,9 @@
 
 [在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
-你写了几行代码，让一颗红灯每秒闪一次。程序跑起来了，串口里也在交替打印 `HIGH` 和 `LOW`。可桌上那颗灯，怎么一次都没亮？
+冰箱门还剩一条缝的时候，里面的灯到底灭了没有？在[前言](https://bichonworks.2winter.com/preface)里，我们给一只小木盒装了这样的开关。慢慢合上盖子，这回能看清了。
 
-如果你这时想拿万用表量一量，又不知道两支表笔该往哪儿放，这本小书就是写给你的。
+如果你也想亲手做点东西，却连第一根线该插在哪儿都拿不准，欢迎来比熊工坊。手边没有工具，在浏览器里也能接亮第一盏灯。
 
 <a href="https://bichonworks.2winter.com/">
   <picture>
@@ -21,7 +21,7 @@
 
 接到红灯这一步，试着先点 2 再点 1。看完提示，交换两只脚，继续接。灯亮以后再断开开关，仔细看一眼电源的电压和电流。灯灭了，哪一个数还在？
 
-看见「压降」这样的生词，点章首的「查词」，或者直接查[这 64 个常用词](https://bichonworks.2winter.com/appendix-a#appendix-a-6)。每章都有一道小题，点开选项就能看理由。可以先试[前言里的两次读数](https://bichonworks.2winter.com/ch1#quick-check)。
+看见「压降」这样的生词，点章首的「查词」，或者直接查[这 64 个常用词](https://bichonworks.2winter.com/appendix-a#appendix-a-6)。每章都有一道小题，点开选项就能看理由。可以先试[第 1 章的读表题](https://bichonworks.2winter.com/ch1#quick-check)。
 
 ## 灯亮着，表上怎么还有个负号？
 
@@ -168,4 +168,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.10.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.10.1。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

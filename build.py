@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.10.0",
+    "edition": "Early Release · 开源版 v0.10.1",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -358,9 +358,13 @@ def chapter_html(ch: dict, html_body: str) -> str:
             f'{revision_menu(ch)}'
             f'<h1>{render_inline(ch["meta"]["title"])}</h1>'
             + (f'<p class="ch-sub">{render_inline(ch["meta"]["subtitle"])}</p>' if ch["meta"].get("subtitle") else "")
-            + features.dateline(ch) + "</header>"
+            + "</header>"
         )
-        return f'<article class="chapter preface">{head}<div class="chapter-body">{html_body}</div></article>'
+        puppy = features.puppy(0).replace('<svg ', '<svg width="120" height="106" ', 1)
+        drawing = (TEMPLATE / 'lid.html').read_text().replace('{{puppy}}', puppy)
+        html_body = html_body.replace('<div id="lid-demo"></div>', drawing)
+        return (f'<article class="chapter preface">{head}<div class="chapter-body">{html_body}</div>'
+                f'{features.dateline(ch)}</article>')
 
     if kind == "appendix":
         label = "APPENDIX " + ch["meta"]["letter"]
@@ -480,7 +484,7 @@ def section_head(title, small, right=""):
 def changelog():
     content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
     content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
-    content = re.sub(r'\]\((ch\d+|lab|practice|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
+    content = re.sub(r'\]\((ch\d+|lab|practice|preface|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
     items = []
     for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
         title, text = section.split('\n', 1)
@@ -789,6 +793,7 @@ def build(web_dir=None):
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
     scripts['workshop.js'] = (ROOT / 'assets/workshop.min.js').read_text()
     scripts['duck.js'] = (ROOT / 'assets/duck.min.js').read_text()
+    scripts['lid.js'] = (TEMPLATE / 'lid.js').read_text()
     scripts['practice.js'] = (TEMPLATE / 'practice.js').read_text()
     practice_css = (TEMPLATE / 'practice.css').read_text()
     workshop_css = (TEMPLATE / 'workshop.css').read_text()
@@ -828,6 +833,8 @@ def build(web_dir=None):
             ch = next(c for c in chapters if c["anchor"] == current)
             body = rendered[ch["file"]] + revision_panel(ch) + pager
         needed = ['reader.js']
+        if kind == 'preface':
+            needed.append('lid.js')
         if kind == 'practice':
             needed.append('practice.js')
         if kind == 'lab':
