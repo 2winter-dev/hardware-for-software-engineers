@@ -11,6 +11,7 @@ let current = null,
   observation = null
 const controls = [
   'chooseApp',
+  'matchChooseApp',
   'pickBuild',
   'resetLab',
   'chooseTable',
@@ -122,7 +123,6 @@ export function expectedSlot(value) {
 }
 for (const b of choices) b.onclick = () => demo(b.dataset.run)
 $('jumpRun').onclick = () => $('runPanel').scrollIntoView({ block: 'start' })
-$('pickBuild').onclick = () => $('chooseApp').click()
 $('clearRun').onclick = clear
 $('runInput').oninput = () => {
   observation = null

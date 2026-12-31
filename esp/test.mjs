@@ -406,7 +406,7 @@ const ids = packages.map((pkg) => embeddedElf(pkg.parts[3].bytes))
 assert.equal(new Set(ids).size, 3)
 assert.equal(embeddedElf(new Uint8Array(512)), null)
 assert.equal(embeddedElf(new Uint8Array(512).fill(255)), null)
-assert.equal(ids[2], Buffer.from(packages[2].parts[3].bytes).subarray(0xb0,0xd0).toString('hex'))
+assert.equal(ids[2], Buffer.from(packages[2].parts[3].bytes).subarray(0xb0, 0xd0).toString('hex'))
 const reportLine = (elf, slot = '00010000') => 'RUN elf=' + elf + ' slot=0x' + slot
 const line18 = reportLine(ids[2])
 const report18 = readReports('boot\r\n' + line18 + '\r\n' + reportLine(ids[2].toUpperCase()))
@@ -434,3 +434,46 @@ for (const text of [
 ])
   assert.ok(readReports(text).error)
 console.log('OK · 构建摘要、分区起点、空值、冲突和不完整记录')
+
+import { demoBackup, matchBackup, validBackupSize } from './public/backup-match.mjs'
+for (const [index, pkg] of packages.entries()) {
+  const other = packages[(index + 1) % packages.length]
+  const application = pkg.parts[3].bytes
+  const second = demoBackup(pkg, other, 'second')
+  const first = matchBackup(application, second)
+  assert.equal(first.matches, 1)
+  assert.equal(first.rows[1].status, 'same')
+  assert.equal(first.rows[0].status, 'different')
+  // Tail bytes outside the known application are not part of this comparison.
+  second[0x150000 + application.length] ^= 0xff
+  assert.equal(matchBackup(application, second).matches, 1)
+  const damaged = matchBackup(application, demoBackup(pkg, other, 'changed'))
+  assert.equal(damaged.matches, 0)
+  assert.equal(damaged.rows[1].first, 32)
+  assert.equal(damaged.rows[1].count, 1)
+  assert.equal(matchBackup(application, demoBackup(pkg, other, 'both')).matches, 2)
+  second.set(
+    sector([
+      { ...example[0] },
+      { ...example[2], offset: 0x20000, size: 0x10000 },
+      { ...example[3], offset: 0x230000 },
+    ]),
+    0x8000,
+  )
+  second.set(application, 0x230000)
+  const moved = matchBackup(application, second)
+  assert.equal(moved.rows[0].status, 'small')
+  assert.equal(moved.rows[1].offset, 0x230000)
+  assert.equal(moved.matches, 1)
+  second[0x8000] = 0
+  assert.throws(() => matchBackup(application, second), /分区表/)
+  assert.throws(() => matchBackup(application, standard), /整片备份/)
+}
+assert.equal(validBackupSize(3 * 1048576), false)
+assert.match(readReports(line18 + '\n12:00:00 -> ' + reportLine(ids[1])).error, /第 2 行/)
+assert.match(compareRun(ids[1], example[3], report18).title, /起点也不同/)
+assert.match(compareRun(ids[1], null, report18).title, /分区待核对/)
+console.log('OK · 备份中的应用位置、重复副本、单字节差异、不同分区布局与混合时间戳')
+
+await import('./test-flash.mjs')
+await import('./test-trace.mjs')

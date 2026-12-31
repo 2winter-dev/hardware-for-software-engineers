@@ -78,7 +78,7 @@
 <button id="imageFile" class="action" hidden>保存完整备份</button>
 </div>
 </section>
-<p class="mapLesson">手头还没有备份？<a href="firmware.html?fault=corrupt#18">用模拟板找出一个出错的字节 →</a></p>
+<p class="mapLesson"><a href="inspect.html?match=1#18">在整片备份里找一份程序 →</a>　手头还没有备份？<a href="firmware.html?fault=corrupt#18">用模拟板找出一个出错的字节 →</a></p>
 <details><summary>如何检查备份？</summary><p>在本页保存完整备份后，再点「保存核对记录」。重新打开刚保存的备份，把记录里的 SHA-256 粘进输入框。想比较两次备份，点「与另一份备份对比」。对比按第一份文件的分区划分，每个扇区 4096 字节。即使只改了一个字节，也会记为一个变化的扇区。</p><p>文件只在本页处理。核对记录不包含闪存内容。切换到示例就能清除当前备份。摘要一致不能证明固件能在某块板上启动。</p></details>
 <details><summary>自己的分区表文件在哪里？</summary>
 <p>在 Arduino IDE 中导出已编译的二进制文件，找文件名以 .partitions.bin 结尾的那一份。支持 3072 或 4096 字节的标准 ESP-IDF 分区表，按经典 ESP32 的默认布局检查。整片备份请选本工具保存的 .full-backup.bin。支持 1、2、4、8 或 16 MiB 的原始文件。相同格式的合并镜像也可能通过结构检查，文件的来源要自己核对。</p>

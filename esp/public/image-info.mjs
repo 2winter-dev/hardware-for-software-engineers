@@ -94,7 +94,11 @@ export function slotsFrom(bytes) {
     fail('无法核对分区表。请选择同一次编译的 .partitions.bin，检查长度、校验和与分区范围。')
   }
   if (!result.verified) fail('分区表没有附带校验和。本工具不据此计算可用空间。')
-  const slots = result.rows.filter(
+  return appSlots(result.rows)
+}
+
+export function appSlots(rows) {
+  const slots = rows.filter(
     (r) => r.type === 0 && (r.sub === 0 || r.sub === 32 || (r.sub >= 16 && r.sub <= 31)),
   )
   if (!slots.length) fail('这份表中没有可识别的应用分区。请检查分区方案。')

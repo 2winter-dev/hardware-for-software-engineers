@@ -1,10 +1,11 @@
 // Never copy arbitrary device text into files intended for a coding assistant.
 // Only these fixed event types and bounded integer fields may leave the view.
-export function parseRecord(ch, s) {
+export const expectedFor = (build) => (build === 'hb-v2' ? 'hb-v2' : 'hb-v1')
+export function parseRecord(ch, s, expectedBuild) {
   const text = s.trim()
   if (!text) return ['empty']
   if (ch === 11) {
-    if (text === 'Hello, ESP32!') return ['hello']
+    if (text === 'Hello, ESP32!' || text === 'Hello, Bichon!') return ['hello']
     const m = /^cycle=(\d{1,10})$/.exec(text)
     if (m && +m[1] < 2 ** 32) return ['cycle', +m[1]]
   }
@@ -19,30 +20,31 @@ export function parseRecord(ch, s) {
   if (ch === 18) {
     const m = /^HB (\S+) (\d{1,10}) (\d{1,10})$/.exec(text)
     if (m && +m[2] < 2 ** 32 && +m[3] < 2 ** 32)
-      return [m[1] === 'hb-v1' ? 'hb' : 'other', +m[2], +m[3]]
+      return [m[1] === expectedFor(expectedBuild) ? 'hb' : 'other', +m[2], +m[3]]
   }
   return ['hidden']
 }
 export const sources = { demo: '书中示例', paste: '粘贴记录', usb: '串口接收' }
 export const unit = { 11: '计数', 13: '距离 / mm', 18: '间隔 / ms' }
 export const rule = {
-  11: '检查 cycle 是否逐次加一，留意中途再次出现的开机问候。日志不能证明灯实际亮过。',
+  11: '检查 cycle 是否逐次加一（4294967295 后回到 0），留意中途再次出现的开机问候。日志不能证明灯实际亮过。',
   13: '只把 OK 且在 50～1000 mm 内的读数计入统计。无效读数不补零。换位置后需重新选段。',
-  18: '预期 hb-v1，至少 10 帧，序号逐次加一，每段 475～525 ms。按板上时间计算，计数器是 32 位无符号数。',
+  18: '至少 10 帧，序号逐次加一，每段 475～525 ms。按板上时间计算，计数器是 32 位无符号数。',
 }
-export function snapshot(ch, mode, lines, offset) {
+export function snapshot(ch, mode, lines, offset, build) {
+  const expectedBuild = expectedFor(mode === 'demo' ? 'hb-v1' : build)
   return {
-    format: 1,
+    ...(ch === 18 ? { format: 2, expectedBuild } : { format: 1 }),
     chapter: ch,
     source: mode,
     first: offset + 1,
-    rows: lines.map((line) => parseRecord(ch, line)),
+    rows: lines.map((line) => parseRecord(ch, line, expectedBuild)),
   }
 }
 export function sliceOf(record, a, b) {
   return { ...record, first: record.first + a, rows: record.rows.slice(a, b + 1) }
 }
-export function analyze({ first, rows, chapter }) {
+export function analyze({ first, rows, chapter, expectedBuild }) {
   let prev = null,
     hidden = 0,
     frames = 0
@@ -51,6 +53,7 @@ export function analyze({ first, rows, chapter }) {
   const points = rows.map(([kind, a, b], i) => {
     const line = first + i
     const why = []
+    const previousIndex = prev?.index
     let n = null,
       caption = ''
     switch (kind) {
@@ -62,8 +65,8 @@ export function analyze({ first, rows, chapter }) {
       case 'cycle':
         n = a
         caption = 'cycle=' + a
-        if (prev && a !== prev.a + 1) why.push('计数 ' + prev.a + ' → ' + a + ' 不连续')
-        prev = { a }
+        if (prev && (a - prev.a) >>> 0 !== 1) why.push('计数 ' + prev.a + ' → ' + a + ' 不连续')
+        prev = { a, index: i }
         break
       case 'ready':
         caption = '初始化完成'
@@ -90,7 +93,7 @@ export function analyze({ first, rows, chapter }) {
         frames++
         caption = '序号 ' + a + ' · ' + b + ' ms'
         if (kind === 'other') {
-          why.push('版本与 hb-v1 不符')
+          why.push('版本与 ' + expectedFor(expectedBuild) + ' 不符')
           hidden++
         }
         if (prev) {
@@ -99,7 +102,7 @@ export function analyze({ first, rows, chapter }) {
           if ((a - prev.a) >>> 0 !== 1) why.push('序号 ' + prev.a + ' → ' + a + ' 不连续')
           if (Math.abs(n - 500) > 25) why.push('间隔 ' + n + ' ms 超出范围')
         }
-        prev = { a, b }
+        prev = { a, b, index: i }
         break
       case 'hidden':
         hidden++
@@ -110,7 +113,12 @@ export function analyze({ first, rows, chapter }) {
         break
     }
     if (n !== null) values.push(n)
-    if (why.length) alerts.push({ line, reason: why.join('，') })
+    if (why.length) {
+      // Carry the earlier measurement into the selection even across blank lines.
+      const compare = ['cycle', 'hello', 'hb', 'other'].includes(kind)
+      const from = Math.max(0, Math.min(i - 2, compare ? previousIndex ?? i : i))
+      alerts.push({ line, from, reason: why.join('，') })
+    }
     return { line, n, bad: why.length > 0, caption: [caption, ...why].filter(Boolean).join(' · ') }
   })
   const stats = []
@@ -136,7 +144,7 @@ export function analyze({ first, rows, chapter }) {
         : chapter === 11 && values.length < 2
           ? '只有一次计数，还不能判断连续性。'
           : ''
-  return { points, stats, alerts, hidden, note }
+  return { points, stats, alerts, hidden, note, frames }
 }
 
 export function taskText(record) {
@@ -156,8 +164,8 @@ ${request}
 先列观察事实并引用原行号，再写可能原因和一项最小复测。请指出证据不足的地方，不要虚构测试结果。
 
 来源为${sources[source]}，选取第 ${first}～${first + rows.length - 1} 行。只代表这个片段。${source === 'demo' ? '这是模拟记录，不能作为实物验收结果。' : ''}
-${rule[chapter]}
-${{ 11: 'hello 表示开机问候，cycle 后是计数。', 13: 'ok 和 out 后是毫米数。ready 表示初始化完成，wire、init、timeout 表示不同阶段的错误。', 18: 'hb 表示预期版本，other 表示其他版本，后两列为序号和板上毫秒数。' }[chapter]}
+${chapter === 18 ? '预期 ' + expectedFor(record.expectedBuild) + '，' : ''}${rule[chapter]}
+${{ 11: 'hello 表示开机问候，cycle 后是计数。', 13: 'ok 和 out 后是毫米数。ready 表示初始化完成，wire 和 init 表示初始化报错。timeout 可能是等数据超时，也可能是最近一次 I²C 发送失败。', 18: 'hb 表示预期版本，other 表示其他版本，后两列为序号和板上毫秒数。' }[chapter]}
 hidden 表示未识别的行，empty 表示空行。已遮去原文或版本名的行数为 ${hidden}。
 
 ${evidence}

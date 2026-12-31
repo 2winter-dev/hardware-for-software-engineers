@@ -22,10 +22,10 @@
 <main class="wrap device checkup">
 <div class="crumbs"><a class="return" href="./">← 串口观察台</a><a class="return" href="device.html">芯片与分区</a><a class="return" id="sim" href="firmware.html">固件练习 →</a></div>
 <h1>固件体检</h1>
-<p>编译完多了好几个 .bin，哪个是程序？分区装得下吗？</p>
+<p>先选一份应用，看看它能装进哪个分区，再查备份和运行记录。</p>
 <div class="launch">
 <button class="action" id="chooseApp">打开我的应用 .bin</button><input type="file" id="appFile" accept=".bin" hidden>
-<button id="resetLab">回到随书示例</button><button id="jumpRun" hidden>核对运行版本 ↓</button><span class="quiet">文件只在本页读取 · 串口需手动连接</span>
+<button id="resetLab">回到随书示例</button><button id="jumpMatch" hidden>在备份里找程序 ↓</button><button id="jumpRun" hidden>核对运行版本 ↓</button><span class="quiet">文件只在本页读取 · 串口需手动连接</span>
 </div>
 <section class="layout" id="trySamples">
 <div class="deviceTitle"><h2>哪份程序最占空间？</h2><span>经典 ESP32 · 随书示例</span></div>
@@ -56,6 +56,34 @@
 <p id="account"></p>
 </section>
 </div>
+<section id="matchPanel" class="layout" hidden aria-labelledby="matchTitle">
+<div class="deviceTitle"><h2 id="matchTitle">备份里有这份程序吗？</h2><span id="matchSource"></span></div>
+<p class="quiet" id="matchTarget"></p>
+<div id="matchDemo">
+<div class="runChoices" role="group" aria-label="选择模拟备份">
+<button data-backup="second">只放进 app1</button>
+<button data-backup="both">两边都放</button>
+<button data-backup="changed">只改 app1 里的一个字节</button>
+</div>
+<p class="quiet">切换选项会换一份模拟备份。除「两边都放」外，app0 都装着另一份随书程序。</p>
+</div>
+<div id="matchReal" hidden>
+<div class="launch"><button class="action" id="pickBackup">打开整片备份</button>
+<input type="file" id="matchFile" hidden accept=".bin">
+<button id="discardMatch" hidden>清除对比结果</button></div>
+<p class="quiet">请先确认备份来源。整片备份可能含有密码，请留在自己的电脑上。页面只在本地比较，不上传、不展示原始内容。</p>
+</div>
+<p id="matchMessage" role="status"></p>
+<div id="matchResult" hidden>
+<ul id="matchList"></ul>
+<p class="quiet">每条代表一个分区，有颜色的部分是实际比较的范围。只从起点比较一个应用文件的长度，不比较后面的剩余空间。</p>
+<div class="matchNote" role="status"><strong id="matchSummary"></strong><p id="matchAdvice"></p></div>
+</div>
+<details><summary>怎么用自己的文件核对？</summary>
+<p>先打开你当时编译的应用 .bin，然后在这里选整片备份。工具会读备份自己携带的分区表，不套用上方的分区设置，也不用上传新程序。</p>
+<p>支持经典 ESP32 在 0x8000 存放标准分区表的 1、2、4、8、16 MiB 原始备份，按正常存放的明文应用比较。合并镜像也可能符合相同布局，工具无法确认它是否真的来自某块板。</p></details>
+<div class="launch"><button id="matchChooseApp">打开我的应用 .bin</button><a href="https://bichonworks.2winter.com/ch18#ch18-8">第 18 章 · 跟着做 ↗</a></div>
+</section>
 <section class="layout" id="runPanel" hidden aria-labelledby="runTitle">
 <div class="deviceTitle"><h2 id="runTitle">板子跑的是哪一版？</h2><span id="runSource"></span></div>
 <p id="runContext" class="quiet"></p>
@@ -69,7 +97,7 @@
 <p class="quiet">以下是模拟记录，摘要取自随书固件。原版点灯、测距和心跳程序不会打印 RUN。</p>
 </div>
 <div id="runReal" hidden>
-<label for="runInput">粘贴 BuildProbe 打印的 RUN 行，或直接从实验板接收。</label>
+<label for="runInput">粘贴不带时间戳的 RUN 行，或从已运行报告程序的实验板接收。</label>
 <textarea id="runInput" rows="3" autocomplete="off" maxlength="16385" spellcheck="false" placeholder="RUN elf=… slot=0x00010000"></textarea>
 <div class="launch"><button id="checkRun" class="action">核对记录</button><button id="clearRun">清空记录</button><button id="prepareRun">连接开发板</button></div>
 <div id="runGuide" hidden>
@@ -90,7 +118,7 @@
 <p>编译工具先生成 ELF 程序文件，再把它打包成开发板使用的 .bin。在本练习中，工具把 ELF 文件的 SHA-256 摘要写进了 .bin。板上程序也可以读出这个值。同名的两次构建可能有不同的摘要。</p>
 <p>页面把 64 个十六进制字符分成八组，便于对照。橙色表示这组有差异。分区地址单独核对，改变上方的分区选择不会改变收到的记录。</p></details>
 <details id="probeHelp"><summary>自己的板子怎样打印这行记录？</summary>
-<p>BuildProbe 是独立的实验程序。先在电脑上编译，保留同一次构建的应用、分区表和 ELF 文件。在本页上方打开自己的 BuildProbe.ino.bin，再配对 BuildProbe.ino.partitions.bin。示例和本地文件分开核对。</p>
+<p>上传 BuildProbe 会替换板上原有的应用。想查旧程序时，先用已有备份核对。BuildProbe 是独立的实验程序。先在电脑上编译，保留同一次构建的应用、分区表和 ELF 文件。在本页上方打开自己编译的 BuildProbe.ino.bin，再配对 BuildProbe.ino.partitions.bin。示例和本地文件分开核对。</p>
 <p>只有在允许覆盖原程序、已有恢复办法的实验板上，才按第 18 章完成核对并手动上传同一份构建。每两秒会有一行 RUN。只需复制完整一行，或在本页选择串口。网页不发送命令，不会替你上传固件。</p>
 <p>给别的项目加报告功能时，把示例里的读取和打印部分放进你自己的程序，重新编译。单独上传 BuildProbe 只能看到它自己的信息。</p>
 </details>
@@ -99,7 +127,7 @@
 </section>
 <details open><summary>第一次用，文件从哪儿来？</summary>
 <p>在 Arduino IDE 中导出已编译的二进制文件。先选文件名以 .ino.bin 结尾的应用，再点「配对分区表」，选同一批文件里的 .partitions.bin。若使用 ESP-IDF，请选独立应用镜像和对应的分区表。</p>
-<p>这里只检查不超过 16 MiB 的经典 ESP32 标准未签名应用镜像，需要应用描述。合并镜像、整片备份、加密或签名镜像不在支持范围内。分区表只接受本工具可识别且带校验和的布局。外部文件不会送到模拟板或真实开发板。</p>
+<p>这里只检查不超过 16 MiB 的经典 ESP32 标准未签名应用镜像，需要应用描述。不要把合并镜像、整片备份、加密或签名镜像当作应用打开。要查整片备份，请先选应用，再点「在备份里找程序」。分区表只接受本工具可识别且带校验和的布局。外部文件不会送到模拟板或真实开发板。</p>
 <p><a href="https://bichonworks.2winter.com/ch18#ch18-6">第 18 章 · 跟着做一次</a>　<a href="https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/firmware-image-format.html">乐鑫镜像格式说明 ↗</a></p>
 </details>
 </main>

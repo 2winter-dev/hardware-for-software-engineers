@@ -12,13 +12,24 @@ KINDS = {
 
 
 def check(record):
-    if not isinstance(record, dict) or set(record) != {"format", "chapter", "source", "first", "rows"}:
+    if not isinstance(record, dict) or type(record.get("format")) is not int:
+        raise ValueError("Missing format")
+    schema = record["format"]
+    keys = {"format", "chapter", "source", "first", "rows"}
+    if schema == 2:
+        keys.add("expectedBuild")
+    if set(record) != keys:
         raise ValueError("Unexpected file structure")
     chapter, source, first = record["chapter"], record["source"], record["first"]
-    if type(record["format"]) is not int or record["format"] != 1 or source not in ("demo", "paste", "usb"):
+    if schema not in (1, 2) or source not in ("demo", "paste", "usb"):
         raise ValueError("Unsupported format or source")
     if type(chapter) is not int or chapter not in KINDS or type(first) is not int or first < 1:
         raise ValueError("Invalid chapter or line number")
+    # Legacy heartbeat archives were always classified against hb-v1.
+    build = record.get("expectedBuild", "hb-v1")
+    if schema == 2 and (chapter != 18 or build not in ("hb-v1", "hb-v2")
+                        or (source == "demo" and build != "hb-v1")):
+        raise ValueError("Invalid expected heartbeat build")
     rows = record["rows"]
     if not isinstance(rows, list) or not 1 <= len(rows) <= 100:
         raise ValueError("Expected 1 to 100 lines")
@@ -43,7 +54,7 @@ def check(record):
             previous = None
         elif kind == "cycle":
             n = fields[0]
-            if previous is not None and n != previous + 1:
+            if previous is not None and (n - previous) % 2**32 != 1:
                 why.append(f"count {previous} -> {n}")
             values.append(n)
             previous = n
@@ -69,9 +80,12 @@ def check(record):
         if why:
             issues[line] = why
     incomplete = (chapter == 18 and frames < 10) or len(values) < (2 if chapter == 11 else 1)
-    return dict(source=source, chapter=chapter, first=first, count=len(rows), issues=issues,
-                frames=frames, values=values, incomplete=incomplete,
-                median_mm=median(values) if chapter == 13 and values else None)
+    result = dict(source=source, chapter=chapter, first=first, count=len(rows), issues=issues,
+                  frames=frames, values=values, incomplete=incomplete,
+                  median_mm=median(values) if chapter == 13 and values else None)
+    if chapter == 18:
+        result["expectedBuild"] = build
+    return result
 
 
 def main():

@@ -1,3 +1,4 @@
+import { analyze, parseRecord, snapshot } from './trace.mjs'
 const hb = Array.from({ length: 10 }, (_, i) => 'HB hb-v1 ' + (i + 1) + ' ' + (i + 1) * 500)
 export const lessons = [
   {
@@ -46,36 +47,35 @@ export const lessons = [
     ],
   },
 ]
-export function inspect(id, rows, offset = 0) {
+export function inspect(id, rows, offset = 0, expectedBuild) {
   const clean = rows.map((r) => r.trim()).filter(Boolean)
   const result = (value, heading, tip, warn = false) => ({ value, heading, tip, warn })
   if (!clean.length)
     return result('—', '还没收到完整的一行', '收到一行以换行符结尾的消息后，再来看看这里。')
   if (id === 11) {
-    const n = clean
-      .map((r) => /^cycle=(\d{1,10})$/.exec(r))
-      .filter(Boolean)
-      .map((m) => Number(m[1]))
+    const entries = clean.map((row) => parseRecord(id, row))
+    const n = entries.filter(([key]) => key === 'cycle').map(([, v]) => v)
+    const greeting = entries.findIndex(([key]) => key === 'hello')
     if (!n.length)
       return result(
         '—',
-        clean.includes('Hello, ESP32!') ? '收到开机问候' : '等一行 cycle=',
+        greeting >= 0 ? '收到开机问候' : '等一行 cycle=',
         '问候通常在 setup() 里出现一次。再看看 loop() 有没有报数。',
       )
     const latest = 'cycle=' + n.at(-1)
-    const restarted = clean
-      .slice(clean.findIndex((r) => r.startsWith('cycle=')) + 1)
-      .includes('Hello, ESP32!')
-    if (restarted || n.some((v, i) => i && v <= n[i - 1]))
+    const restarted = entries
+      .slice(entries.findIndex(([key]) => key === 'cycle') + 1)
+      .some(([key]) => key === 'hello')
+    if (restarted || n.some((v, i) => i && v <= n[i - 1] && (v - n[i - 1]) >>> 0 !== 1))
       return result(
         latest,
         '计数中断了',
         '检查前后有没有重新出现的 Hello。开发板可能重启了，单凭这几行还不知道原因。',
         true,
       )
-    if (n.some((v, i) => i && v !== n[i - 1] + 1))
+    if (n.some((v, i) => i && (v - n[i - 1]) >>> 0 !== 1))
       return result(latest, '计数有跳号', '保留前后两行再查。缺一行也有可能是电脑没有收到。', true)
-    if (!clean.includes('Hello, ESP32!'))
+    if (greeting < 0)
       return result(
         latest,
         '没看到开机问候',
@@ -88,10 +88,13 @@ export function inspect(id, rows, offset = 0) {
     )
   }
   if (id === 13) {
-    const recent = clean.filter((line) => !line.startsWith('READY')).slice(-5)
+    const recent = clean
+      .map((s) => parseRecord(id, s))
+      .filter(([key]) => key !== 'ready')
+      .slice(-5)
     if (recent.length === 5) {
       const valid = recent
-        .map((s) => Number(/^OK mm=(\d+)$/.exec(s)?.[1]))
+        .map(([key, n]) => (key === 'ok' ? n : NaN))
         .filter((n) => n >= 50 && n <= 1000)
         .sort((a, b) => a - b)
       const n = valid.length
@@ -116,20 +119,21 @@ export function inspect(id, rows, offset = 0) {
         n < 5,
       )
     }
-    const a = clean.at(-1),
-      m = /^(OK|OUT) mm=(\d{1,6})$/.exec(a)
-    if (a.startsWith('ERROR'))
+    const [key, distance] = parseRecord(id, clean.at(-1))
+    if (['wire', 'init', 'timeout'].includes(key))
       return result(
         'ERROR',
         '这次没有可靠距离',
         '先停下。断电后核对接线，再回到第 13 章单测传感器。',
         true,
       )
-    if (!m)
+    if (key === 'hidden')
+      return result('—', '没认出这一行', '请核对输出格式和读数范围，先别把它计入统计。', true)
+    if (key === 'ready')
       return result('—', '在等测距数据', 'READY 只说明初始化结束。下一行要找 OK mm= 或 OUT mm=。')
-    const out = m[1] === 'OUT' || +m[2] < 50 || +m[2] > 1000
+    const out = key === 'out' || distance < 50 || distance > 1000
     return result(
-      m[2] + ' mm',
+      distance + ' mm',
       out ? '超出本章的测量范围' : '这是一次候选读数',
       out
         ? '先把白卡移回 200 毫米再试，超出范围不等于零距离。'
@@ -137,28 +141,8 @@ export function inspect(id, rows, offset = 0) {
       out,
     )
   }
-  let prev,
-    fail = [],
-    count = 0
-  for (const [i, raw] of rows.entries()) {
-    const line = raw.trim()
-    if (!line) continue
-    const m = /^HB (\S+) ([0-9]{1,10}) ([0-9]{1,10})$/.exec(line)
-    if (!m || +m[2] >= 2 ** 32 || +m[3] >= 2 ** 32) {
-      fail.push('第 ' + (offset + i + 1) + ' 行格式或范围不符')
-      continue
-    }
-    const n = +m[2],
-      ms = +m[3]
-    if (m[1] !== 'hb-v1') fail.push('第 ' + (offset + i + 1) + ' 行版本不符')
-    if (prev) {
-      if ((n - prev.n) >>> 0 !== 1) fail.push('序号 ' + prev.n + ' → ' + n + ' 不连续')
-      const dt = (ms - prev.ms) >>> 0
-      if (Math.abs(dt - 500) > 25) fail.push(prev.n + ' → ' + n + ' 间隔 ' + dt + ' ms')
-    }
-    prev = { n, ms }
-    count++
-  }
+  const record = snapshot(id, 'paste', rows, offset, expectedBuild)
+  const { frames: count, alerts: fail } = analyze(record)
   return result(
     count + ' 帧',
     fail.length
@@ -167,8 +151,11 @@ export function inspect(id, rows, offset = 0) {
         ? '这段记录符合要求'
         : '还差 ' + (10 - count) + ' 帧',
     fail.length
-      ? fail.slice(0, 3).join('。') + '。请保留原始日志。'
-      : '检查版本、序号和每个时间间隔。模拟数据只用来练习读日志。',
+      ? fail
+          .slice(0, 3)
+          .map((e) => '第 ' + e.line + ' 行，' + e.reason)
+          .join('。') + '。请保留原始日志。'
+      : '按 ' + record.expectedBuild + ' 核对版本、序号和每个时间间隔。模拟数据只用来练习读日志。',
     !!fail.length,
   )
 }

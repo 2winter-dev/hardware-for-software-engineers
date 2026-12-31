@@ -24,8 +24,8 @@ export function resetTrace() {
   anchor = focus = alertIndex = -1
   close()
 }
-export function updateTrace(ch, mode, items, offset, active) {
-  live = snapshot(ch, mode, items, offset)
+export function updateTrace(ch, mode, items, offset, active, expectedBuild) {
+  live = snapshot(ch, mode, items, offset, expectedBuild)
   running = active
   if (!pinned) {
     first = 0
@@ -37,6 +37,7 @@ export function updateTrace(ch, mode, items, offset, active) {
 function status() {
   $('tracking').textContent =
     sources[data().source] +
+    (data().expectedBuild ? ' · 预期 ' + data().expectedBuild : '') +
     (pinned
       ? running
         ? ' · 已固定，后台仍在更新'
@@ -212,7 +213,7 @@ $('locate').onclick = () => {
   if (!list.length) return
   alertIndex = (alertIndex + 1) % list.length
   const i = list[alertIndex].line - r.first
-  select(Math.max(0, i - 2), Math.min(r.rows.length - 1, i + 2), i)
+  select(list[alertIndex].from, Math.min(r.rows.length - 1, i + 2), i)
 }
 function preview() {
   const record = sliceOf(data(), first, last)

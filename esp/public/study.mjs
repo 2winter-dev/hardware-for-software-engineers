@@ -1,3 +1,4 @@
+import { expectedFor, parseRecord } from './trace.mjs'
 export const questions = {
   11: [
     [
@@ -83,23 +84,36 @@ export const questions = {
     ],
   ],
 }
-export function explain(id, s) {
-  if (id === 11) {
-    if (s === 'Hello, ESP32!')
+export function explain(id, s, expectedBuild) {
+  const build = expectedFor(expectedBuild)
+  const [kind, n, ms] = parseRecord(id, s, build)
+  switch (kind) {
+    case 'hello':
       return '这是 setup() 里的问候。每次启动只说一次，窗口开晚了就可能错过。'
-    if (/^cycle=\d+$/.test(s))
-      return 'loop() 先把 IO18 置为高电平，计数加一后打印这一行。接下来等半秒，再拉低 IO18。'
-  }
-  if (id === 13) {
-    if (s.startsWith('READY'))
+    case 'cycle':
+      return '按原版程序，loop() 先把 IO18 置为高电平，计数加一后打印这一行。改过 delay 后，电平持续时间也会变。'
+    case 'ready':
       return '初始化结束了。50 ms 是设定的测量间隔，还得等下一行才能知道距离。'
-    if (s.startsWith('ERROR')) return '这行没有距离。先看报错发生在初始化时，还是已经开始测量之后。'
-    if (s.startsWith('OUT')) return '读数超出了本实验的范围，保留原行，但别拿它算中位数。'
-    if (/^OK mm=\d+$/.test(s))
-      return 'mm= 后面是距离，单位是毫米。OK 表示程序接受了这次读数，还要拿直尺核对。'
+    case 'wire':
+    case 'init':
+    case 'timeout':
+      return '这行没有距离。先看报错发生在初始化时，还是已经开始测量之后。'
+    case 'out':
+      return '程序将这次读数标为 OUT，保留原行，但别拿它算中位数。'
+    case 'ok':
+      return n < 50 || n > 1000
+        ? '这行虽然写着 OK，读数却在 50～1000 mm 之外。先检查程序，别拿这次读数算中位数。'
+        : 'mm= 后面是距离，单位是毫米。OK 表示程序接受了这次读数，还要拿直尺核对。'
+    case 'hb':
+    case 'other':
+      return (
+        (kind === 'hb' ? '版本是 ' + build + '。' : '版本与预期的 ' + build + ' 不符，先核对程序。') +
+        '这是序号 ' +
+        n +
+        ' 的心跳，板上毫秒计数是 ' +
+        ms +
+        '。减去上一帧的计数就能算出间隔，遇到回绕要补上 2³²。'
+      )
   }
-  const m = /^HB (\S+) (\d+) (\d+)$/.exec(s)
-  if (id === 18 && m)
-    return `版本是 ${m[1]}，这是序号 ${m[2]} 的心跳。末尾的 ${m[3]} 是板子的毫秒计数，和上一行相减就能算出间隔。`
   return '这行和本章的示例格式不同。检查有没有电脑加的时间戳、启动消息，或其他程序的输出。'
 }

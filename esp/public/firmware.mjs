@@ -39,7 +39,8 @@ const intro = {
 const tabs = [...document.querySelectorAll('[data-ch]')]
 const link = 'https://github.com/2winter-dev/hardware-for-software-engineers/actions/runs/' + run
 $('build').href = link
-let pkg,
+let comparison = 0,
+  pkg,
   original,
   backup,
   current,
@@ -131,6 +132,7 @@ function ready() {
 const loadPackage = async (ch) =>
   checkBundle((await import('./lessons/ch' + ch + '.mjs')).default, ch)
 async function load() {
+  comparison++
   const ticket = ++sequence
   const ch = Number(location.hash.slice(1))
   const chapter = [11, 13, 18].includes(ch) ? ch : 11
@@ -274,24 +276,35 @@ $('compareFile').onclick = () => {
   $('local').value = ''
   $('local').click()
 }
+window.addEventListener('pagehide', () => {
+  comparison++
+  $('local').value = $('report').textContent = ''
+  $('compareFile').disabled = false
+})
 $('local').onchange = async () => {
   const file = $('local').files[0],
     lesson = pkg
   if (!file) return
+  const ticket = ++comparison
+  let bytes
+  $('local').value = ''
   $('compareFile').disabled = true
   $('report').textContent = '正在核对…'
   try {
     if (file.size !== capacity) throw Error('size')
-    const snapshot = await inspectBackup(new Uint8Array(await file.arrayBuffer()))
+    bytes = new Uint8Array(await file.arrayBuffer())
+    if (ticket !== comparison) return
+    const snapshot = await inspectBackup(bytes)
+    if (ticket !== comparison) return
     if (!sameLayout(snapshot.rows)) throw Error('layout')
     const result = await compareParts(lesson, snapshot.image)
-    if (lesson === pkg)
+    if (ticket === comparison)
       $('report').textContent =
         '分区布局相同。' +
         result.map((ok, i) => roles[i] + (ok ? '相同' : '不同')).join('，') +
         '。只对比各文件长度以内的内容。编译环境和启动记录的变化也可能让摘要不同。'
   } catch (error) {
-    if (lesson === pkg)
+    if (ticket === comparison)
       $('report').textContent =
         error.message === 'size'
           ? '这组练习只支持 4 MiB 整片备份。'
@@ -299,7 +312,8 @@ $('local').onchange = async () => {
             ? '分区布局与随书示例不同，已停止比对。'
             : '未能读取有效的分区表或校验未通过。请核对文件。'
   } finally {
-    if (lesson === pkg) {
+    bytes?.fill(0)
+    if (ticket === comparison) {
       $('compareFile').disabled = false
       $('local').value = ''
     }

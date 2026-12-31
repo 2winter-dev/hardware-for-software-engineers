@@ -1,4 +1,4 @@
-import { example, hex, parseTable, start } from './partitions.mjs'
+import { example, hex, parseDeviceTable, parseTable, start } from './partitions.mjs'
 export const capacity = 4 * 1024 * 1024
 export const sector = 4096
 export const boundaries = [0x1000, 0x8000, 0xe000, 0x10000]
@@ -97,9 +97,11 @@ export async function compareParts(pkg, image) {
 }
 export async function inspectBackup(image) {
   if (![1, 2, 4, 8, 16].some((n) => image.length === n * 1048576)) throw Error('capacity')
-  const table = tableOf(image)
+  const bytes = image.subarray(start, start + sector)
+  const table = parseDeviceTable(bytes, image.length)
+  if (!table.verified) throw Error('unverified')
   const sha256 = await digest(image)
-  return { ...table, image, sha256 }
+  return { ...table, bytes, capacity: image.length, image, sha256 }
 }
 
 // Expected final state of the four writes, including erased suffixes and untouched areas.

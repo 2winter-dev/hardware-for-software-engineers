@@ -21,9 +21,11 @@
 
 ## 选几行仔细看
 
-试试[重启](https://esp.2winter.com/?review=1#11-2)、[测距超时](https://esp.2winter.com/?review=1#13-3)或[心跳忽快忽慢](https://esp.2winter.com/?review=1#18-2)。在「选段排查」拖过曲线，或输入起止行号。「定位异常」会依次停在有问题的行，并带上前后各两行（如果有）。曲线显示整个窗口，统计和复查包只取选段。要比较相邻两帧，请把前一帧也选进去。
+试试[重启](https://esp.2winter.com/?review=1#11-2)、[测距超时](https://esp.2winter.com/?review=1#13-3)或[心跳忽快忽慢](https://esp.2winter.com/?review=1#18-2)。在「选段排查」拖过曲线，或输入起止行号。「定位异常」会依次停在有问题的行，并尽量带上前后各两行。用到了更早的计数或心跳时，选段还会往前延伸到那一行。曲线显示整个窗口，统计和复查包只取选段。要比较相邻两帧，请把前一帧也选进去。
 
-选段会固定当时的画面。上面的筛选框只影响日志列表和列表的复制按钮。「回到当前记录」会放弃选段，回到日志窗口正在显示的内容。
+真机接收时，先点「冻结显示」，再点日志下方的「下载」，保存当时的原文。选段只会固定下方的曲线和整理过的数据。上面的筛选框只影响日志列表和列表的复制按钮。「回到当前记录」会放弃选段，回到日志窗口正在显示的内容。
+
+在第 18 章的「粘贴日志」或「真机日志」里，按你打算写入的版本选择 hb-v1 或 hb-v2。切换预期版本会重新检查当前日志，并清除已选的片段和预览。回到示例或换章后恢复 hb-v1。
 
 点「预览给 Agent 的记录」先检查数字和行号。陌生文本会换成 `hidden`，非预期的心跳版本换成 `other`。不要在日志中放入密码、坐标或其他敏感信息。网页不会自动联系助手。点「下载复查包」可保存提问、选段数据、Python 脚本和许可，操作见[第 18 章](https://bichonworks.2winter.com/ch18#ch18-3)。
 
@@ -34,6 +36,16 @@
 打开本地文件时先选单独的应用镜像，再选同一次编译的分区表。更换应用或分区表时，旧的空间结论会清掉。工具按乐鑫的[镜像格式](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/firmware-image-format.html)、[应用描述](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html)和[分区表](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html)核对结构、段长度、校验字节和可选的 SHA-256 摘要。标记常量见 [esp_app_format.h](https://github.com/espressif/esp-idf/blob/v5.5/components/bootloader_support/include/esp_app_format.h) 和 [esp_app_desc.h](https://github.com/espressif/esp-idf/blob/v5.5/components/esp_app_format/include/esp_app_desc.h)。
 
 范围限于经典 ESP32、未签名的标准应用文件、最大 16 MiB、带应用描述。配对计算要求带校验和的 3072 或 4096 字节分区表，应用起点按 64 KiB 对齐，容量按 4 KiB 对齐。页面不验证实物板型、来源、两份文件的配套关系或能否启动，单独体检文件不访问串口。
+
+## 从旧备份里找一份应用
+
+打开[模拟备份](https://esp.2winter.com/inspect?match=1#18)，从「只放进 app1」换到「两边都放」。两份内容都对得上，光凭这份备份，仍然无法判断当时运行的是哪一份。再选「只改 app1 里的一个字节」，从 `0x150000` 往后数 32 字节，看看和网页给的位置是否一致。
+
+有自己的文件时，点「打开我的应用 .bin」，选当时单独编译的应用文件，再点「打开整片备份」。比较时会从备份的 `0x8000` 读取并校验[分区表](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html)，逐个核对 factory、OTA 和 test 应用分区。上方空间练习里选中的分区不会影响结果。
+
+- 适用于经典 ESP32 的 1、2、4、8 或 16 MiB 原始备份，按明文存放的应用比较。文件布局相符不能证明备份的来源。
+- 从每个分区起点比较和应用文件等长的一段。彩条显示比较范围，剩余空间不参与。装不下时跳过该分区。
+- 只显示差异数量和位置。备份可能含有密码，留在自己的电脑上就好。切换应用会清除比对结果，网页不会连接板子或上传文件。
 
 ## 板子跑的是哪一版？
 
@@ -96,6 +108,7 @@ python3 -m http.server 8723 --bind 127.0.0.1 -d esp/public
 - **第五阶段，定位闪存差异。** 支持比较两份本地备份，或对照模拟烧录前、读回和预期结果，逐级查看到字节。
 - **第六阶段，检查编译产物。** 支持单独应用镜像和分区表的本地检查，加入容量对比和地址练习。
 - **第七阶段，核对运行版本。** 支持模拟记录、粘贴日志和实验性的单行串口接收。
+- **第八阶段，从备份查找应用。** 支持三种模拟备份和本地文件，按各分区起点核对应用内容。
 
 ## 许可
 

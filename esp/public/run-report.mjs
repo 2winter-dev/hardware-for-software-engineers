@@ -5,9 +5,19 @@ export function readReports(text) {
   if (!text.trim()) return { error: '还没有记录。请粘贴从 RUN 开始的完整一行。' }
   if (text.length > 16384) return { error: '请只保留这次实验的几行记录，最多 16384 个字符。' }
   let found = null
-  for (const raw of text.split(/\r\n?|\n/)) {
+  for (const [index, raw] of text.split(/\r\n?|\n/).entries()) {
     const line = raw.trim()
-    if (!/^RUN(?:\s|$)/.test(line)) continue
+    if (!/^RUN(?:\s|$)/.test(line)) {
+      if (/RUN\s+(elf\s*=|unavailable\b)/i.test(line)) {
+        return {
+          error:
+            '第 ' +
+            (index + 1) +
+            ' 行的 RUN 前面还有其他文字。请关闭串口监视器的时间戳，只粘贴从 RUN 开始的完整记录。',
+        }
+      }
+      continue
+    }
     const m = /^RUN elf=([0-9a-fA-F]{64}) slot=0x([0-9a-fA-F]{1,8})$/.exec(line)
     if (!m)
       return { error: 'RUN 行不完整或格式不同。请保留 64 位十六进制摘要和 slot 地址，别加时间戳。' }
@@ -17,7 +27,12 @@ export function readReports(text) {
     if (!offset || offset % 65536 || offset >= 0x1000000)
       return { error: '这个分区起点不在本练习的经典 ESP32 布局范围内。' }
     if (found && (found.elf !== elf || found.offset !== offset))
-      return { error: '这几行报告了不同的构建或分区。先保留原日志，确认端口，再重新采集一次。' }
+      return {
+        error:
+          '第 ' +
+          (index + 1) +
+          ' 行和前面报告了不同的构建或分区。先保留原日志，确认端口，再重新采集一次。',
+      }
     found = { elf, offset }
   }
   return (
@@ -33,7 +48,8 @@ export function compareRun(elf, slot, reported) {
   const build = elf === reported.elf
   const place = slot ? reported.offset === slot.offset : null
   const title = !build
-    ? '构建摘要不同'
+    ? '构建摘要不同，' +
+      (place === false ? '分区起点也不同' : place === null ? '分区待核对' : '分区起点相同')
     : place === false
       ? '摘要相同，分区起点不同'
       : place === null

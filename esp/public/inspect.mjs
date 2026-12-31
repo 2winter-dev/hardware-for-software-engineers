@@ -1,6 +1,7 @@
 import { $ } from './common.mjs'
 import { checkBundle, rounded } from './flash-model.mjs'
 import { hex } from './partitions.mjs'
+import { setMatch, forgetMatch } from './match-panel.mjs'
 import { expectedSlot, setBuild, forgetRun } from './run-panel.mjs'
 import { embeddedElf, imageInfo, ImageError, slotsFrom, usage, limit } from './image-info.mjs'
 
@@ -15,7 +16,9 @@ const node = (tag, text) => {
   el.textContent = text
   return el
 }
-let openRun = new URLSearchParams(location.search).get('run') === '1'
+const params = new URLSearchParams(location.search)
+let firstPanel =
+  params.get('match') === '1' ? 'jumpMatch' : params.get('run') === '1' ? 'jumpRun' : null
 let version = 0,
   samples,
   selected = 0,
@@ -31,6 +34,7 @@ function clearPair() {
   $('room').className = ''
 }
 function begin(isLocal) {
+  forgetMatch()
   forgetRun()
   version++
   local = isLocal
@@ -228,7 +232,7 @@ function drawSegments(info) {
     ' 字节。'
 }
 
-function show(info, name) {
+function show(info, name, bytes) {
   app = info
   setBuild(
     info,
@@ -236,9 +240,18 @@ function show(info, name) {
     local,
     local ? null : embeddedElf(samples[(selected + 1) % samples.length].parts[3].bytes),
   )
-  if (openRun) {
-    openRun = false
-    requestAnimationFrame(() => $('jumpRun').click())
+  setMatch(
+    bytes,
+    name,
+    local ? null : samples[selected],
+    local ? null : samples[(selected + 1) % samples.length],
+  )
+  if (firstPanel) {
+    const button = $(firstPanel)
+    firstPanel = null
+    requestAnimationFrame(() => {
+      if (!button.hidden) button.click()
+    })
   }
   $('busy').hidden = $('mistake').hidden = true
   $('findings').hidden = false
@@ -304,7 +317,7 @@ async function renderSample() {
     if (kind === 'damage') bytes[64] ^= 1
     const result = await imageInfo(kind === 'cut' ? bytes.subarray(0, bytes.length - 16) : bytes)
     if (ticket !== version) return
-    show(result, part.file)
+    show(result, part.file, bytes)
     pair(slotsFrom(pkg.parts[1].bytes), '切换分区，看看下方的地址会不会变。')
   } catch (e) {
     if (ticket === version) problem(e)
@@ -329,19 +342,38 @@ $('budget').onchange = () => {
   renderSample()
 }
 $('resetLab').onclick = $('clearPair').onclick = reset
-$('chooseApp').onclick = () => $('appFile').click()
+let filePanel = null
+for (const [id, panel] of [
+  ['chooseApp', null],
+  ['matchChooseApp', 'matchPanel'],
+  ['pickBuild', 'runPanel'],
+]) {
+  $(id).onclick = () => {
+    filePanel = panel
+    $('appFile').click()
+  }
+}
 $('chooseTable').onclick = () => $('tableFile').click()
 $('appFile').onchange = async () => {
   const file = $('appFile').files[0]
   if (!file) return
+  const afterPick = filePanel
+  filePanel = null
   const ticket = begin(true)
   try {
     if (!file.size || file.size > limit)
       throw new ImageError('请选择非空、最大 16 MiB 的单独应用镜像。')
-    const result = await imageInfo(new Uint8Array(await file.arrayBuffer()))
-    if (ticket === version) show(result, file.name)
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const result = await imageInfo(bytes)
+    if (ticket === version) {
+      show(result, file.name, bytes)
+      if (afterPick) $(afterPick).scrollIntoView({ block: 'start' })
+    } else bytes.fill(0)
   } catch (e) {
-    if (ticket === version) problem(e)
+    if (ticket === version) {
+      problem(e)
+      $('mistake').scrollIntoView({ block: 'nearest' })
+    }
   }
 }
 $('tableFile').onchange = async () => {
@@ -359,7 +391,10 @@ $('tableFile').onchange = async () => {
     const rows = slotsFrom(new Uint8Array(await file.arrayBuffer()))
     if (ticket === version) pair(rows, file.name)
   } catch (e) {
-    if (ticket === version) problem(e)
+    if (ticket === version) {
+      problem(e)
+      $('mistake').scrollIntoView({ block: 'nearest' })
+    }
   } finally {
     if (ticket === version) $('chooseTable').disabled = false
   }

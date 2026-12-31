@@ -44,11 +44,15 @@ export class Receiver {
         }
         const parts = (tail + decoder.decode(value, { stream: true })).split('\n')
         tail = parts.pop()
-        if (tail.length > 1024) throw Error('long')
-        for (const line of parts) {
+        // A trailing CR can be the first half of a split CRLF. Check the
+        // unfinished line only after delivering complete lines in this chunk.
+        for (const part of parts) {
+          if (this.stopping) break
+          const line = part.replace(/\r$/, '')
           if (line.length > 1024) throw Error('long')
-          onLine(line.replace(/\r$/, ''))
+          onLine(line)
         }
+        if (!this.stopping && tail.replace(/\r$/, '').length > 1024) throw Error('long')
       }
     } finally {
       this.reader = null

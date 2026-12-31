@@ -1,13 +1,15 @@
 import { sectorMap } from './sector-map.mjs'
 import { scanChanges, summarize, inspectBackup, digest } from './flash-model.mjs'
 import { $ } from './common.mjs'
-import { example, hex, describe, inspectBoard, parseTable } from './partitions.mjs'
+import { example, hex, describe, inspectBoard, parseDeviceTable } from './partitions.mjs'
 
 const colors = ['#d29745', '#c76c56', '#147669', '#509a91', '#6089bb', '#987ab7']
 const supported = window.isSecureContext && !!navigator.serial?.requestPort
 const size = (n) =>
   n % 1048576 === 0 ? n / 1048576 + ' MiB' : n % 1024 === 0 ? n / 1024 + ' KiB' : n + ' B'
-let current, controller
+let current,
+  controller,
+  importTicket = 0
 const message = (text = '') => {
   $('error').textContent = text
   $('error').hidden = !text
@@ -92,7 +94,12 @@ function display(result, origin) {
   )
 }
 const sample = () => {
+  // Clearing or leaving the page invalidates a pending file read or digest.
+  importTicket++
   $('prepare').hidden = true
+  $('backup').checked = $('agree').checked = false
+  $('privacy').hidden = $('open').disabled = true
+  if (!controller) setBusy(false)
   message()
   display({ model: '经典 ESP32', capacity: 4194304, rows: example }, '教学示例')
 }
@@ -103,10 +110,11 @@ const errors = {
   table: '没有找到完整的标准分区表。请检查文件类型，或确认开发板使用默认布局。',
   checksum: '分区表校验失败，不能用这份数据判断布局。',
   bounds: '分区重叠、越界或地址不符合本实验的要求。',
+  alignment: '本实验只支持起点按 64 KiB 对齐、容量为 4 KiB 整数倍的应用分区。',
   protected: '芯片启用了受保护的下载模式，已停止读取。',
   unsupported: '这个实验目前只支持经典 ESP32，已停止读取。',
   unverified: '表中没有校验和，已停止整片备份。',
-  capacity: '没有认出闪存容量。此版支持 1～16 MiB 的经典 ESP32。',
+  capacity: '没有认出闪存容量。此版支持 1、2、4、8 或 16 MiB 的经典 ESP32。',
   stub: '未能启动临时读取程序。',
   short: '读到的数据不完整，未生成备份。',
   changed: '备份与先前读取的分区表不一致，未生成备份。',
@@ -118,24 +126,34 @@ $('importFile').onclick = () => {
 $('file').onchange = async () => {
   const f = $('file').files[0]
   if (!f || controller) return
+  const ticket = ++importTicket
+  $('file').value = ''
   $('prepare').hidden = true
   setBusy(true)
   message()
+  let pending
   try {
     if (f.size >= 1048576) {
       if (![1, 2, 4, 8, 16].includes(f.size / 1048576)) throw Error('capacity')
-      const data = await inspectBackup(new Uint8Array(await f.arrayBuffer()))
+      pending = new Uint8Array(await f.arrayBuffer())
+      if (ticket !== importTicket) return
+      const data = await inspectBackup(pending)
+      if (ticket !== importTicket) return
       display({ ...data, model: '本地镜像', imported: true }, '来自文件')
+      pending = null
       $('checks').scrollIntoView({ block: 'nearest' })
       return
     }
     if (![3072, 4096].includes(f.size)) throw Error('size')
     const bytes = new Uint8Array(await f.arrayBuffer())
-    display({ ...parseTable(bytes), model: '本地分区表', bytes }, '来自文件')
+    if (ticket !== importTicket) return
+    display({ ...parseDeviceTable(bytes), model: '本地分区表', bytes }, '来自文件')
   } catch (e) {
-    message((errors[e.message] || '文件读取失败。') + ' 下方仍是上一次的布局。')
+    if (ticket === importTicket)
+      message((errors[e.message] || '文件读取失败。') + ' 下方仍是上一次的布局。')
   } finally {
-    setBusy(false)
+    pending?.fill(0)
+    if (ticket === importTicket) setBusy(false)
   }
 }
 $('instructions').hidden = !supported
@@ -180,7 +198,7 @@ $('stop').onclick = () => {
 }
 window.addEventListener('pagehide', () => {
   controller?.abort()
-  if (current?.bytes) sample()
+  sample()
 })
 $('open').onclick = async () => {
   if (!supported || !$('agree').checked || controller) return
@@ -268,14 +286,16 @@ $('second').onchange = async () => {
   clearMap()
   $('compare').disabled = true
   $('diff').textContent = '正在本地比较…'
+  let bytes
   try {
     if (f.size !== first.capacity) throw Error('capacity')
-    const second = await inspectBackup(new Uint8Array(await f.arrayBuffer()))
+    bytes = new Uint8Array(await f.arrayBuffer())
+    if (first !== current) return
+    const second = await inspectBackup(bytes)
     if (first !== current) return
     const scan = scanChanges(first.image, second.image)
     const changes = summarize(scan)
     const stable = first.bytes.every((b, i) => b === second.bytes[i])
-    second.image.fill(0)
     sectorMap(
       $('backupMap'),
       scan,
@@ -298,6 +318,7 @@ $('second').onchange = async () => {
           ? '容量不同，不能按同一块闪存对比。'
           : '第二份备份的结构或分区表校验未通过。'
   } finally {
+    bytes?.fill(0)
     if (first === current) {
       $('compare').disabled = false
       $('second').value = ''

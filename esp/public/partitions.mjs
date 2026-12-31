@@ -37,6 +37,8 @@ export function parseTable(bytes, capacity = 0x100000000) {
   for (let i = 0; i < 3072; i += 32) {
     const magic = view.getUint16(i, true)
     if (magic === 0xffff && bytes.subarray(i, i + 32).every((x) => x === 255)) {
+      // A gap followed by another entry is not an old, checksum-free table.
+      if (!bytes.subarray(i + 32, 3072).every((n) => n === 255)) throw Error('table')
       end = true
       break
     }
@@ -74,6 +76,14 @@ export function parseTable(bytes, capacity = 0x100000000) {
   return { rows: rows.sort((a, b) => a.offset - b.offset), verified }
 }
 
+// Restrict this view to the same classic board geometry as the firmware lessons.
+export function parseDeviceTable(bytes, capacity) {
+  const table = parseTable(bytes, capacity)
+  if (table.rows.some((r) => r.type === 0 && (r.offset % 65536 || r.size % 4096)))
+    throw Error('alignment')
+  return table
+}
+
 // No Flash writes. Only the explicit maintenance action enters the ROM loader.
 // Never return a partial image on cancellation, failed reads or disconnection.
 export async function inspectBoard(
@@ -97,18 +107,21 @@ export async function inspectBoard(
     if (loader.chip?.CHIP_NAME !== 'ESP32') throw Error('unsupported')
     reset = true
     const model = await loader.chip.getChipDescription(loader)
+    signal?.throwIfAborted()
     progress('正在 RAM 中启动临时读取程序…')
     await loader.runStub()
     if (!loader.IS_STUB) throw Error('stub')
     signal?.throwIfAborted()
     const size = await loader.detectFlashSize()
+    signal?.throwIfAborted()
     const capacity = size && loader.flashSizeBytes(size)
-    if (!Number.isInteger(capacity) || capacity < 1024 * 1024 || capacity > 16 * 1024 * 1024)
-      throw Error('capacity')
+    if (![1, 2, 4, 8, 16].includes(capacity / 1048576)) throw Error('capacity')
     progress('正在读取分区表…')
     const bytes = await loader.readFlash(start, 4096)
-    const table = parseTable(bytes, capacity)
     signal?.throwIfAborted()
+    // A 3072-byte file is valid on disk, but a 3072-byte read here is truncated.
+    if (bytes.length !== 4096) throw Error('short')
+    const table = parseDeviceTable(bytes, capacity)
     let image = null
     if (backup) {
       if (!table.verified) throw Error('unverified')
@@ -116,7 +129,9 @@ export async function inspectBoard(
       for (let pos = 0; pos < capacity; pos += 65536) {
         signal?.throwIfAborted()
         progress('正在备份，请保持连接', pos / capacity)
+        signal?.throwIfAborted()
         const slice = await loader.readFlash(pos, 65536)
+        signal?.throwIfAborted()
         if (slice.length !== 65536) throw Error('short')
         image.set(slice, pos)
       }

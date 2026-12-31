@@ -264,6 +264,12 @@ select {
   background: #07534e;
   color: white;
 }
+#buildChoice {
+  padding-bottom: 0;
+}
+#expectedBuild {
+  max-width: 146px;
+}
 #paste,
 #usb {
   font-size: 14px;
@@ -2016,5 +2022,98 @@ input[type='checkbox'] {
 @media (max-width: 349px) {
   .elf {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#matchPanel {
+  scroll-margin-top: 18px;
+}
+#matchPanel .launch {
+  margin: 16px 0 0;
+}
+#matchMessage {
+  color: var(--sub);
+  margin-top: 14px;
+  font-size: 15px;
+}
+#matchMessage.error {
+  color: var(--gold);
+}
+#matchMessage:empty {
+  display: none;
+}
+#matchList {
+  padding: 0;
+  margin: 20px 0 8px;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+#matchList li {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) minmax(140px, 2fr) 3fr;
+  padding: 16px 20px;
+  gap: 20px;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--bg);
+  --tone: var(--sub);
+}
+#matchList .same {
+  --tone: var(--teal);
+  background: var(--soft);
+}
+#matchList .different {
+  --tone: var(--gold);
+}
+#matchList code,
+#matchList .region span {
+  display: block;
+  color: var(--sub);
+  font: 13px/1.65 var(--mono);
+}
+#matchList p,
+.matchNote p {
+  font-size: 14px;
+  color: var(--sub);
+  margin-top: 4px;
+}
+#matchList li > div:last-child strong {
+  color: var(--tone);
+}
+#matchList progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 12px;
+  border: 0;
+  margin: 6px 0 8px;
+  background: var(--panel);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#matchList progress::-webkit-progress-bar {
+  background: var(--panel);
+}
+#matchList progress::-webkit-progress-value {
+  background: var(--tone);
+}
+#matchList progress::-moz-progress-bar {
+  background: var(--tone);
+}
+.matchNote {
+  margin-top: 20px;
+}
+@media (max-width: 700px) {
+  #matchList li {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    padding: 14px;
+    gap: 10px;
+  }
+  #matchList li > div:last-child {
+    grid-column: 1/-1;
+  }
+  #matchPanel .runChoices button:last-child {
+    grid-column: 1/-1;
   }
 }

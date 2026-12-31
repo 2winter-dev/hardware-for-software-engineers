@@ -7,6 +7,7 @@
 在[心跳示例](https://esp.2winter.com/?review=1#18-2)选第 1～3 行，点「预览给 Agent 的记录」和「下载复查包」。解压后进入新文件夹，运行 `python3 -I recheck.py`。也可以留在本项目目录，用 `python3 -I recheck.py /path/to/capture.json` 指定解压出的数据文件。
 
 - `TASK.md` 是可以交给助手的提问。`capture.json` 只存选段的行号起点、来源、章节和整理过的记录。`hidden` 表示原文已遮去。
+- 第 18 章的新版复查包用 `expectedBuild` 记下预期版本。旧包默认按 `hb-v1` 解释。要检查第二版，请先在网页里选择 `hb-v2`，再导出新包。旧包里已经隐藏的版本名无法还原。
 - `issues` 里的 2 和 3 是原行号。间隔分别为 440 和 560 ms。`incomplete` 表示样本不足，三帧还做不了十帧的验收。
 - 退出码 0 表示选段未触发规则，1 表示有异常或样本不够，2 表示文件或参数有误。正式检查心跳原文时继续用下面的 `bench.py check`。
 
@@ -41,7 +42,7 @@ arduino-cli core list
 python3 bench.py build
 ```
 
-只有 `build` 调用外部程序。它先核对已安装的核心版本，再执行编译，生成 `output/hb-v1/` 及 `manifest.json`。遇到同名目录就停止。保留旧构建和对应源码以便回退，下一版修改草图的 `BUILD_ID`。不要在有未审查构建钩子的环境中执行编译。
+只有 `build` 调用外部程序。它先核对已安装的核心版本，再执行编译，生成 `output/hb-v1/` 及 `manifest.json`。遇到同名目录就停止。改草图里的 `BUILD_ID` 之前，把整个练习目录连同 `output/hb-v1/` 复制一份。要回退时，进入那份旧目录再运行 `plan`，它会核对当时的源码、清单和所有 .bin 文件。不要在有未审查构建钩子的环境中执行编译。
 
 ## 可选的实物步骤
 
@@ -55,7 +56,9 @@ python3 bench.py build
 
 ## BuildProbe
 
-先在[运行版本核对](https://esp.2winter.com/inspect?run=1#18)里试三种模拟记录。BuildProbe 是单独的实验，不能读取已被替换的旧程序。要保留原有应用时，停在文件检查，别上传。实物步骤尚未上板验证。
+想知道某个旧程序是否还在备份里？如果手头有当时的应用文件和整片备份，可以先在[备份里找程序](https://esp.2winter.com/inspect?match=1#18)。不用上传程序，也不用连开发板。
+
+打开[运行版本核对](https://esp.2winter.com/inspect?run=1#18)，以「原程序 · app0」为基准，再试另外三种情况。BuildProbe 是单独的实验，不能读取已被替换的旧程序。要保留原有应用时，停在文件检查，别上传。实物步骤尚未上板验证。
 
 ### 先保存一次完整构建
 

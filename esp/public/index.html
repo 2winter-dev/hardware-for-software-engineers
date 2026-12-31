@@ -23,7 +23,7 @@
 <section class="hero">
 <div><h1>串口观察台</h1><p>没带板子？选一章，点「单步」也能跟着做。</p>
 <div class="launch"><button id="connect"><i data-i="usb"></i>连接开发板</button>
-<a id="devices" href="device.html"><i data-i="grid"></i>芯片与分区</a><a id="firmware" href="firmware.html#11"><i data-i="step"></i>固件练习</a><a id="inspect" href="inspect.html#11">固件体检</a><span id="live" role="status">未连接</span></div></div>
+<a id="devices" href="device.html"><i data-i="grid"></i>芯片与分区</a><a id="firmware" href="firmware.html#11"><i data-i="step"></i>固件练习</a><a id="inspect" href="inspect.html#11"><i data-i="search"></i>固件体检</a><span id="live" role="status">未连接</span></div></div>
 <div class="art" aria-hidden="true"><img src="board.svg" alt=""><img src="dog.svg" alt=""></div>
 </section>
 <nav id="chapters" aria-label="选择实验">
@@ -39,6 +39,10 @@
 <button data-mode="demo"><i data-i="film"></i>示例回放</button>
 <button data-mode="paste"><i data-i="paste"></i>粘贴日志</button>
 <button data-mode="usb"><i data-i="usb"></i>真机日志</button>
+</div>
+<div class="controls" id="buildChoice" hidden>
+<label for="expectedBuild">预期版本</label>
+<select id="expectedBuild" autocomplete="off"><option>hb-v1</option><option>hb-v2</option></select>
 </div>
 <div class="controls" id="demo">
 <select id="example" aria-label="选择示例"></select>
@@ -118,7 +122,8 @@
 <details><summary>第一次用，怎样读这些记录？</summary>
 <p>选一个示例，先看看整段记录。点「回放」让消息逐条出现，或点「单步」一次读一行。点日志里的任意一行，可以看看这行从哪里来。换个示例，再看看哪一处变了。回放速度只用来演示，心跳间隔按板上时间计算。</p>
 <p>有自己的记录？选对应章节，把 IDE 中不带电脑时间戳的输出粘进来。也可以在支持 Web Serial 的桌面 Chrome 或 Edge 中连接实验板。接收时先停止，才能换章节。网页只保留最近 100 行，冻结时请在停止前下载当前画面，停止后会显示最新记录。筛选只影响显示和复制，下载会保留当前窗口里的全部记录。换章节或来源前记得先下载。</p>
-<p>「选段排查」按原始行号排列，最多保留 100 行。选段固定的是当前画面，后台仍可接收。上方的关键词筛选不影响这里。第 18 章按 hb-v1 检查。若有启动杂讯，先保存完整记录，再单独粘贴需要检查的心跳。正式验收还要用手册里的 bench.py 核对原始文件。</p></details>
+<p>第 18 章的示例固定用 hb-v1。检查自己的日志时，按计划烧录的 BUILD_ID 选「预期版本」。如果打算写入 hb-v2，却收到 hb-v1，这正是要查的问题。切换预期版本会重新检查当前日志，并清除选段和复查预览。</p>
+<p>「选段排查」按原始行号排列，最多保留 100 行。选段固定的是当前画面，后台仍可接收。上方的关键词筛选不影响这里。若有启动杂讯，先保存完整记录，再单独粘贴需要检查的心跳。正式验收还要用手册里的 bench.py 核对原始文件。</p></details>
 </main>
 <footer class="wrap">比熊工坊 · ESP32 实验室 <span>串口文本处理改编自 <a href="https://github.com/thelastoutpostworkshop/ESPConnect/tree/v1.1.26">ESPConnect</a> · <a href="ESPConnect.txt">MIT</a>　<a href="https://github.com/2winter-dev/hardware-for-software-engineers/blob/main/esp/README.md">源码与署名</a></span></footer>
 </body></html>

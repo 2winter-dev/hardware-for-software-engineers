@@ -3,11 +3,13 @@ import { lessons, inspect } from './lessons.mjs'
 import { plain, Receiver } from './serial.mjs'
 import { questions, explain } from './study.mjs'
 import { plot } from './plot.mjs'
+import { expectedFor } from './trace.mjs'
 
 import { $, icon } from './common.mjs'
 const receiver = new Receiver()
 const supported = window.isSecureContext && !!navigator.serial?.requestPort
 const connect = $('connect')
+const buildChoice = $('expectedBuild')
 function indicator(text, active = false) {
   $('live').textContent = text
   $('live').classList.toggle('active', active)
@@ -49,7 +51,9 @@ let lesson,
 const sample = () => lesson.variants[variant][1]
 const view = () => frozen?.rows || rows
 const startIndex = () => frozen?.offset ?? offset
-const lines = () => view().map((s) => plain(s).trim())
+// Keep the same input as bench.py for heartbeats. Removing control bytes
+// before validation could turn a damaged number into a valid timestamp.
+const lines = () => view().map((s) => (lesson.id === 18 ? s : plain(s)).trim())
 const matches = (s) => s.toLowerCase().includes($('filter').value.toLowerCase())
 const showError = (s) => {
   $('error').hidden = !s
@@ -57,10 +61,12 @@ const showError = (s) => {
 }
 function render() {
   const items = lines(),
+    start = startIndex(),
     out = $('output'),
     nodes = []
-  updateTrace(lesson.id, mode, items, startIndex(), !!timer || !!(receiver.reader && !frozen))
-  const analysis = inspect(lesson.id, items, startIndex())
+  const build = expectedFor(mode === 'demo' ? 'hb-v1' : buildChoice.value)
+  updateTrace(lesson.id, mode, items, start, !!timer || !!(receiver.reader && !frozen), build)
+  const analysis = inspect(lesson.id, items, start, build)
   $('heading').textContent = analysis.heading
   $('tip').textContent = analysis.tip
   $('result').classList.toggle('warn', analysis.warn)
@@ -73,15 +79,16 @@ function render() {
         : analysis.heading.startsWith('最近五行')
           ? '有效值中位数'
           : '最近读数'
-  $('caption').textContent = plot($('graph'), lesson.id, items, selected)
+  $('caption').textContent = plot($('graph'), lesson.id, items, selected, build)
   $('result').hidden = selected >= 0
   $('detail').hidden = selected < 0
   if (selected >= 0) {
     $('row').textContent = '第 ' + (selected + startIndex() + 1) + ' 行'
-    $('meaning').textContent = explain(lesson.id, items[selected])
+    $('meaning').textContent = explain(lesson.id, items[selected], build)
   }
+  const painted = receiver.reader && !frozen ? { rows: rows.slice(), offset: start } : null
   items.forEach((s, i) => {
-    if (!matches(s)) return
+    if (!matches(plain(s))) return
     const b = document.createElement('button'),
       no = document.createElement('span'),
       t = document.createElement('code')
@@ -92,7 +99,9 @@ function render() {
     b.setAttribute('aria-pressed', selected === i)
     b.onclick = () => {
       if (timer) pauseDemo()
-      if (receiver.busy && !frozen) freeze()
+      // The receive queue can advance between paint and click. Bind a clicked
+      // row to the window the reader actually saw, not its replacement.
+      if (receiver.busy && !frozen) freeze(painted)
       const pos = out.scrollTop
       selected = selected === i ? -1 : i
       render()
@@ -169,6 +178,8 @@ function choose(id, v = 0, m = 'demo') {
   lesson = lessons.find((l) => l.id === id) || lessons[0]
   variant = lesson.variants[v] ? v : 0
   mode = m
+  $('buildChoice').hidden = lesson.id !== 18 || mode === 'demo'
+  if ($('buildChoice').hidden) buildChoice.value = 'hb-v1'
   history.replaceState(
     null,
     '',
@@ -178,7 +189,7 @@ function choose(id, v = 0, m = 'demo') {
   $('expected').textContent =
     '只接收 115200 波特的文本。' +
     {
-      11: '第 11 章的程序每秒打印一行 cycle=。',
+      11: '第 11 章的原版程序约每秒打印一行 cycle=。',
       13: '第 13 章的程序会报告距离或错误。',
       18: '第 18 章的程序每半秒发一行 HB。',
     }[lesson.id]
@@ -192,11 +203,15 @@ function choose(id, v = 0, m = 'demo') {
   $('firmware').href = 'firmware.html#' + lesson.id
   $('chapter').href = 'https://bichonworks.2winter.com/' + lesson.link
   $('question').textContent = lesson.title
-  $('intro').textContent = lesson.intro
+  $('intro').textContent =
+    lesson.intro +
+    ($('buildChoice').hidden
+      ? ''
+      : '预期版本按你原本打算写入的 BUILD_ID 来选。切换后会重新检查当前日志，并清除选段和预览。')
   $('example').replaceChildren(...lesson.variants.map(([label], i) => new Option(label, i)))
   $('example').value = variant
   $('text').value = $('filter').value = ''
-  $('text').placeholder = sample().slice(0, 3).join('\n')
+  updatePlaceholder()
   $('consent').checked = false
   $('port').disabled = true
   document.querySelector('.challenge').hidden = m !== 'demo'
@@ -226,6 +241,17 @@ modes.forEach(
     }),
 )
 $('example').onchange = () => choose(lesson.id, +$('example').value)
+function updatePlaceholder() {
+  $('text').placeholder = sample()
+    .slice(0, 3)
+    .map((s) => s.replace('hb-v1', expectedFor(buildChoice.value)))
+    .join('\n')
+}
+buildChoice.onchange = () => {
+  resetTrace()
+  updatePlaceholder()
+  render()
+}
 $('filter').oninput = () => {
   selected = -1
   render()
@@ -313,13 +339,13 @@ $('save').onclick = () => {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
-function freeze() {
-  frozen = frozen ? null : { rows: rows.slice(), offset }
+function freeze(snapshot) {
+  frozen = frozen ? null : snapshot || { rows: rows.slice(), offset }
   selected = -1
   $('hold').textContent = frozen ? '继续显示' : '冻结显示'
   render()
 }
-$('hold').onclick = freeze
+$('hold').onclick = () => freeze()
 $('consent').onchange = () => {
   $('port').disabled = !$('consent').checked
 }
