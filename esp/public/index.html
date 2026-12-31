@@ -33,6 +33,13 @@
 <a id="chapter" target="_blank" rel="noopener">回到课文 ↗</a>
 </nav>
 <noscript>请允许本页运行 JavaScript 来使用观察台。</noscript>
+<div id="toolNav" role="group" aria-label="随章工具">
+<span>动手试试</span>
+<button data-tool="sample" aria-controls="bench">白卡采集</button>
+<button data-tool="scan" aria-controls="bench">I²C 扫描</button>
+<button data-tool="pointer" aria-controls="bench">指针检查</button>
+<button data-tool="terminal" aria-controls="bench">串口对话</button>
+</div>
 <div class="desk">
 <section class="console" aria-label="串口日志">
 <div class="source" id="modes">
@@ -63,18 +70,22 @@
 <li>勾选下方确认框，点「选择串口」，在浏览器弹窗中选中你的板子，再点「连接」。</li>
 </ol>
 <p id="expected"></p>
+<div class="rate"><label for="baud">串口波特率</label>
+<input id="baud" type="number" inputmode="numeric" value="115200" min="300" max="2000000" step="1" autocomplete="off"><button id="resetRate">恢复 115200</button></div>
+<div id="rateHint">按程序里 Serial.begin 括号中的数字填写。改完速率要重新确认。</div>
 </div>
 <div id="unavailable" hidden><strong>这个窗口无法使用串口</strong>
 <p>请用电脑上的 Chrome 或 Edge 打开此页。某些应用内置的浏览器无法弹出设备列表。也可以点「粘贴日志」分析已有记录。</p>
 <button class="copyUrl">复制当前网址</button></div>
-<div id="connected" hidden><strong>已连接 · 只接收日志</strong><p id="identity"></p></div>
+<div id="connected" hidden><strong>已连接 · 默认只接收日志</strong><p id="identity"></p></div>
 <label id="agreement"><input type="checkbox" id="consent">我已核对板子和接线，允许选择串口。</label>
 <div class="controls"><button id="hold" hidden>冻结显示</button><button id="port" class="primary" disabled>选择串口</button></div>
 </div>
 <details id="trouble" hidden><summary>列表里没有板子，或连接后一直没消息？</summary>
 <p>线能充电不一定能传数据。换一根确认能传文件的 USB 线，直接接电脑。如果有多个端口，先取消选择，拔掉这块板子再对比列表，重新插上后选择多出来的那一项。</p>
-<p>只有在程序主动打印消息时才能收到日志。检查程序里有没有 Serial.begin(115200) 和打印语句。只想确认芯片型号，可以停止接收后打开「芯片与分区」。</p></details>
+<p>只有在程序主动打印消息时才能收到日志。检查打印语句和 Serial.begin 里的速率，随书程序用 115200。只想确认芯片型号，可以停止接收后打开「芯片与分区」。</p></details>
 <div id="error" role="alert" hidden></div>
+<div id="switchHint" hidden><p id="suggestion"></p><button id="changeAnalysis" hidden></button></div>
 <div class="terminal">
 <div class="termhead"><i data-i="terminal"></i><b id="status">示例</b><span id="total"></span>
 <label><i data-i="search"></i><input id="filter" aria-label="筛选日志" type="search" placeholder="筛选日志"></label></div>
@@ -95,6 +106,81 @@
 <div id="detail" hidden><button id="reset">返回整段</button><h3 id="row"></h3><p id="meaning"></p></div>
 </section>
 </div>
+<section id="bench" class="trace" hidden aria-labelledby="benchTitle">
+<div class="traceTop">
+<h2 id="benchTitle" tabindex="-1"></h2><a class="how" id="benchLesson" target="_blank" rel="noopener"></a>
+<button id="foldBench">收起</button>
+</div>
+<div id="capture" hidden>
+<p class="traceIntro">白卡依次停在 150、300 和 150 mm 处。每次只取连续五行。遇到越界或报错，照样留在原位。回到第一次的位置，读数会一样吗？</p>
+<div class="controlRow">
+<label for="dataSource">数据来源</label><select id="dataSource" autocomplete="off">
+<option value="demo">模拟三次测量</option><option value="paste">我自己的五行记录</option><option value="usb">连接测距板采集</option></select>
+<span id="kept"></span></div>
+<div id="fiveRows" hidden>
+<label for="batch">贴入本次的五行原始记录。也可以从上面的日志窗口取最后五行。</label>
+<textarea id="batch" rows="5" maxlength="5126" spellcheck="false" autocomplete="off" placeholder="OK mm=149"></textarea>
+<button id="takeFive">取窗口最后五行</button></div>
+<div class="traceActions">
+<button class="action" id="takeReading"></button><button id="undoGroup">撤回上一组</button>
+<button id="saveGroups">下载记录（JSON）</button>
+</div>
+<p class="traceIntro" id="captureState" role="status"></p>
+<div class="sampleGrid">
+<div>
+<div id="readings"></div>
+<p id="interpretation"></p>
+</div>
+<figure><svg id="distancePlot" viewBox="0 0 450 176" role="img" aria-label="三组白卡测距曲线"></svg>
+<figcaption>纵轴为毫米。青点是每次读数，虚线是尺上的刻度，叉号表示这行没采用。不同组之间不连线。</figcaption></figure>
+</div>
+<details><summary>展开五行原文和计算过程</summary>
+<p>只用 50～1000 mm 范围内标为 OK 的值。先按大小排序，取中间的数，若有两个就算它们的平均值。偏差等于中位数减去尺上的刻度。跨度是最大值减最小值。</p>
+<div id="rawGroups"></div>
+<p>模拟、粘贴和实测各存一份，切换来源仍能回来。只在本页保留。下载含原始文本，分享前先检查隐私。</p></details>
+</div>
+<div id="logCheck" hidden>
+<p id="checkIntro" class="traceIntro"></p>
+<div class="controlRow">
+<label for="trial">试一组记录</label>
+<select id="trial" autocomplete="off"></select>
+<button id="readWindow">复制上方日志到这里</button>
+</div>
+<div class="sampleGrid">
+<div><label for="trialLines">可以改一行再检查，也可以粘贴自己的原文。</label>
+<textarea id="trialLines" rows="6" autocomplete="off" spellcheck="false" maxlength="65537"></textarea></div>
+<div><button id="checkLines" class="action">逐行检查</button>
+<div id="diagnosis" role="status"><strong id="diagnosticTitle"></strong><p id="diagnosticHint"></p></div>
+</div></div>
+</div>
+<div id="dialogue" hidden>
+<p class="traceIntro">先给模拟板发一行 PING，看看它回什么。再发 ECHO 42，试试把 42 改成别的数字。切换到实物之前请确认自己的程序会怎样处理这一行。</p>
+<div class="controlRow">
+<label for="target">发送给</label>
+<select id="target" autocomplete="off"><option value="demo">网页模拟板</option><option value="usb">我的实验板</option></select>
+<button id="connectHere" hidden>去连接开发板 ↑</button>
+<a href="SerialEcho.ino" download>下载 SerialEcho.ino</a>
+</div>
+<div class="sampleGrid">
+<div>
+<label for="command">一行可打印的英文字符，最多 64 个</label>
+<input id="command" type="text" autocomplete="off" spellcheck="false" value="PING" maxlength="65">
+<div class="controlRow"><button data-command="PING">填入 PING</button><button data-command="ECHO 42">填入 ECHO 42</button>
+<label for="ending">行尾</label><select id="ending"><option value="lf">LF</option><option value="crlf">CR + LF</option></select></div>
+<label id="allowWrite" hidden><input type="checkbox" id="oneLine" autocomplete="off">这是我自己的练习板。我已核对程序和当前端口，允许发送上面这一行。</label>
+<button class="action" id="writeLine">发送给模拟板</button>
+</div>
+<div><pre id="response" role="status"></pre>
+<p id="targetNote"></p>
+<button id="backToLog">看接收窗口 ↑</button>
+</div>
+</div>
+<details><summary>自己的开发板怎样回答？</summary>
+<p>先在模拟板上练习。想试实物，请用断开外设的自有经典 ESP32 实验板，按第 11 章的方法在 IDE 中检查并上传 SerialEcho.ino。关闭 IDE 的串口监视器，点上方「连接开发板」，保持 115200 波特。等看到 READY echo，再回来选「我的实验板」。</p>
+<p>随书点灯、测距和心跳程序不会回答 PING。只给已确认能处理输入的实验程序发送消息。每次要单独勾选并点发送。页面不会自动发送或重试。重新连接后默认用模拟板。</p>
+</details>
+</div>
+</section>
 <section class="trace" id="trace" aria-labelledby="traceTitle">
 <div class="traceTop"><h2 id="traceTitle">选段排查</h2>
 <span id="tracking"></span><button id="follow" hidden>回到当前记录</button>
@@ -121,7 +207,7 @@
 <section class="challenge"><div><b>想一想</b><h2 id="prompt"></h2></div><div id="answers"></div><p id="explain" role="status" hidden></p></section>
 <details><summary>第一次用，怎样读这些记录？</summary>
 <p>选一个示例，先看看整段记录。点「回放」让消息逐条出现，或点「单步」一次读一行。点日志里的任意一行，可以看看这行从哪里来。换个示例，再看看哪一处变了。回放速度只用来演示，心跳间隔按板上时间计算。</p>
-<p>有自己的记录？选对应章节，把 IDE 中不带电脑时间戳的输出粘进来。也可以在支持 Web Serial 的桌面 Chrome 或 Edge 中连接实验板。接收时先停止，才能换章节。网页只保留最近 100 行，冻结时请在停止前下载当前画面，停止后会显示最新记录。筛选只影响显示和复制，下载会保留当前窗口里的全部记录。换章节或来源前记得先下载。</p>
+<p>有自己的记录？选对应章节，把 IDE 中不带电脑时间戳的输出粘进来。也可以在支持 Web Serial 的桌面 Chrome 或 Edge 中连接实验板。接收时先停止，才能换章节。网页只保留最近 100 行，冻结时请在停止前下载当前画面，停止后会显示最新记录。筛选只影响显示和复制，下载会保留当前窗口里的全部记录。换章节时原文会留下重新分析，粘贴和真机窗口分别保留。离开页面前请下载要用的记录。</p>
 <p>第 18 章的示例固定用 hb-v1。检查自己的日志时，按计划烧录的 BUILD_ID 选「预期版本」。如果打算写入 hb-v2，却收到 hb-v1，这正是要查的问题。切换预期版本会重新检查当前日志，并清除选段和复查预览。</p>
 <p>「选段排查」按原始行号排列，最多保留 100 行。选段固定的是当前画面，后台仍可接收。上方的关键词筛选不影响这里。若有启动杂讯，先保存完整记录，再单独粘贴需要检查的心跳。正式验收还要用手册里的 bench.py 核对原始文件。</p></details>
 </main>

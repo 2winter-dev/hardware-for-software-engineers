@@ -1,6 +1,8 @@
 import { updateTrace, resetTrace } from './scope.mjs'
 import { lessons, inspect } from './lessons.mjs'
-import { plain, Receiver } from './serial.mjs'
+import { plain, Receiver, validBaud } from './serial.mjs'
+import { recognize } from './bench.mjs'
+import { benchControls } from './bench-ui.mjs'
 import { questions, explain } from './study.mjs'
 import { plot } from './plot.mjs'
 import { expectedFor } from './trace.mjs'
@@ -48,6 +50,10 @@ let lesson,
   timer,
   paused = false,
   frozen = null
+// Persist drafts only in this tab. Changing the lesson changes the parser,
+// not the captured input. Never mix live and pasted records.
+const retained = { usb: { rows: [], offset: 0 }, paste: { rows: [], offset: 0 } }
+let savedRows = 0
 const sample = () => lesson.variants[variant][1]
 const view = () => frozen?.rows || rows
 const startIndex = () => frozen?.offset ?? offset
@@ -59,6 +65,59 @@ const showError = (s) => {
   $('error').hidden = !s
   $('error').textContent = s
 }
+const bench = benchControls({
+  receiver,
+  view,
+  connect: () => connect.click(),
+  mode: () => mode,
+  frozen: () => !!frozen,
+})
+function suggest(items) {
+  const match = mode === 'demo' ? null : recognize(items)
+  const panel = $('switchHint'),
+    button = $('changeAnalysis')
+  panel.hidden = true
+  button.hidden = true
+  button.disabled = false
+  button.onclick = null
+  if (!match) return
+  const hint = $('suggestion')
+  if (match === lesson.id) {
+    if (match !== 13 || !items.some((s) => /^(?:(?:OK|OUT) \d+|ERROR)$/.test(s))) return
+    hint.textContent =
+      '看到了第 13 章的简写。OK 和 OUT 后的数字按毫米读。单独的 ERROR 只知道报了错，复查包里会隐去未识别的内容。'
+  } else if (match === 'mixed') {
+    hint.textContent =
+      '记录里有不止一种程序的输出。先下载原文，再分段粘贴。当前只按第 ' +
+      lesson.id +
+      ' 章的规则分析。'
+  } else if (typeof match === 'number') {
+    const found = lessons.find((l) => l.id === match)
+    hint.textContent =
+      '这段像是第 ' +
+      match +
+      ' 章的「' +
+      found.label +
+      '」记录。' +
+      (receiver.busy ? '停止接收后可切换，原文还在。' : '可以保留原文换一套规则。')
+    button.textContent = '用第 ' + match + ' 章分析 →'
+    button.disabled = !!receiver.busy
+    button.hidden = false
+    button.onclick = () => choose(match, 0, mode)
+  } else {
+    hint.textContent =
+      match === 'scan'
+        ? '找到了 I²C 扫描输出。先检查 count 是否完整。'
+        : '这段看起来是第 15 章的指针日志。'
+    button.textContent = '用随章工具检查 →'
+    button.hidden = false
+    button.onclick = () => {
+      bench.show(match)
+      $('readWindow').click()
+    }
+  }
+  panel.hidden = false
+}
 function render() {
   const items = lines(),
     start = startIndex(),
@@ -67,6 +126,7 @@ function render() {
   const build = expectedFor(mode === 'demo' ? 'hb-v1' : buildChoice.value)
   updateTrace(lesson.id, mode, items, start, !!timer || !!(receiver.reader && !frozen), build)
   const analysis = inspect(lesson.id, items, start, build)
+  suggest(items)
   $('heading').textContent = analysis.heading
   $('tip').textContent = analysis.tip
   $('result').classList.toggle('warn', analysis.warn)
@@ -170,6 +230,7 @@ function quiz() {
 }
 function choose(id, v = 0, m = 'demo') {
   if (receiver.busy) return
+  if (retained[mode]) retained[mode] = { rows, offset }
   resetTrace()
   clearInterval(timer)
   timer = null
@@ -183,11 +244,11 @@ function choose(id, v = 0, m = 'demo') {
   history.replaceState(
     null,
     '',
-    '#' + lesson.id + (mode === 'usb' ? '-usb' : variant ? '-' + variant : ''),
+    '#' + lesson.id + (mode === 'demo' ? (variant ? '-' + variant : '') : '-' + mode),
   )
   $('trouble').hidden = mode !== 'usb' || !supported
   $('expected').textContent =
-    '只接收 115200 波特的文本。' +
+    '随书程序都用 115200 波特。' +
     {
       11: '第 11 章的原版程序约每秒打印一行 cycle=。',
       13: '第 13 章的程序会报告距离或错误。',
@@ -210,13 +271,13 @@ function choose(id, v = 0, m = 'demo') {
       : '预期版本按你原本打算写入的 BUILD_ID 来选。切换后会重新检查当前日志，并清除选段和预览。')
   $('example').replaceChildren(...lesson.variants.map(([label], i) => new Option(label, i)))
   $('example').value = variant
-  $('text').value = $('filter').value = ''
+  $('filter').value = ''
   updatePlaceholder()
   $('consent').checked = false
   $('port').disabled = true
   document.querySelector('.challenge').hidden = m !== 'demo'
-  rows = m === 'demo' ? [...sample()] : []
-  offset = 0
+  rows = m === 'demo' ? [...sample()] : retained[m].rows
+  offset = m === 'demo' ? 0 : retained[m].offset
   selected = -1
   frozen = null
   showError('')
@@ -225,13 +286,13 @@ function choose(id, v = 0, m = 'demo') {
 }
 function load() {
   const [id, v] = location.hash.slice(1).split('-')
-  choose(Number(id), Number(v), v === 'usb' ? 'usb' : 'demo')
+  choose(Number(id), Number(v), ['usb', 'paste'].includes(v) ? v : 'demo')
 }
 window.addEventListener('hashchange', load)
 chapters.forEach(
   (btn) =>
     (btn.onclick = () => {
-      if (+btn.dataset.id !== lesson.id) choose(+btn.dataset.id, 0, mode === 'usb' ? 'usb' : 'demo')
+      if (+btn.dataset.id !== lesson.id) choose(+btn.dataset.id, 0, mode)
     }),
 )
 modes.forEach(
@@ -286,11 +347,14 @@ $('play').onclick = () => {
   advance()
 }
 $('clear').onclick = () => {
+  if (mode !== 'demo' && !confirm('确定清空这份日志？保留原文请先点「下载」。')) return
   resetTrace()
   rows = []
   cursor = offset = 0
   selected = -1
-  $('filter').value = $('text').value = ''
+  $('filter').value = ''
+  if (mode === 'paste') $('text').value = ''
+  if (mode === 'usb') savedRows = 0
   showError('')
   pauseDemo()
 }
@@ -337,6 +401,7 @@ $('save').onclick = () => {
   a.href = URL.createObjectURL(new Blob([view().join('\n') + '\n'], { type: 'text/plain' }))
   a.download = `esp32-${mode}-ch${lesson.id}.txt`
   a.click()
+  if (mode === 'usb') savedRows = startIndex() + view().length
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 function freeze(snapshot) {
@@ -346,8 +411,22 @@ function freeze(snapshot) {
   render()
 }
 $('hold').onclick = () => freeze()
-$('consent').onchange = () => {
-  $('port').disabled = !$('consent').checked
+function checkRate() {
+  const valid = validBaud($('baud').valueAsNumber)
+  $('baud').setAttribute('aria-invalid', !valid)
+  $('rateHint').textContent = valid
+    ? '按程序里 Serial.begin 括号中的数字填写。改完速率要重新确认。'
+    : '请输入 300～2000000 的整数。硬件还需要支持这个速率。'
+  $('port').disabled = !$('consent').checked || !valid
+}
+$('consent').onchange = checkRate
+$('baud').oninput = () => {
+  $('consent').checked = false
+  checkRate()
+}
+$('resetRate').onclick = () => {
+  $('baud').value = 115200
+  $('baud').oninput()
 }
 function lock(active) {
   connect.disabled = active
@@ -355,7 +434,8 @@ function lock(active) {
   $('guide').hidden = $('agreement').hidden = active
   $('connected').hidden = true
   indicator(active ? '等待选择' : '未连接')
-  for (const btn of [...chapters, ...modes, $('consent')]) btn.disabled = active
+  for (const btn of [...chapters, ...modes, $('consent'), $('baud'), $('resetRate')])
+    btn.disabled = active
   $('port').disabled = true
   $('port').textContent = active ? '正在选择…' : '选择串口'
   $('hold').hidden = true
@@ -369,8 +449,17 @@ $('port').onclick = async () => {
     return
   }
   if (!supported || !$('consent').checked || mode !== 'usb') return
+  const rate = $('baud').valueAsNumber
+  if (!validBaud(rate)) return checkRate()
+  if (
+    rows.length &&
+    savedRows !== rows.length + offset &&
+    !confirm('连接成功后会开始一份新日志。需要保留旧日志？请点取消，然后下载。')
+  )
+    return
   showError('')
   lock(true)
+  let quiet
   try {
     await receiver.open(
       navigator.serial,
@@ -381,7 +470,8 @@ $('port').onclick = async () => {
         $('connected').hidden = false
         const hex = (n) => n.toString(16).toUpperCase().padStart(4, '0')
         $('identity').textContent =
-          '115200 波特' +
+          rate +
+          ' 波特' +
           (info.usbVendorId != null && info.usbProductId != null
             ? ' · USB VID:PID ' +
               hex(info.usbVendorId) +
@@ -390,6 +480,7 @@ $('port').onclick = async () => {
               '（USB 接口标识，不能据此判断芯片型号）'
             : '')
         rows = []
+        savedRows = 0
         offset = 0
         selected = -1
         frozen = null
@@ -398,6 +489,10 @@ $('port').onclick = async () => {
         $('hold').textContent = '冻结显示'
         $('port').disabled = false
         $('port').textContent = '停止接收'
+        bench.connection()
+        quiet = setTimeout(() => {
+          if (receiver.reader && !rows.length) $('trouble').open = true
+        }, 3500)
         render()
       },
       (line) => {
@@ -406,12 +501,14 @@ $('port').onclick = async () => {
           offset++
         }
         rows.push(line)
+        bench.record(line)
         if (!frame && !frozen)
           frame = requestAnimationFrame(() => {
             frame = null
             render()
           })
       },
+      rate,
     )
   } catch (e) {
     showError(
@@ -426,6 +523,8 @@ $('port').onclick = async () => {
               : '无法打开串口或连接已断开。检查数据线，关闭占用串口的软件后重试。',
     )
   } finally {
+    clearTimeout(quiet)
+    bench.connection()
     if (frozen) {
       frozen = null
       selected = -1
@@ -441,5 +540,6 @@ window.addEventListener('pagehide', () => {
   if (timer) pauseDemo()
 })
 load()
+bench.load()
 if (new URLSearchParams(location.search).get('review') === '1' && mode === 'demo')
   requestAnimationFrame(() => $('jumpTrace').click())

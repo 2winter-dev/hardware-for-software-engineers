@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-31
-change: 用红灯的两个读数解释压降，改写电流、时间常数、波特率等词条。
+change: 补上六章新课的常用词和原文入口。
 kind: appendix
 letter: A
 anchor: appendix-a

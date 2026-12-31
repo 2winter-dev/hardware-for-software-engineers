@@ -44,7 +44,78 @@ python3 bench.py build
 
 只有 `build` 调用外部程序。它先核对已安装的核心版本，再执行编译，生成 `output/hb-v1/` 及 `manifest.json`。遇到同名目录就停止。改草图里的 `BUILD_ID` 之前，把整个练习目录连同 `output/hb-v1/` 复制一份。要回退时，进入那份旧目录再运行 `plan`，它会核对当时的源码、清单和所有 .bin 文件。不要在有未审查构建钩子的环境中执行编译。
 
-## 可选的实物步骤
+## 先在电脑上演练一次升级
+
+先想想，程序已经写进去了，为什么心跳还会不合格？运行下面四条命令。不需要板子、串口、Arduino CLI 或额外的 Python 包。
+
+```sh
+python3 station.py
+python3 station.py demo --fault interrupted
+python3 station.py demo --fault mismatch
+python3 station.py demo --fault heartbeat
+```
+
+第一条和 `python3 station.py demo` 相同。它在内存里放一块 4 MiB 模拟板，先留下 hb-v1 的备份，再模拟把 hb-v2 写入 app0。软件会检查整个读回结果，最后核对十帧模拟心跳。看到 `PASS`，说明这次演练符合预期。
+
+| 尝试 | 先猜哪一步会失败 | 如何核对 |
+|---|---|---|
+| `interrupted` | 应用只写到一半 | 读回结果和预期不同。检查器给出第一处差异的位置 |
+| `mismatch` | 从应用起始位置往后数 32 个字节，有一个字节不同 | `0x10000 + 0x20 = 0x10020`，检查器会显示 `0x010020` |
+| `heartbeat` | 文件都对，但少了第 3 帧 | 读回检查通过，运行验收拒绝。用 `bench.py demo` 看少一帧还会引出哪两项变化 |
+
+后三次都会在模拟板上恢复原来的字节，按 hb-v1 再看十帧。`RESTORED` 表示预设故障已被发现，模拟恢复也通过了。因此四条命令在按预期完成练习时都返回 0。练习用的两段数据不能启动，程序不会把它们保存成可写入设备的固件。
+
+## 分开审查备份、应用和运行结果
+
+这是第十二、十三阶段的**本地实验工具**。`station.py` 从不探测设备或串口，不调用 esptool，不执行实体写入、擦除、重试或恢复。下文的 `plan` 与 `restore-plan` 各自需要本人在交互式终端确认一次审查范围。它们不会授权助手操作设备，也不会生成一条可以复制执行的烧录命令。
+
+实物工具链尚未上板验收。初次学习做到上面的内存演练即可。以下练习供已经有可信编译产物、备份和实验记录的读者复查。仅限本人专用的经典 ESP32-DevKitC V4、WROOM-32、4 MiB、随书默认布局。设备身份、实际启动分区、保护状态有任何一项不明确，就不要做实机操作。不要使用生产板或受保护设备。不要关闭保护来适配这套练习。
+
+### 1. 把改动限制为一个版本号
+
+用默认 `hb-v1` 先运行 `python3 bench.py build`。保留完整目录和原始版本。另存一份项目副本，连同刚才的 `output/hb-v1/` 一起复制过来。只在副本里把 `Heartbeat/Heartbeat.ino` 中的 `BUILD_ID` 改成 `hb-v2`。保留原有换行方式。检查差异后，用同一个工具链再次运行 `python3 bench.py build`。副本中应该同时有 `output/hb-v1/` 和 `output/hb-v2/` 两套独立产物。
+
+可以请 Agent 先在项目副本里做这件小事。
+
+> 只读核对这次改动。请列出修改的那一行、两套清单中的版本号和应用摘要，解释为什么要分别验收读回文件和心跳。没有编译产物就指出缺少什么。不要查看设备备份、扫描串口、上传或操作实物。
+
+原始备份可能含有凭据，放在本人电脑的独立目录中，别发给助手或上传到仓库。下面用相对路径示意，实际使用时请改成自己的本地路径。
+
+### 2. 先审查两次独立读取的完整备份
+
+```sh
+python3 station.py review --before before-a.bin --second before-b.bin
+```
+
+必须是同一块专用实验板、同一状态下两次独立读到的 4 MiB 文件。复制文件不算第二次读取。程序能拒绝同一个文件和内容有差异的备份，但无法证明它们来自哪块板。
+
+本工具核对两版源码、清单、应用结构和尾部校验。分区表、引导程序和启动选择记录须与[随书审查过的构建](https://github.com/2winter-dev/hardware-for-software-engineers/actions/runs/52909974242)一致。旧应用必须从 `0x10000` 开始与 hb-v1 逐字节相同。新旧应用必须占用相同数量的 4 KiB 扇区，且不能超出 app0。任何一项不同都会停止，即使另一块板本来能正常运行。不要改写原有布局来让检查通过。
+
+### 3. 分别演练本人确认和读回验收
+
+```sh
+python3 station.py plan --before before-a.bin --second before-b.bin --port COM7
+python3 station.py verify --before before-a.bin --second before-b.bin --after after.bin --log new.txt
+```
+
+COM7 只是示例。用你独立核对过的端口名，检查备份、新旧应用和预计读回的摘要、扇区数量与范围，再按提示复述端口、版本与备份摘要前缀。看到 `REVIEW ONLY`，表示你确认了待审查的计划。没有设备被操作，也没有生成 `after.bin` 或 `new.txt`。缺少独立实测结果时就在这里停下。
+
+`verify` 只用已取得的完整读回和原始运行日志。`after.bin` 应是写入后、程序重新启动前的整片读回。先核对 app0 计划范围之外没有任何改变，再核对应用与扇区余量，最后按 hb-v2 检查 `new.txt` 中至少十帧心跳。即使日志通过，仍要独立确认它对应这次操作的设备。
+
+### 4. 恢复要另外审查
+
+```sh
+python3 station.py restore-plan --before before-a.bin --second before-b.bin --failed failed.bin --port COM7
+python3 station.py verify-restore --before before-a.bin --second before-b.bin --after restored.bin --log old.txt
+```
+
+`failed.bin` 是失败后独立读取的完整文件。计划之外有变化，先停下查原因。恢复计划仅审查原 app0 范围，使用独立的 `RESTORE` 确认，不能沿用升级时的回答。`verify-restore` 要求已取得的恢复读回与原始备份完全相同，并按 hb-v1 独立检查日志。不要拿整片备份覆盖板子。
+
+相关格式与约束见乐鑫的[读写范围与扇区擦除说明](https://docs.espressif.com/projects/esptool/en/latest/esp32/esptool/basic-commands.html)、[固件格式](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/firmware-image-format.html)和[分区表](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html)。本工具只核对教学场景限定的文件，不能验证来源和可信度。
+
+## 原版 bench.py 的可选实物步骤
+
+下面的 `bench.py plan` 只适用于独立的整套上传练习。上传范围可能包含引导程序和分区表，不能替代上面 `station.py` 的 app0 审查。两套流程不要混用。
 
 先通读第 18.7 节。只用本人明确允许覆盖的实验板，保留可回退的旧版本和必要数据。断电移除所有外设，只接 USB。对照板上型号、USB 线和系统端口变化，确认唯一目标，关闭占用该端口的工具。
 

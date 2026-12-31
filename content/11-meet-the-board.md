@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-31
-change: 分清排针位置和 GPIO 编号，按编译、上传、看串口、接外灯的顺序验证程序。
+change: 换一块板之前，先对照编译目标、USB 接口和电平。
 part: III
 num: 11
 title: 认识一块开发板
@@ -351,6 +351,17 @@ Table: 根据两条证据排错
 | 集成屏幕、摄像头和 IMU | M5Stack CoreS3 | 板上已占用的总线与设备地址 |
 
 **资料入口**　[乐鑫 V4 排针与供电说明](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html) · [V4 原理图](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf) · [启动脚与串口日志](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html) · [GPIO 限制](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html)
+
+**同样是 USB 接到电脑，为什么不能照抄这份引脚表？** 先把板子背面的字抄下来，再对照自己的型号。Arduino 既是开发生态，也是一系列板子。ESP32、STM32、RP2040 则是芯片家族或型号。一块板能用 Arduino 的工具编程，不代表它和 Uno R3 的电气条件一样。
+
+| 先认准这块板 | 从哪里开始 | 本书的接线要重新查什么 |
+|---|---|---|
+| 经典 ESP32-DevKitC V4 | 本章的串口、EN、BOOT | 3.3 V 逻辑，避开启动配置脚和闪存占用脚 |
+| [Arduino Uno R3](https://docs.arduino.cc/hardware/uno-rev3/) | 用 Arduino IDE 选 Uno，先跑 Blink | 这是 5 V 逻辑的 ATmega328P 板，不能把输出直接接给仅耐 3.3 V 的模块 |
+| [STM32 NUCLEO-F401RE](https://www.st.com/en/evaluation-tools/nucleo-f401re.html) | 先找到板载 ST-LINK 和用户 LED | 对照原理图把排针名映射到 MCU 管脚，再查复用功能与耐压 |
+| [Raspberry Pi Pico 初代](https://www.raspberrypi.com/products/raspberry-pi-pico/) | 先认 BOOTSEL，按官方教程加载对应的 UF2 | RP2040 的 GP 编号和物理脚号分开写，原版 Pico 没有板载 Wi-Fi |
+
+给每块板都写一行「板卡菜单里的名字、电脑看见的接口、控制灯的引脚」。三项有一项拿不准，先用这块板的官方示例。想让板子回一句话，再看[串口收发练习](https://esp.2winter.com/?tool=terminal#11)，先用模拟设备。只在自己的专用练习板运行配套 SerialEcho 时试 PING，别把命令发给其他设备。
 
 ## 本章小结
 

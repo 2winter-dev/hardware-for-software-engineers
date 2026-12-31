@@ -1,7 +1,7 @@
 <!--meta
 updated: 2026-12-31
 change: 对照左膝的纸签、编号和接线，读懂三轮扫描，再分清停走、卸力和断电。
-part: IV
+part: VI
 num: 20
 title: 从一颗舵机到双足机器人 Microduck
 subtitle: 先认出左膝，再让十五个关节各就各位

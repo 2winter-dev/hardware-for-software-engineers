@@ -477,3 +477,4 @@ console.log('OK · 备份中的应用位置、重复副本、单字节差异、�
 
 await import('./test-flash.mjs')
 await import('./test-trace.mjs')
+await import('./test-bench.mjs')

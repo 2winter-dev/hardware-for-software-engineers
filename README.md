@@ -9,9 +9,19 @@
 <a href="https://bichonworks.2winter.com/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-night.png">
-    <img src="docs/screenshots/home.png" alt="比熊工坊的书籍封面和四部分目录">
+    <img src="docs/screenshots/home.png" alt="比熊工坊的书籍封面和器材路线与六部分目录">
   </picture>
 </a>
+
+## 从手边的东西开始
+
+[首页](https://bichonworks.2winter.com/#routes)有三条路。还没买器材，先在屏幕上点盏灯。只有一块 ESP32，跟着照片认出板子，上传第一个程序。已经有一包零件，就拿出一件，到[元件博物馆](https://bichonworks.2winter.com/museum)里对照着找。
+
+[![从色环电阻、发光二极管和硅二极管的实物照片认起](docs/screenshots/museum.png)](https://bichonworks.2winter.com/museum)
+
+想做点用得上的东西？试试把木盒里的灯装进[床头柜的抽屉](https://bichonworks.2winter.com/projects#drawer-lamp)。抽屉明明关紧了，灯怎么还亮着？把开关往前挪两毫米再试。等你找到了合适的位置，跟着[第 25 章](https://bichonworks.2winter.com/ch25)给它画一块小电路板。
+
+还可以去[仪器实验室](https://bichonworks.2winter.com/instruments)学看波形，或在[拆解室](https://bichonworks.2winter.com/teardowns)看看无线鼠标底下的光是怎么照到桌面上的。想自己选难度，可以从[十件作品](https://bichonworks.2winter.com/projects)里挑一件。
 
 ## 第一次接线，可以先不买板子
 
@@ -21,7 +31,7 @@
 
 接到红灯这一步，试着先点 2 再点 1。看完提示，交换两只脚，继续接。灯亮以后再断开开关，仔细看一眼电源的电压和电流。灯灭了，哪一个数还在？
 
-看见「压降」这样的生词，点章首的「查词」，或者直接查[这 64 个常用词](https://bichonworks.2winter.com/appendix-a#appendix-a-6)。每章都有一道小题，点开选项就能看理由。可以先试[第 1 章的读表题](https://bichonworks.2winter.com/ch1#quick-check)。
+看见「压降」这样的生词，点章首的「查词」，或者直接查[这 82 个常用词](https://bichonworks.2winter.com/appendix-a#appendix-a-6)。每章都有一道小题，点开选项就能看理由。可以先试[第 1 章的读表题](https://bichonworks.2winter.com/ch1#quick-check)。
 
 ## 开发板发来的数字是什么意思？
 
@@ -34,6 +44,8 @@
 [![从心跳曲线的两个橙点定位超出允许范围的间隔](docs/screenshots/esp-trace.png)](https://esp.2winter.com/?review=1#18-2)
 
 标题下方的「连接开发板」可以[直接打开真机日志](https://esp.2winter.com/#11-usb)。想知道程序存在哪里？到[芯片与分区](https://esp.2winter.com/device)点一下 `app0` 和 `app1`，试着解释为什么同一块板子能放两份程序。看示例、导入分区表都不用接板子。
+
+手头有测距板，可以跟着[第 13 章](https://bichonworks.2winter.com/ch13)把白卡放在 150、300、150 毫米三个位置。每次[采集五条记录](https://esp.2winter.com/?tool=sample#13)，把卡放回原处时，读数也跟着回来了吗？遇到超时也先留着。没有板子，直接回放示例就能练。
 
 ## 一排 .bin 文件，先看哪一个？
 
@@ -73,7 +85,7 @@
 
 在[接好线的实验台](https://bichonworks.2winter.com/lab?demo=probes)上试一次。电压从 −1.374 V 变成 +1.374 V，电流还在 6.244 mA。也可以试试[给分压器接上负载](https://bichonworks.2winter.com/lab?demo=loading)，或查查[电源设了 3.3 V，怎么只输出约 1 V](https://bichonworks.2winter.com/lab?demo=cc)。这些是模拟读数，桌上的元件会有差异。
 
-全书每章都有一道这样的题。看完记录，点开选项就能核对理由。答错过的题会留在「复习错题」里，直到下次一遍答对。想带到工作台边，可以[下载 A4 练习册](https://github.com/2winter-dev/hardware-for-software-engineers/releases/download/v0.10.0/bichonworks-practice-v0.10.0.pdf)，沿虚线把答案折到背面。
+全书每章都有一道这样的题。看完记录，点开选项就能核对理由。答错过的题会留在「复习错题」里，直到下次一遍答对。想带到工作台边，在[练习册](https://bichonworks.2winter.com/practice)里点「打印全册」，沿虚线把答案折到背面。
 
 ## 开关断了，铜线里的电子还在动吗？
 
@@ -120,7 +132,7 @@
 
 ## 第一次动手，先搭一盏灯
 
-[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **57 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
+[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **76 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
 
 [![面包板的三维剖视图，能看清每个孔下方的金属夹](docs/screenshots/breadboard.png)](https://bichonworks.2winter.com/ch9#lab)
 
@@ -185,7 +197,7 @@ python3 projects/agent-lab/bench.py demo
 - 查[公式和单位](https://bichonworks.2winter.com/appendix-a)、[引脚和协议](https://bichonworks.2winter.com/appendix-b)、[练习答案](https://bichonworks.2winter.com/appendix-c)，或打印一张[工位记录单](https://bichonworks.2winter.com/appendix-d#appendix-d-11)。
 - 按 `/`、`Ctrl + K` 或 `⌘ + K` 搜索。点 `Aa` 调字号、底色和动效。三维实验可以拖着转，浏览器不支持 WebGL 2 时可以看平面图，Microduck 也能直接用接线表练习。
 - 选中文字划线，再点划线写笔记。进度、收藏和笔记存在当前浏览器里。换电脑前，打开「标注与收藏」导出 JSON。到新电脑上导入，核对条数再合并。排障进度只存在当前浏览器里，Microduck 工位记录可以另存成 TXT。
-- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。20 章、4 个附录和照片都能离线看，20 道排障题、13 个随章实验和 3D 电路实验室也能离线用。8 份随章草图在 `examples/`，第 15 章的排错练习在 `examples/pointer-check/`，四个独立项目在 `projects/`。
+- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。26 章、4 个附录和照片都能离线看，26 道排障题、23 个随章实验、元件博物馆、仪器实验室、拆解室和 3D 电路实验室也能离线用。`examples/` 里有随章草图、串口回显和第 15 章的排错练习。独立项目在 `projects/`，新增的草图和 KiCad 板图在 [projects/studio/](projects/studio/)。
 
 第 19 章参考 CircuitPython 11.0.1 和 10.2.1 的接口。前面的 ESP32 实操用的是经典 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Pololu #2490 测距板和 FS90 位置舵机。[编译记录](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/firmware.yml)使用 Arduino-ESP32 3.3.5 和 Pololu VL53L0X 1.3.1。书里的接线、烧写和动作还没有经过实机验证。
 
@@ -208,6 +220,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 **Winter、BBCat（WorkBuddy）与 Codex（OpenAI）共同创作。** Winter 把握方向，BBCat 编写初稿，Codex 参与修订、图解、互动实验和项目开发。
 
-正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
+正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[随章照片清单](assets/photos/credits.json)、[元件与拆解照片清单](assets/atlas/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.19.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.20.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

@@ -14,7 +14,7 @@ export function parseRecord(ch, s, expectedBuild) {
     if (text === 'ERROR Wire.begin') return ['wire']
     if (text === 'ERROR tof.init: check 0x29') return ['init']
     if (text === 'ERROR timeout or I2C') return ['timeout']
-    const m = /^(OK|OUT) mm=(\d{1,5})$/.exec(text)
+    const m = /^(OK|OUT) (?:mm=)?(\d{1,5})$/.exec(text)
     if (m && +m[2] <= 65535) return [m[1] === 'OK' ? 'ok' : 'out', +m[2]]
   }
   if (ch === 18) {

@@ -21,8 +21,18 @@ export function plain(text) {
   return out.replace(/[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '')
 }
 
+export function validBaud(n) {
+  return Number.isInteger(n) && n >= 300 && n <= 2000000
+}
+export function encodeLine(line, ending) {
+  if (!/^[\x20-\x7E]{1,64}$/.test(line) || !line.trim()) throw Error('line')
+  if (ending !== 'lf' && ending !== 'crlf') throw Error('ending')
+  return new TextEncoder().encode(line + (ending === 'crlf' ? '\r\n' : '\n'))
+}
+
 export class Receiver {
-  async open(serial, ready, onLine) {
+  async open(serial, ready, onLine, baudRate = 115200) {
+    if (!validBaud(baudRate)) throw Error('baud')
     if (this.busy) return
     this.busy = true
     this.stopping = false
@@ -30,11 +40,12 @@ export class Receiver {
     try {
       port = await serial.requestPort()
       if (this.stopping) return
-      await port.open({ baudRate: 115200 })
+      await port.open({ baudRate })
       if (this.stopping) return
       reader = this.reader = port.readable.getReader()
       const decoder = new TextDecoder()
       let tail = ''
+      this.port = port
       ready(port.getInfo?.() || {})
       while (!this.stopping) {
         const { done, value } = await reader.read()
@@ -55,13 +66,31 @@ export class Receiver {
         if (!this.stopping && tail.replace(/\r$/, '').length > 1024) throw Error('long')
       }
     } finally {
+      this.port = null
       this.reader = null
       reader?.releaseLock()
       try {
+        if (this.writer) {
+          await this.writer.abort().catch(() => {})
+          await this.writing?.catch(() => {})
+        }
         if (port?.readable || reader) await port.close()
       } finally {
         this.busy = false
       }
+    }
+  }
+  async sendLine(line, ending, consent = false) {
+    if (!consent || !this.port?.writable || this.stopping || this.writer) throw Error('not ready')
+    const bytes = encodeLine(line, ending)
+    const writer = (this.writer = this.port.writable.getWriter())
+    try {
+      this.writing = writer.write(bytes)
+      await this.writing
+      return bytes.length
+    } finally {
+      this.writing = this.writer = null
+      writer.releaseLock()
     }
   }
   stop() {

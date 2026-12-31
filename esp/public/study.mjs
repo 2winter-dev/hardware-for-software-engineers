@@ -85,6 +85,8 @@ export const questions = {
   ],
 }
 export function explain(id, s, expectedBuild) {
+  if (id === 13 && s.trim() === 'ERROR')
+    return '这是手算例子里的简写，只知道这一行报错。需要完整原文才能进一步查原因。'
   const build = expectedFor(expectedBuild)
   const [kind, n, ms] = parseRecord(id, s, build)
   switch (kind) {

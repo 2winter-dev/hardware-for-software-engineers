@@ -21,9 +21,18 @@ const volts=v=>unit(v,'V'),amps=i=>unit(i,'A'),watts=p=>unit(p,'W');
 const labels={body:'外壳碰撞',rotor:'扇叶受阻',burned:'烧毁开路',hot:'高温',stall:'电机堵转',overvoltage:'超过耐压',flyback:'感应过压',backfeed:'电流倒灌',surge:'浪涌',short:'短路',reverse:'反向越限',overload:'过载',meter:'检查电流档',bypass:'旁路',limited:'电源限流',floating:'悬空',open:'开路',breakdown:'反向稳压',blocked:'未导通',ballast:'检查限流',parallel:'分流风险',polarity:'反接'};
 const demo=new URLSearchParams(location.search).get('demo');
 let guided=demo==='guide',tip=null;
-const initial=guided?'empty':Object.hasOwn(presets,demo)?demo:'lamp';
+const part=new URLSearchParams(location.search).get('part');
+const single=!demo && Object.hasOwn(tools,part) && !!tools[part][1];
+const initial=guided||single?'empty':Object.hasOwn(presets,demo)?demo:'lamp';
 let circuit=preset(initial), running=false, selected='', tool='select', first='', moving='', result=null;
 let lastSample=null, probe=null, view='3d', flow=true, message='',currentDemo=initial;
+if(single){
+  const axial=['resistor','wire','diode','zener','switch'].includes(part);
+  const component=makePart([],part,axial?'c5':'e9',axial?'c12':'f9');
+  circuit.parts.push(component);
+  currentDemo='custom';
+  selected=component.id;
+}
 const undo=[],redo=[];
 const describe=p=>p.id+' · '+(p.kind==='resistor'?unit(p.value,'Ω'):p.kind==='capacitor'?p.value+' µF':tools[p.kind][0]);
 const toolNames=Object.keys(tools);

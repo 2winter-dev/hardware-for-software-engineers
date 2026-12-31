@@ -18,7 +18,7 @@ import json
 import re
 from urllib.parse import quote, urlencode
 from template.parts import spot
-from template import features, learning, photos, practice, site
+from template import atlas, features, learning, photos, practice, site
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.19.0",
+    "edition": "Early Release · 开源版 v0.20.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -335,10 +335,16 @@ def revision_panel(page):
 
 def chapter_html(ch: dict, html_body: str) -> str:
     kind = ch["meta"].get("kind", "chapter")
+    if kind in ("studio", "exhibit"):
+        m = ch["meta"]
+        return f'''<article class="chapter studio-page">
+          <header class="chapter-head"><div class="ch-label">比熊工坊　/　动手学</div>
+          {revision_menu(ch)}<h1>{m['title']}</h1><p class="ch-sub">{m['subtitle']}</p></header>
+          <div class="chapter-body">{html_body}</div>{features.dateline(ch)}</article>'''
     if kind == "practice":
         m = ch["meta"]
         return f'''<article class="chapter">
-          <header class="chapter-head"><div class="ch-label">PRACTICE　/　20 道实战题</div>
+          <header class="chapter-head"><div class="ch-label">练习册　/　26 道实战题</div>
           {revision_menu(ch)}<h1>{m['title']}</h1><p class="ch-sub">{m['subtitle']}</p></header>
           <div class="chapter-body">{html_body}</div>{features.dateline(ch)}</article>'''
     if kind == "lab":
@@ -391,7 +397,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
         lead = f'<p class="ch-lead">{render_inline(ch["meta"]["lead"])}</p>'
     sub = f'<p class="ch-sub">{render_inline(ch["meta"]["subtitle"])}</p>' if ch["meta"].get("subtitle") else ""
     jumps = ""
-    for n, target, title, _ in EXTRA:
+    for n, target, title, _ in EXTRA + STUDIO_LABS:
         if int(num) == n:
             jumps += f'<a class="lab-jump" href="#{target}">{icon("lab")} 互动实验 · {title} →</a>'
     if int(num) in LABS:
@@ -450,7 +456,21 @@ EXTRA = [(1, "charge-journey", "从电路到一个电子", "合上开关，再�
          (19, "badge-lab", "做一枚可编程电子会牌", "填上昵称，按 B 展示项目，再把两页画面和程序一起带走。"),
          (20, "duck-lab", "Microduck 的十五个关节", "找到左膝，再断开一根线。哪几颗舵机会一起失联？")]
 EXPERIMENTS = [EXTRA[0], *((n, 'lab', name, hint) for n, (_, name, hint) in LABS.items()), *EXTRA[1:]]
-PART_NAMES = {"I":"电的物理基础", "II":"从开关到计算", "III":"工具与实操", "IV":"从零件到系统"}
+STUDIO_LABS = [
+    (1, 'field', '电势和电场', '把两块金属板拉远，受力怎样变？'),
+    (2, 'energy', '电能去了哪里', '保持电流不变，让电路多工作两秒。'),
+    (3, 'flux', '转动的线圈', '线圈停下时，两端还有电压吗？'),
+    (6, 'tiny-cpu', '两条指令的计算机', '在两次时钟之间，谁会记住刚才的结果？'),
+    (21, 'studio-21', '自动感光夜灯', '看光敏电阻和电容怎样决定开灯时刻。'),
+    (22, 'studio-22', '呼吸灯和按钮', '按钮按住 80 毫秒，程序看到了吗？'),
+    (23, 'studio-23', '手机上的温度计', '手机能访问板子，屏幕上的温度就是最新的吗？'),
+    (24, 'studio-24', '菜单和电子骰子', '按下、按住和松开会发生什么？'),
+    (25, 'studio-25', '追一条 PCB 走线', '从电源到开关，哪两个焊盘相连？'),
+    (26, 'studio-26', '休眠与续航', '每分钟只醒两秒，整块板能运行多久？'),
+]
+EXPERIMENTS.extend(STUDIO_LABS)
+PART_NAMES = {"I":"认识电", "II":"认识元件与芯片", "III":"第一次动手", "IV":"让硬件听你的指挥", "V":"从原型到产品", "VI":"比熊工坊项目实战"}
+STUDIOS = [('projects', '跟着做一个项目'), ('museum', '比熊元件博物馆'), ('instruments', '比熊仪器实验室'), ('teardowns', '比熊工坊拆解室')]
 
 
 def icon(name):
@@ -487,7 +507,7 @@ def section_head(title, small, right=""):
 def changelog():
     content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
     content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
-    content = re.sub(r'\]\((ch\d+|lab|practice|preface|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
+    content = re.sub(r'\]\((ch\d+|lab|practice|projects|instruments|museum|teardowns|preface|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
     items = []
     for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
         title, text = section.split('\n', 1)
@@ -515,12 +535,19 @@ def build_toc(parts, appendix):
                    f'<p>{hint}</p></div>{icon("arrow")}</a>' for i,(n,target,name,hint) in enumerate(EXPERIMENTS,1))
     refs = ''.join(f'<a href="{ch["anchor"]}.html"><small>{ch["meta"]["letter"]}</small>'
                    f'{ch["meta"]["title"]}{icon("arrow")}</a>' for ch in appendix)
-    return f"""
+    return (TEMPLATE / "routes.html").read_text() + f"""
 <section class="home-section" id="toc">
   {section_head('章节目录','Contents', f'<span>{len(parts)} 部分　/　{sum(len(p["chapters"]) for p in parts)} 章</span>' + buttons)}
+  <p class="road-note">从左到右按学习顺序读。第 21～26 章是新课，安排在独立项目前。原来的章号和书签都保留了。</p>
   <div id="parts">{"".join(cards)}</div>
 </section>
 <section class="home-section" id="labs">{section_head('互动实验','Labs','无需开发板 · 浏览器内模拟')}
+  <div class="studio-links">
+    <a href="museum.html"><b>比熊元件博物馆 ↗</b><span>对着实拍认零件，转动模型看引脚，选一件放进面包板。</span></a>
+    <a href="instruments.html"><b>比熊仪器实验室 ↗</b><span>从表笔和旋钮开始，在示波器里找一个忽然消失的信号。</span></a>
+    <a href="teardowns.html"><b>比熊工坊拆解室 ↗</b><span>鼠标、牙刷和另外四件日用品，按下按钮以后谁先收到消息？</span></a>
+    <a href="projects.html"><b>跟着做一个项目 ↗</b><span>十件作品，先试纸盒抽屉灯，再把它画成自己的小板。</span></a>
+  </div>
   <a class="open-bench" href="lab.html">{icon('lab')}<div><strong>3D 电路实验室</strong>
     <span>关掉电源，扇叶还在转，电容两端也还有电压。把时间放慢，看看接下来会发生什么。</span></div>{icon('arrow')}</a>
   <a class="open-bench open-cases" href="https://esp.2winter.com/" target="_blank" rel="noopener">{icon("list")}<div><strong>ESP32 串口观察台 ↗</strong>
@@ -559,6 +586,9 @@ def build_nav(parts, preface, appendix, current):
     items = [f'<a href="preface.html" {"aria-current=page" if current=="preface.html" else ""}>前言</a>']
     items.append(f'<a class="nav-part" href="lab.html" {"aria-current=page" if current=="lab.html" else ""}>{icon("lab")} 3D 电路实验室</a>')
     items.append(f'<a class="nav-part" href="practice.html" {"aria-current=page" if current=="practice.html" else ""}>{icon("notes")} 故障排查练习册</a>')
+    for slug, title in STUDIOS:
+        current_mark = ' aria-current="page"' if current == slug + '.html' else ''
+        items.append(f'<a class="nav-tool" href="{slug}.html"{current_mark}>{title}</a>')
     for part in parts:
         k = part["id"]
         items.append(f'<a class="nav-part" href="{part["anchor"]}.html"><small>{k}</small>{PART_NAMES.get(k,part["title"])}</a>')
@@ -605,6 +635,11 @@ def enrich(ch, body, answers):
             if mark not in body:
                 raise ValueError(f"Missing interactive example at {target}")
             body = body.replace(mark, f'<section id="{target}" class="extra-lab" aria-label="{title}"><b>{title}</b><p>{hint} 开启 JavaScript 后即可操作。</p></section>')
+    if 21 <= num <= 26:
+        slot = f'<div id="studio-{num}"></div>'
+        if body.count(slot) != 1:
+            raise ValueError(f"Missing studio in chapter {num}")
+        body = body.replace(slot, f'<div id="studio-{num}" data-studio="{num}"></div>')
     if num in LABS:
         after, title, hint = LABS[num]
         pos = body.index(f'<h2 id="ch{num}-{after+1}">')
@@ -668,6 +703,12 @@ def build(web_dir=None):
             anchor = meta.get("anchor") or f"ch{meta.get('num', len(chapters))}"
         chapters.append({"meta": meta, "body": body, "anchor": anchor, "file": f.name})
 
+    chapters.extend(atlas.exhibits())
+    from template import studio_chapters
+    learning.TERMS.update(studio_chapters.TERMS)
+    learning.CHECKS.update(studio_chapters.CHECKS)
+    answer_page = next(c for c in chapters if c["anchor"] == "appendix-c")
+    answer_page['body'] += '\n\n## 第 21–26 章\n\n' + '\n\n'.join(studio_chapters.ANSWERS.values())
     cases = practice.parse(next(c["body"] for c in chapters if c["anchor"] == "practice"))
     if [int(c["meta"]["num"]) for c in chapters if "num" in c["meta"]] != list(range(1, len(cases)+1)):
         raise ValueError("Each chapter needs one troubleshooting case")
@@ -698,6 +739,7 @@ def build(web_dir=None):
         html_body = enrich(ch, html_body, answers)
         if num:
             html_body = photos.insert(num, features.accompany(int(num), html_body))
+        html_body = atlas.insert(ch["anchor"], html_body)
         if ch["anchor"] == "practice":
             # Index each case without repeated controls, print headings or other cases.
             search_rows.extend(index_entries(ch, ""))
@@ -716,7 +758,7 @@ def build(web_dir=None):
             definitions, word_index = learning.dictionary(chapters)
             html_body += definitions
             search_rows[0:0] = word_index
-        rendered[ch["file"]] = chapter_html(ch, html_body)
+        rendered[ch["anchor"]] = chapter_html(ch, html_body)
 
     # 按部分分组（保持首次出现顺序）
     parts_map = {}
@@ -742,13 +784,15 @@ def build(web_dir=None):
                 cur["intro"] = meta["part_intro"]
             cur["chapters"].append(ch)
 
+    parts.sort(key=lambda p: list(PART_NAMES).index(p["id"]))
     preface = [c for c in chapters if c["meta"].get("kind") == "preface"]
     appendix = [c for c in chapters if c["meta"].get("kind") == "appendix"]
 
     css = (TEMPLATE / "book.css").read_text(encoding="utf-8")
-    for stylesheet in ('features.css', 'duck.css', 'badge.css', 'badge_adc.css'):
+    for stylesheet in ('features.css', 'duck.css', 'badge.css', 'badge_adc.css', 'studio.css', 'atlas.css'):
         css += (TEMPLATE / stylesheet).read_text()
     photo_inline, photo_web = photos.assets(web_dir)
+    atlas.add_assets(photo_inline, photo_web, web_dir)
     js = (TEMPLATE / "book.js").read_text(encoding="utf-8")
 
     js = js.replace("/*__BACKUP__*/", (TEMPLATE / "backup.js").read_text(encoding="utf-8"))
@@ -771,7 +815,7 @@ def build(web_dir=None):
         m = ch["meta"]
         if m.get("kind") == "preface":
             return "前言"
-        if m.get("kind") in ("lab", "practice"):
+        if m.get("kind") in ("lab", "practice", "studio", "exhibit"):
             return m["title"]
         if m.get("kind") == "appendix":
             return f'附录 {m.get("letter", "")}　{render_inline(m["title"])}'.strip()
@@ -785,8 +829,8 @@ def build(web_dir=None):
         pages.append((f'{part["anchor"]}.html', f'第{part["cn"]}部分　{render_inline(part["title"])}', "part"))
         for ch in part["chapters"]:
             pages.append((f'{ch["anchor"]}.html', label_of(ch), "chapter"))
-    for ch in chapters:
-        if ch["meta"].get("kind") in ("lab", "practice"):
+    for ch in sorted(chapters, key=lambda c: c['meta'].get('kind')=='exhibit'):
+        if ch["meta"].get("kind") in ("lab", "practice", "studio", "exhibit"):
             pages.append((ch["anchor"] + ".html", label_of(ch), ch["meta"]["kind"]))
     for ch in appendix:
         pages.append((f'{ch["anchor"]}.html', label_of(ch), "appendix"))
@@ -798,6 +842,8 @@ def build(web_dir=None):
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
     scripts['workshop.js'] = (ROOT / 'assets/workshop.min.js').read_text()
     scripts['duck.js'] = (ROOT / 'assets/duck.min.js').read_text()
+    scripts['atlas.js'] = (TEMPLATE / 'atlas.js').read_text()
+    scripts['studio.js'] = (TEMPLATE / 'studio.js').read_text()
     scripts['lid.js'] = (TEMPLATE / 'lid.js').read_text()
     scripts['practice.js'] = (TEMPLATE / 'practice.js').read_text()
     practice_css = (TEMPLATE / 'practice.css').read_text()
@@ -836,8 +882,12 @@ def build(web_dir=None):
             body = part_opener(part) + revision_panel(part) + pager
         else:
             ch = next(c for c in chapters if c["anchor"] == current)
-            body = rendered[ch["file"]] + revision_panel(ch) + pager
+            body = rendered[ch["anchor"]] + revision_panel(ch) + pager
         needed = ['reader.js']
+        if 'data-atlas' in body:
+            needed.append('atlas.js')
+        if 'data-studio=' in body or current == 'index':
+            needed.append('studio.js')
         if kind == 'preface':
             needed.append('lid.js')
         if kind == 'practice':

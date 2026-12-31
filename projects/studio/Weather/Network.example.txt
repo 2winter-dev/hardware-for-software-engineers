@@ -1,0 +1,4 @@
+// Copy as RoomSecrets.h. Use a private test WLAN. Never commit the edited copy!
+#pragma once
+constexpr char ROOM_SSID[] = "change-me";
+constexpr char ROOM_PASSWORD[] = "change-me";

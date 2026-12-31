@@ -103,7 +103,20 @@ const sample = () => {
   message()
   display({ model: '经典 ESP32', capacity: 4194304, rows: example }, '教学示例')
 }
-$('sample').onclick = sample
+// Keep a completed read alive until a replacement is actually available.
+// A download request alone doesn't prove that a file was saved to disk.
+const localOnly = () => !!current?.image && !current.imported
+const mayReplace = () =>
+  !localOnly() ||
+  confirm('请确认完整备份已保存到电脑，或决定放弃这份备份。继续后，新的结果将替换当前备份。')
+window.addEventListener('beforeunload', (e) => {
+  if (!localOnly()) return
+  e.preventDefault()
+  e.returnValue = true
+})
+$('sample').onclick = () => {
+  if (mayReplace()) sample()
+}
 sample()
 const errors = {
   size: '请选择 .partitions.bin 文件，长度应为 3072 或 4096 字节。',
@@ -125,7 +138,7 @@ $('importFile').onclick = () => {
 }
 $('file').onchange = async () => {
   const f = $('file').files[0]
-  if (!f || controller) return
+  if (!f || controller || !mayReplace()) return
   const ticket = ++importTicket
   $('file').value = ''
   $('prepare').hidden = true
@@ -174,7 +187,16 @@ $('read').onclick = () => {
   if (!$('prepare').hidden) $('prepare').scrollIntoView({ block: 'nearest' })
 }
 function setBusy(busy) {
-  for (const id of ['read', 'importFile', 'sample', 'backup', 'agree', 'tableFile', 'imageFile'])
+  for (const id of [
+    'read',
+    'importFile',
+    'sample',
+    'backup',
+    'agree',
+    'tableFile',
+    'imageFile',
+    'forget',
+  ])
     $(id).disabled = busy
   $('open').disabled = busy || !$('agree').checked
 }
@@ -203,7 +225,7 @@ window.addEventListener('pagehide', () => {
 $('open').onclick = async () => {
   if (!supported || !$('agree').checked || controller) return
   const backup = $('backup').checked
-  if (current.image) sample()
+  if (!mayReplace()) return
   controller = new AbortController()
   const signal = controller.signal
   message()
@@ -212,15 +234,18 @@ $('open').onclick = async () => {
   $('progressBox').hidden = false
   $('stop').disabled = false
   progress('请在浏览器的设备列表里选择串口')
+  let pending
   try {
     const port = await navigator.serial.requestPort()
     signal.throwIfAborted()
     const tool = await import('./vendor/esptool-0.8.3.mjs')
     const result = await inspectBoard(port, tool, { backup, signal, progress })
+    pending = result.image
     signal.throwIfAborted()
     if (result.image) result.sha256 = await digest(result.image)
     signal.throwIfAborted()
     display(result, '来自开发板 · 已断开')
+    pending = null
     if (backup) $('downloads').scrollIntoView({ block: 'nearest' })
   } catch (e) {
     message(
@@ -234,6 +259,7 @@ $('open').onclick = async () => {
     )
     $('prepare').hidden = false
   } finally {
+    pending?.fill(0)
     controller = null
     $('progressBox').hidden = true
     $('agree').checked = $('backup').checked = false
@@ -251,7 +277,9 @@ function save(bytes, name) {
 $('tableFile').onclick = () => save(current.bytes, '.partitions.bin')
 $('imageFile').onclick = () => save(current.image, '.full-backup.bin')
 
-$('forget').onclick = sample
+$('forget').onclick = () => {
+  if (mayReplace()) sample()
+}
 $('receipt').onclick = () => {
   const { capacity, sha256 } = current
   save(

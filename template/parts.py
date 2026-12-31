@@ -42,6 +42,20 @@ def spot(part):
         <path d="M59 93c2 35-41 31-41 1v-9M73 93c1 30 34 29 30 2V73"/>
         <path d="M17 25v18m-4 13 4-12 5 12v29h-9Zm-3 0h15M103 14v18m-4 13 4-13 4 13v28h-8Zm-3 0h14" />
         </g>"""
+    elif part == 'IV':
+        art = """
+        <g transform="rotate(12 60 60)">
+        <rect x="13" y="26" width="92" height="66" rx="7" fill="white"/>
+        <rect x="20" y="33" width="78" height="51" rx="3" fill="var(--surface)"/>
+        <path d="M24 65h13V47h15v25h14V43h13v22h14M36 97h46M59 92v11M41 103h36"/>
+        <circle cx="90" cy="88" r="1"/></g>"""
+    elif part == 'V':
+        holes=''.join(f'<circle cx="{x}" cy="{y}" r="2.5"/>' for x in (22,95) for y in range(29,96,11))
+        art = f"""
+        <g transform="rotate(-18 60 60)">
+        <rect x="14" y="20" width="90" height="83" rx="6"/>
+        <rect x="45" y="47" width="27" height="27" rx="2" fill="white"/>
+        <path d="M25 29h16l12 12v6m9 0V36l7-7h23M25 40h10l10 14M25 62h20m-20 33h9l19-21m9 0v10l11 11h19M72 66l18 18h2M72 57h20M72 51l15-11h5"/>{holes}</g>"""
     else:
         art = """
         <path d="M51 70l-21 7-9 19h14l9-11 15-2m6 8 15 19h21l-1-7-12-3-9-18" fill="white"/>

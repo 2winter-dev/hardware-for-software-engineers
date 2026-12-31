@@ -32,12 +32,12 @@ def page_info(book, parts, chapters, lab_count):
     count = sum(len(p['chapters']) for p in parts)
     intro = (f'给第一次接触硬件的程序员。先在浏览器里接亮一盏灯，再对照实物照片认元件、学用万用表，跟着 ESP32 教程做测距指针。'
              f'全书 {count} 章，含 {lab_count} 个随章实验，可以模拟宠物定位、制作电子会牌，给双足机器人 Microduck 查断线。')
-    info = {'index.html': (name, intro + ' 另有 3D 电路实验室和 20 道故障排查练习。', [], max(c["meta"]["updated"] for c in chapters))}
+    info = {'index.html': (name, intro + ' 另有 3D 电路实验室和 26 道故障排查练习。', [], max(c["meta"]["updated"] for c in chapters))}
     sections = {
         'I': '从一盏 LED 开始，沿着回路学习电压、电流和电阻。用欧姆定律、RC 充电和带载压降实验，理解分压、储能与电源内阻。',
         'II': '从元件符号读到数字电路，看看引脚电压怎样表示 0 和 1。跟着 UART 波形读一帧数据，再用 ADC 和 PWM 连接传感器与执行器。',
         'III': '从三维面包板和万用表开始，学会检查接线、排查上电故障，在 ESP32 上运行第一段点灯程序，再把调试步骤用到陌生模块上。',
-        'IV': '用 ESP32 读取距离并控制舵机，做一个桌面测距指针。观察双阈值如何避免反复切换，再做一个桌面版宠物定位器，和 Agent 一起检查固件，做电子会牌，跟着装配图认识 Microduck 的十五个关节。',
+        'IV': '用 ESP32 读取距离并控制舵机，做一个桌面测距指针。观察双阈值如何避免反复切换，学习模拟电路、嵌入式编程、无线联网与人机交互。',
     }
     by_part = {}
     for p in parts:
@@ -47,7 +47,7 @@ def page_info(book, parts, chapters, lab_count):
     for ch in chapters:
         m, file = ch['meta'], ch['anchor'] + '.html'
         trail = [by_part[m['part']]] if m.get('part') else []
-        label = '第 ' + m['num'] + ' 章' if 'num' in m else '附录 ' + m['letter'] if 'letter' in m else {'lab':'实验室','practice':'练习册'}.get(m.get('kind'), '前言')
+        label = '第 ' + m['num'] + ' 章' if 'num' in m else '附录 ' + m['letter'] if 'letter' in m else {'lab':'实验室','practice':'练习册','studio':'动手学','exhibit':'元件图鉴'}.get(m.get('kind'), '前言')
         trail.append((file, m['title']))
         info[file] = (m.get('seo_title', m['title']) + ' · ' + label,
                       m.get('description') or m.get('lead') or m['subtitle'], trail, m['updated'])

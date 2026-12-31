@@ -25,6 +25,7 @@ class Page(HTMLParser):
         self.canonical = []
         self.ids = set()
         self.scenes = []
+        self.studios = {}
         self.pairs = self.applications = 0
         self.links = []
         self.feed(file.read_text(encoding="utf-8"))
@@ -41,6 +42,8 @@ class Page(HTMLParser):
             self.applications += 1
         if "scene-card" in classes:
             self.scenes.append(attrs["data-scene"])
+        if "data-studio" in attrs:
+            self.studios[attrs["id"]] = attrs["data-studio"]
         if "id" in attrs:
             anchor = attrs["id"]
             if anchor in self.ids:
@@ -82,7 +85,8 @@ def check_contributions(name, page):
         elif href.startswith(repo + '/edit/main/content/'):
             source = build.CONTENT / unquote(href.rsplit('/', 1)[1])
             meta, _ = build.parse_meta(source.read_text())
-            if meta.get("anchor", "ch" + meta.get("num", "")) != Path(name).stem:
+            if meta.get("anchor", "ch" + meta.get("num", "")) != Path(name).stem and not (
+                    name.startswith("museum-") and source.name == "82-museum.md"):
                 raise ValueError(f"{name}: wrong source {source}")
             edits.add(source)
     if set(forms.values()) != {2} or (not name.startswith('part-') and len(edits) != 1):
@@ -94,6 +98,21 @@ def check_pages(directory, stats, online=False):
     routes = {site.path(f): f for f in pages}
     if len(pages) != stats["pages"]:
         raise ValueError("Unexpected page count")
+    for chapter, tool, target in ((7, "scan", 13), (11, "terminal", 11), (13, "sample", 13),
+                                  (13, "scan", 13), (15, "pointer", 13)):
+        if f"https://esp.2winter.com/?tool={tool}#{target}" not in pages[f"ch{chapter}.html"].links:
+            raise ValueError(f"ch{chapter}: missing ESP32 {tool} exercise")
+    for chapter, anchor, _, _ in build.STUDIO_LABS:
+        key = "cpu" if anchor == "tiny-cpu" else anchor.removeprefix("studio-")
+        if pages[f"ch{chapter}.html"].studios.get(anchor) != key:
+            raise ValueError(f"ch{chapter}: missing interactive {key}")
+    for key in ("supply", "scope", "logic", "rework"):
+        if pages["instruments.html"].studios.get(key) != key:
+            raise ValueError(f"Missing instrument: {key}")
+    if pages["projects.html"].studios.get("drawer-lamp") != "drawer":
+        raise ValueError("Missing drawer light")
+    if not {"route-screen", "route-board", "route-parts"} <= pages["index.html"].ids:
+        raise ValueError("Missing reading route")
     for name, fragment in (("index", ""), ("ch11", "#11-1"), ("ch13", "#13-3"), ("ch18", "#18-2")):
         if "https://esp.2winter.com/" + fragment not in pages[name + ".html"].links:
             raise ValueError(f"{name}: missing ESP32 observation desk link")
@@ -242,7 +261,7 @@ def release():
 {build.BOOK['authors']} 共同创作 · 比熊工坊
 
 解压整个目录，用浏览器打开 index.html。正文、全书搜索和互动实验可以离线使用。
-打开 practice.html 可以做 20 道排障题。练习进度存在当前浏览器中。\n打开 lab.html 可以自由接线。离开前先导出接线。可单步观察温升、充放电、扇叶碰撞和电机起动。参数为教学假设，故障实验只在网页里做。
+打开 practice.html 可以做 26 道排障题。练习进度存在当前浏览器中。\n打开 lab.html 可以自由接线。离开前先导出接线。可单步观察温升、充放电、扇叶碰撞和电机起动。参数为教学假设，故障实验只在网页里做。
 从各章的「勘误与补充」可在 GitHub 参与修订，需要联网。
 作者与贡献指南见 {build.REPOSITORY} 。
 首次阅读可以从前言开始。按 / 搜索全书，按 Esc 关闭面板。模型无法显示时使用平面图。
@@ -256,10 +275,12 @@ def release():
 """
     for name, (num, _) in examples.items():
         note += f"第 {num} 章    examples/{name}/{name}.ino\n"
+    note += "串口回显    examples/SerialEcho/SerialEcho.ino（联网观察台，先阅读串口收发练习）\n"
     note += "\n第 17–20 章配套项目在 projects/ 下的 pet-tracker、agent-lab、conference-badge 和 microduck。运行方法见各自的 README.md。\n"
     note += "第 19 章可离线制作中文会牌。实机用标准版 PyBadge 和 CircuitPython，首次安装固件需另行下载。未在开发板上验证。\n"
     note += "第 15 章有意留错一行的日志和检查程序在 examples/pointer-check/。第 20 章可离线练关节编号和断线排查。未在机器人上验证，不含社区系统镜像。三张社区照片按 CC BY-NC-SA 4.0 许可，仅限非商业使用。\n"
-    note += "实拍照片各自的作者与许可见图注和 photo-credits.json，原图未经内容修改。\n"
+    note += "从 projects.html 选一件作品。第 21～26 章的配套材料在 projects/studio/。打开 instruments.html、museum.html 和 teardowns.html 可使用独立实验。ESP 观察台和外部参考资料需要联网。\n"
+    note += "实拍照片各自的作者与许可见图注、photo-credits.json 和 atlas-credits.json。\n"
     note += "\n正文和原作插图按 CC BY-SA 4.0 共享。示例代码许可见 examples/LICENSE.txt。\n"
     note += "阅读器及构建工具的 MIT 许可见 LICENSE.txt。字体许可见 OFL.txt。Three.js 的 MIT 许可内嵌在含三维模型的章节。\n"
     with TemporaryDirectory(dir=out) as tmp:
@@ -268,18 +289,23 @@ def release():
             for file in [*sorted(pages), "OFL.txt"]:
                 z.write(build.DIST / file, f"{folder}/{file}")
             z.writestr(f"{folder}/README.txt", note)
+            z.write(build.ROOT / "assets/atlas/credits.json", f"{folder}/atlas-credits.json")
+            z.write(build.ROOT / "esp/public/SerialEcho.ino", f"{folder}/examples/SerialEcho/SerialEcho.ino")
             z.write(build.ROOT / "assets/photos/credits.json", f"{folder}/photo-credits.json")
             for project, files in {
                 "microduck": ("README.md", "check.py", "test_duck.py", "joints.json"),
                 "pet-tracker": ("README.md", "tracker.py", "remote_demo.py", "route.jsonl",
                                 "PetReplay/PetReplay.ino", "test_tracker.py", "test_remote_demo.py"),
-                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "BuildProbe/BuildProbe.ino", "test_bench.py", "recheck.py", "test_recheck.py"),
+                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "BuildProbe/BuildProbe.ino", "test_bench.py", "recheck.py", "test_recheck.py", "station.py", "test_station.py"),
                 "conference-badge": ("README.md", "code.py", "check_badge.py", "test_badge.py",
                                      "name.bmp", "project.bmp"),
             }.items():
                 for name in files:
                     file = Path("projects") / project / name
                     z.write(build.ROOT / file, f"{folder}/{file}")
+            for file in sorted((build.ROOT / 'projects/studio').rglob('*')):
+                if file.is_file() and file.name != "RoomSecrets.h" and file.suffix in {'.md','.ino','.py','.txt','.csv','.html','.js','.kicad_pcb','.kicad_sch','.kicad_pro','.json','.svg','.cpp','.h','.mjs'} and not set(file.parts) & {'output', 'node_modules'}:
+                    z.write(file, f"{folder}/{file.relative_to(build.ROOT)}")
             pointer = (build.ROOT / "content/15-system.md").read_text(encoding="utf-8")
             samples = re.findall(r'^```(?:text|python) title="(trial\.txt|check_pointer\.py)"\n(.*?)^```', pointer, re.M | re.S)
             if len(samples) != 2 or len(dict(samples)) != 2:

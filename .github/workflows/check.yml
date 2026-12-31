@@ -27,6 +27,8 @@ jobs:
           python3 -B -m unittest discover -s projects/agent-lab
           python3 -B -m unittest discover -s projects/conference-badge
           python3 -B -m unittest discover -s projects/microduck
+          python3 -B -m unittest discover -s projects/studio
+          node tests/studio.cjs
           python3 -B projects/conference-badge/check_badge.py
           python3 -B esp/sync_checker.py --check
           cmp projects/agent-lab/BuildProbe/BuildProbe.ino esp/public/BuildProbe.ino

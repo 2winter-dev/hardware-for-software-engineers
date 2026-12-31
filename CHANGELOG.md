@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.20.0 · 2026-12-31
+
+- 全书按六部分编排，保留原来的章号和链接。[首页](https://bichonworks.2winter.com/#routes)可以按手边的器材选路，也可以从[十件作品](https://bichonworks.2winter.com/projects)里挑一件。试试把前言里的灯装进床头柜，挪一挪开关，看能不能关严。
+- 新增第 21～26 章。从[感光夜灯](https://bichonworks.2winter.com/ch21)到[一边呼吸一边听按钮的灯](https://bichonworks.2winter.com/ch22)，再用[手机看温湿度](https://bichonworks.2winter.com/ch23)、[给小屏幕做菜单](https://bichonworks.2winter.com/ch24)。最后给抽屉灯[画一块小板](https://bichonworks.2winter.com/ch25)，学会[估算续航和检查外壳](https://bichonworks.2winter.com/ch26)。每章都有互动实验和排障题。
+- 在[元件博物馆](https://bichonworks.2winter.com/museum)里转动模型，认出手上的零件。去[仪器实验室](https://bichonworks.2winter.com/instruments)调探头、量程和采样率，到[拆解室](https://bichonworks.2winter.com/teardowns)跟着照片看六件日用品。新增 19 张实拍。第 13、14 章可点引脚对照接线，原厂同型号实拍另附链接。
+- 补充前几章的电场、电能、电磁感应和时钟实验。扩充开发板、传感器与电机的选择和排错，给第 5、7、8 章加上提前动手时需要的指引。
+- [ESP 观察台](https://esp.2winter.com/)取消串口选择时保留已打开的备份，切换章节时保留当前页面的日志。选错点灯与心跳实验会提醒，测距记录的简写和完整写法都能识别。可以[分三组采集白卡读数](https://esp.2winter.com/?tool=sample#13)，保留失败记录、看误差和曲线、导出结果。还可以检查 I²C 扫描、测距指针，或用回显练习串口收发。
+- [第 18 章](https://bichonworks.2winter.com/ch18#ch18-10)加入写入中断、读回不符和心跳缺失的恢复练习。模拟在电脑上完成。实物板的写入、恢复和运行结果仍待上板验证，配套工具不会替读者执行烧录。
+
 ## v0.19.0 · 2026-12-31
 
 - 重写了[前言](https://bichonworks.2winter.com/preface)。慢慢合上木盒的盖子，看看刚碰到按钮和把按钮按下去时，灯有什么变化。翻到[第 1 章](https://bichonworks.2winter.com/ch1)，再看看手电筒的开关。

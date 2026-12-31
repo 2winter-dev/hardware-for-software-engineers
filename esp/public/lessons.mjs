@@ -54,6 +54,13 @@ export function inspect(id, rows, offset = 0, expectedBuild) {
     return result('—', '还没收到完整的一行', '收到一行以换行符结尾的消息后，再来看看这里。')
   if (id === 11) {
     const entries = clean.map((row) => parseRecord(id, row))
+    if (entries.every(([k]) => k === 'hidden'))
+      return result(
+        '—',
+        '没有识别到点灯记录',
+        '核对所选章节。第 11 章的计数格式是 cycle=1，请保留等号。',
+        true,
+      )
     const n = entries.filter(([key]) => key === 'cycle').map(([, v]) => v)
     const greeting = entries.findIndex(([key]) => key === 'hello')
     if (!n.length)
@@ -91,6 +98,15 @@ export function inspect(id, rows, offset = 0, expectedBuild) {
     // Never present the previous run's median after a new setup() message.
     const records = clean.map((s) => parseRecord(id, s))
     const [key, distance] = records.at(-1)
+    if (records.every(([k]) => k === 'hidden') && !clean.every((line) => line === 'ERROR'))
+      return result(
+        '—',
+        '没有识别到测距记录',
+        '对照 OK mm=300，去掉电脑加的前缀。格式不符时无法判断传感器是否报错。',
+        true,
+      )
+    if (clean.at(-1) === 'ERROR' && clean.length < 5)
+      return result('ERROR', '这行没有距离', '手算例子省略了错误详情，请对照原始日志。', true)
     const boundary = records.findLastIndex(([kind]) => ['ready', 'wire', 'init'].includes(kind))
     const recent = records.slice(boundary + 1).slice(-5)
     if (recent.length === 5) {
