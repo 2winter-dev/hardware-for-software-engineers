@@ -8,7 +8,7 @@
 #badge-lab [data-press="B"]{left:76.8%;top:46%}
 #badge-lab [data-press][aria-pressed=true]{background:#ffdf80;border-color:#ffca39;box-shadow:0 3px 0 #c48424,0 5px 0 2px #0b2441}
 #badge-lab [data-press]:active{transform:translateY(2px)}
-#badge-lab [data-press]:focus-visible{outline:2px solid white}
+#badge-lab [data-press]:focus-visible{filter:brightness(1.25)}
 .badge-log{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:13px;color:var(--muted);margin:19px 0 0}
 .badge-log samp{font:600 14px/1.5 var(--mono);color:var(--accent)}
 .badge-fill{display:grid;gap:12px;min-width:0}

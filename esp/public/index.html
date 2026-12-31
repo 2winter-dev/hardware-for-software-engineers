@@ -21,7 +21,9 @@
 </div></header>
 <main class="wrap">
 <section class="hero">
-<div><h1>串口观察台</h1><p>看看开发板发来的消息，试着从几行数字里找出问题。</p></div>
+<div><h1>串口观察台</h1><p>没带板子？选一章，点「单步」也能跟着做。</p>
+<div class="launch"><button id="connect"><i data-i="usb"></i>连接开发板</button>
+<a id="devices" href="device.html"><i data-i="grid"></i>芯片与分区</a><span id="live" role="status">未连接</span></div></div>
 <div class="art" aria-hidden="true"><img src="board.svg" alt=""><img src="dog.svg" alt=""></div>
 </section>
 <nav id="chapters" aria-label="选择实验">
@@ -36,7 +38,7 @@
 <div class="source" id="modes">
 <button data-mode="demo"><i data-i="film"></i>示例回放</button>
 <button data-mode="paste"><i data-i="paste"></i>粘贴日志</button>
-<button data-mode="usb"><i data-i="usb"></i>连接开发板</button>
+<button data-mode="usb"><i data-i="usb"></i>真机日志</button>
 </div>
 <div class="controls" id="demo">
 <select id="example" aria-label="选择示例"></select>
@@ -48,12 +50,26 @@
 <textarea spellcheck="false" autocomplete="off" id="text" rows="4" maxlength="65537"></textarea>
 <div class="controls"><span>内容只在此页处理</span><button class="primary" id="parse">分析日志</button></div>
 </div>
-<div id="usb" hidden>
-<strong>实验性功能 · 仅接收 115200 波特的文本</strong>
-<p id="support">先关闭 Arduino IDE 的串口监视器。打开串口可能让程序从头运行。请断开舵机、电机等负载，只用已写入本章程序的实验板。网页不会发送指令或刷写固件。</p>
+<div id="usb" hidden tabindex="-1">
+<div id="guide">
+<strong>把开发板的消息接到这里</strong>
+<ol>
+<li>先断电，移除电机、舵机等负载。打开串口可能让板子复位，原程序会重新运行。</li>
+<li>用 USB 数据线接好已经写入程序的实验板。关闭 Arduino IDE 的串口监视器和其他占用串口的窗口。</li>
+<li>勾选下方确认框，点「选择串口」，在浏览器弹窗中选中你的板子，再点「连接」。</li>
+</ol>
+<p id="expected"></p>
+</div>
+<div id="unavailable" hidden><strong>这个窗口无法使用串口</strong>
+<p>请用电脑上的 Chrome 或 Edge 打开此页。某些应用内置的浏览器无法弹出设备列表。也可以点「粘贴日志」分析已有记录。</p>
+<button class="copyUrl">复制当前网址</button></div>
+<div id="connected" hidden><strong>已连接 · 只接收日志</strong><p id="identity"></p></div>
 <label id="agreement"><input type="checkbox" id="consent">我已核对板子和接线，允许选择串口。</label>
 <div class="controls"><button id="hold" hidden>冻结显示</button><button id="port" class="primary" disabled>选择串口</button></div>
 </div>
+<details id="trouble" hidden><summary>列表里没有板子，或连接后一直没消息？</summary>
+<p>线能充电不一定能传数据。换一根确认能传文件的 USB 线，直接接电脑。如果有多个端口，先取消选择，拔掉这块板子再对比列表，重新插上后选择多出来的那一项。</p>
+<p>只有在程序主动打印消息时才能收到日志。检查程序里有没有 Serial.begin(115200) 和打印语句。只想确认芯片型号，可以停止接收后打开「芯片与分区」。</p></details>
 <div id="error" role="alert" hidden></div>
 <div class="terminal">
 <div class="termhead"><i data-i="terminal"></i><b id="status">示例</b><span id="total"></span>

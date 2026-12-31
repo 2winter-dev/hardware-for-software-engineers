@@ -6,3 +6,4 @@
 assets/models.min.js linguist-generated=true -diff
 assets/workshop.min.js linguist-generated=true -diff
 assets/duck.min.js linguist-generated=true -diff
+esp/public/vendor/esptool-*.mjs linguist-vendored=true -diff

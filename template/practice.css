@@ -32,7 +32,7 @@ body[data-page=practice] .chapter-body {font:17px/1.7 var(--sans)}
 .case-sheet details{border:1px solid var(--rule-strong);border-radius:7px;background:var(--panel);overflow:hidden;font-size:16px;line-height:1.55}
 .case-sheet summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;font-weight:600;list-style:none}
 .case-sheet summary::-webkit-details-marker{display:none}
-.case-sheet summary:focus-visible{outline-offset:-4px}
+
 .case-sheet summary:after{content:'＋';margin-left:auto;font:600 16px var(--sans)}
 .case-sheet [open] summary:after{content:'−'}
 .case-sheet details[open]{border-color:var(--accent)}

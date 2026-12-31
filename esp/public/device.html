@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 芯片与分区 · 比熊工坊</title>
+<meta name="description" content="对照 4 MiB 示例、自己的分区表文件或实验板，读懂 ESP32 的应用、配置和文件存放在哪里。">
+<link rel="canonical" href="https://esp.2winter.com/device">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="device.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="https://bichonworks.2winter.com/"><img src="favicon.svg" width="31" height="31" alt="">比熊工坊</a>
+<span class="sub">ESP32 实验室</span>
+<a class="back" href="https://bichonworks.2winter.com/lab" target="_blank" rel="noopener">3D 电路实验室 ↗</a>
+<a href="https://bichonworks.2winter.com/" target="_blank" rel="noopener"><i data-i="book"></i>读手册</a>
+<a class="github" href="https://github.com/2winter-dev/hardware-for-software-engineers/tree/main/esp" aria-label="GitHub 源码" target="_blank" rel="noopener"><i data-i="github"></i></a>
+<button id="theme" aria-label="切换夜间模式"><i data-i="moon"></i></button>
+</div></header>
+<main class="wrap device">
+<a class="return" href="./">← 返回串口观察台</a>
+<h1>芯片与分区</h1>
+<p>一块板子能放两份程序吗？选一块色带，看看里面存了什么。</p>
+<div class="launch">
+<button id="read" class="action"><i data-i="usb"></i>读取开发板</button>
+<button id="importFile">打开分区表文件</button>
+<input id="file" type="file" accept=".bin" hidden>
+<button id="sample">看示例</button>
+</div>
+<section id="prepare" hidden>
+<h2>读取前先检查接线</h2>
+<div id="instructions">
+<p>仅用于自己的经典 ESP32 实验板，按默认地址 0x8000 读取分区表。先断电，移除全部外接负载，只用 USB 数据线接电脑。关闭 IDE 和观察台的串口连接。</p>
+<p>读取会中断当前程序、复位开发板，在 RAM 里临时运行乐鑫的读取程序。完成后会尝试重启原程序。全程不写入闪存。如果只想看输出，请回到<a href="./#11-usb">真机日志</a>。</p>
+<label><input id="backup" type="checkbox">同时备份整片闪存（可选）</label>
+<p id="privacy" hidden>备份可能包含 Wi-Fi 密码、密钥和其他隐私。请在自己的电脑上保存，不要公开分享。读取可能需要几分钟，期间请勿拔线。开始下一次读取或离开页面前，请先把上一次的备份保存好。取消或断开后不会生成残缺的文件。</p>
+<label><input id="agree" type="checkbox">这是我自己的实验板，已移除负载并允许复位。</label>
+<button class="action" id="open" disabled>选择串口并读取</button>
+</div>
+<div id="unsupported" hidden>当前窗口无法使用 Web Serial。请把地址复制到电脑上的 Chrome 或 Edge。也可以直接打开本地分区表。<button class="copyUrl">复制当前网址</button></div>
+</section>
+<section id="progressBox" hidden>
+<strong id="task" role="status"></strong><progress id="progress" max="1"></progress><button id="stop">取消读取</button>
+</section>
+<div id="error" role="alert" hidden></div>
+<section class="layout">
+<div class="deviceTitle"><h2 id="model"></h2><span id="origin"></span></div>
+<p id="meta"></p>
+<div id="strip" aria-label="分区在地址空间中的相对位置"></div>
+<div class="scale"><span>0x0000</span><span id="end"></span></div>
+<div class="mapping">
+<div>
+<div class="fields"><b>分区名</b><b>起始地址</b><b>预留空间</b></div>
+<div id="parts"></div>
+</div>
+<aside id="explanation" aria-live="polite">
+<span id="type"></span><h2 id="label"></h2><p id="purpose"></p><p id="range"></p>
+</aside>
+</div>
+<div id="downloads" hidden>
+<button id="tableFile">下载分区表</button>
+<button id="imageFile" class="action" hidden>保存完整备份</button>
+</div>
+</section>
+<details><summary>自己的分区表文件在哪里？</summary>
+<p>在 Arduino IDE 中导出已编译的二进制文件，找文件名以 .partitions.bin 结尾的那一份。支持 3072 或 4096 字节的标准 ESP-IDF 分区表，按经典 ESP32 的默认布局检查。请勿选应用程序镜像或完整备份。</p>
+<p>色带宽度按分区大小绘制。底色包括表外区域和空隙，不代表可用空间。很小的分区也能从列表点开。导入文件时无法确定芯片容量，图中只画到最后一个分区的末尾。</p></details>
+<details><summary>读取失败后怎么办？</summary><p>如果列表里没有设备，请换一条能传数据的 USB 线，确认没有其他软件占用串口。读取失败后，等串口释放，再按一下 EN 让原程序重新启动。当前不支持自定义表地址、受保护设备和其他芯片系列。</p></details>
+</main>
+<footer class="wrap">比熊工坊 · 实验功能　<span>真机读取使用 <a href="https://github.com/espressif/esptool-js">Espressif esptool-js</a> · <a href="vendor/NOTICE.txt">许可与署名</a></span></footer>
+</body></html>

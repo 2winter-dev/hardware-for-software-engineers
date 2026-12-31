@@ -29,6 +29,8 @@
 
 [![比熊工坊串口观察台，左边逐行显示点灯计数，右边按程序画出电平变化](docs/screenshots/esp.png)](https://esp.2winter.com/)
 
+标题下方的「连接开发板」可以[直接打开真机日志](https://esp.2winter.com/#11-usb)。想知道程序存在哪里？到[芯片与分区](https://esp.2winter.com/device)点一下 `app0` 和 `app1`，试着解释为什么同一块板子能放两份程序。看示例、导入分区表都不用接板子。
+
 ## 灯亮着，表上怎么还有个负号？
 
 打开[第一道排障题](https://bichonworks.2winter.com/practice#case-1)。先看看红笔放在哪儿，再看黑笔读到多少伏。动手交换两支表笔之前，猜猜灯会不会变暗。
@@ -174,4 +176,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.11.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.12.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

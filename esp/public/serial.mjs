@@ -35,7 +35,7 @@ export class Receiver {
       reader = this.reader = port.readable.getReader()
       const decoder = new TextDecoder()
       let tail = ''
-      ready()
+      ready(port.getInfo?.() || {})
       while (!this.stopping) {
         const { done, value } = await reader.read()
         if (done) {

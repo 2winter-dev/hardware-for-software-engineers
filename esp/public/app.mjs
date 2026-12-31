@@ -3,32 +3,35 @@ import { plain, Receiver } from './serial.mjs'
 import { questions, explain } from './study.mjs'
 import { plot } from './plot.mjs'
 
-const $ = (id) => document.getElementById(id)
-const icon = (name) => `<svg aria-hidden="true"><use href="icons.svg#i-${name}"/></svg>`
-document.querySelectorAll('[data-i]').forEach((el) => (el.outerHTML = icon(el.dataset.i)))
-function theme(dark) {
-  document.documentElement.classList.toggle('dark', dark)
-  $('theme').innerHTML = icon(dark ? 'sun' : 'moon')
-  $('theme').setAttribute('aria-pressed', dark)
-}
-theme(matchMedia('(prefers-color-scheme: dark)').matches)
-try {
-  if (localStorage.espTheme) theme(localStorage.espTheme === 'dark')
-} catch {}
-$('theme').onclick = () => {
-  const dark = !document.documentElement.classList.contains('dark')
-  theme(dark)
-  try {
-    localStorage.espTheme = dark ? 'dark' : 'light'
-  } catch {}
-}
-
+import { $, icon } from './common.mjs'
 const receiver = new Receiver()
 const supported = window.isSecureContext && !!navigator.serial?.requestPort
-if (!supported) {
-  $('support').textContent =
-    '这里无法使用 Web Serial。请在电脑上用 Chrome 或 Edge 打开本站，或把 IDE 中的输出粘贴到「粘贴日志」。'
-  $('agreement').hidden = $('port').hidden = true
+const connect = $('connect')
+function indicator(text, active = false) {
+  $('live').textContent = text
+  $('live').classList.toggle('active', active)
+  connect.innerHTML = icon('usb') + (active ? '断开连接' : '连接开发板')
+}
+indicator(supported ? '未连接' : '当前窗口不支持串口')
+$('guide').hidden = $('agreement').hidden = $('port').hidden = !supported
+$('unavailable').hidden = !!supported
+document.querySelector('.copyUrl').onclick = async (e) => {
+  const btn = e.currentTarget
+  try {
+    await navigator.clipboard.writeText(location.href)
+    btn.textContent = '已复制，请到电脑浏览器打开'
+  } catch {
+    btn.textContent = location.href
+  }
+}
+connect.onclick = () => {
+  if (receiver.busy) {
+    $('port').click()
+    return
+  }
+  if (mode !== 'usb') choose(lesson.id, variant, 'usb')
+  $('usb').focus({ preventScroll: true })
+  $('modes').scrollIntoView({ block: 'start' })
 }
 const chapters = [...document.querySelectorAll('[data-id]')]
 const modes = [...document.querySelectorAll('[data-mode]')]
@@ -163,7 +166,19 @@ function choose(id, v = 0, m = 'demo') {
   lesson = lessons.find((l) => l.id === id) || lessons[0]
   variant = lesson.variants[v] ? v : 0
   mode = m
-  history.replaceState(null, '', '#' + lesson.id + (variant ? '-' + variant : ''))
+  history.replaceState(
+    null,
+    '',
+    '#' + lesson.id + (mode === 'usb' ? '-usb' : variant ? '-' + variant : ''),
+  )
+  $('trouble').hidden = mode !== 'usb' || !supported
+  $('expected').textContent =
+    '只接收 115200 波特的文本。' +
+    {
+      11: '第 11 章的程序每秒打印一行 cycle=。',
+      13: '第 13 章的程序会报告距离或错误。',
+      18: '第 18 章的程序每半秒发一行 HB。',
+    }[lesson.id]
   chapters.forEach((btn) => btn.setAttribute('aria-pressed', +btn.dataset.id === lesson.id))
   for (const btn of modes) {
     const active = mode === btn.dataset.mode
@@ -189,14 +204,14 @@ function choose(id, v = 0, m = 'demo') {
   render()
 }
 function load() {
-  const [id, v] = location.hash.slice(1).split('-').map(Number)
-  choose(id, v)
+  const [id, v] = location.hash.slice(1).split('-')
+  choose(Number(id), Number(v), v === 'usb' ? 'usb' : 'demo')
 }
 window.addEventListener('hashchange', load)
 chapters.forEach(
   (btn) =>
     (btn.onclick = () => {
-      if (+btn.dataset.id !== lesson.id) choose(+btn.dataset.id)
+      if (+btn.dataset.id !== lesson.id) choose(+btn.dataset.id, 0, mode === 'usb' ? 'usb' : 'demo')
     }),
 )
 modes.forEach(
@@ -300,6 +315,11 @@ $('consent').onchange = () => {
   $('port').disabled = !$('consent').checked
 }
 function lock(active) {
+  connect.disabled = active
+  $('devices').hidden = active
+  $('guide').hidden = $('agreement').hidden = active
+  $('connected').hidden = true
+  indicator(active ? '等待选择' : '未连接')
   for (const btn of [...chapters, ...modes, $('consent')]) btn.disabled = active
   $('port').disabled = true
   $('port').textContent = active ? '正在选择…' : '选择串口'
@@ -308,6 +328,7 @@ function lock(active) {
 let frame
 $('port').onclick = async () => {
   if (receiver.busy) {
+    connect.disabled = true
     $('port').disabled = true
     receiver.stop()
     return
@@ -318,7 +339,20 @@ $('port').onclick = async () => {
   try {
     await receiver.open(
       navigator.serial,
-      () => {
+      (info) => {
+        connect.disabled = false
+        indicator('接收中', true)
+        $('connected').hidden = false
+        const hex = (n) => n.toString(16).toUpperCase().padStart(4, '0')
+        $('identity').textContent =
+          '115200 波特' +
+          (info.usbVendorId != null && info.usbProductId != null
+            ? ' · USB VID:PID ' +
+              hex(info.usbVendorId) +
+              ':' +
+              hex(info.usbProductId) +
+              '（USB 接口标识，不能据此判断芯片型号）'
+            : '')
         rows = []
         offset = 0
         selected = -1
@@ -345,11 +379,15 @@ $('port').onclick = async () => {
     )
   } catch (e) {
     showError(
-      e.name === 'NotFoundError'
-        ? '已取消选择。可以继续使用示例。'
-        : e.message === 'long'
-          ? '单行过长，已停止。只支持本书的短文本输出。'
-          : '无法打开串口或连接已断开。检查数据线，关闭占用串口的软件后重试。',
+      e.name === 'SecurityError'
+        ? '当前浏览器限制了串口访问。请在桌面 Chrome 或 Edge 的独立标签页中打开本站。'
+        : e.name === 'NotFoundError'
+          ? '已取消选择。可以继续使用示例。'
+          : e.message === 'disconnected'
+            ? '已断开，请检查 USB 连接后重新选择串口。'
+            : e.message === 'long'
+              ? '单行过长，已停止。只支持本书的短文本输出。'
+              : '无法打开串口或连接已断开。检查数据线，关闭占用串口的软件后重试。',
     )
   } finally {
     if (frozen) {
