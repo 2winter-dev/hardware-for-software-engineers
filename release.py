@@ -102,6 +102,9 @@ def check_pages(directory, stats, online=False):
             raise ValueError(f"ch{n}: missing trace exercise")
         if f"https://esp.2winter.com/firmware#{n}" not in pages[f"ch{n}.html"].links:
             raise ValueError(f"ch{n}: missing firmware exercise")
+    if "https://esp.2winter.com/firmware?fault=corrupt#18" not in pages["ch18.html"].links:
+        raise ValueError("ch18: missing flash comparison exercise")
+
     cases = pages["practice.html"]
     for n in range(1, stats["chapters"] + 1):
         link = ("/practice" if online else "practice.html") + f"#case-{n}"

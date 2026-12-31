@@ -1,4 +1,5 @@
-import { changedAreas, inspectBackup, digest } from './flash-model.mjs'
+import { sectorMap } from './sector-map.mjs'
+import { scanChanges, summarize, inspectBackup, digest } from './flash-model.mjs'
 import { $ } from './common.mjs'
 import { example, hex, describe, inspectBoard, parseTable } from './partitions.mjs'
 
@@ -14,6 +15,7 @@ const message = (text = '') => {
 function display(result, origin) {
   if (current?.image && current.image !== result.image) current.image.fill(0)
   current = result
+  clearMap()
   $('checks').hidden = !result.image
   $('expectedHash').value = $('second').value = $('file').value = ''
   $('sha').textContent = result.sha256 || ''
@@ -251,6 +253,10 @@ $('expectedHash').oninput = () => {
         ? '摘要一致。'
         : '摘要不同。请先核对是否选对了备份。'
 }
+function clearMap() {
+  $('backupMap').hidden = true
+  $('backupMap').replaceChildren()
+}
 $('compare').onclick = () => {
   $('second').value = ''
   $('second').click()
@@ -259,18 +265,29 @@ $('second').onchange = async () => {
   const f = $('second').files[0],
     first = current
   if (!f || !first.image) return
+  clearMap()
   $('compare').disabled = true
   $('diff').textContent = '正在本地比较…'
   try {
     if (f.size !== first.capacity) throw Error('capacity')
     const second = await inspectBackup(new Uint8Array(await f.arrayBuffer()))
     if (first !== current) return
-    const changes = changedAreas(first.image, second.image)
+    const scan = scanChanges(first.image, second.image)
+    const changes = summarize(scan)
+    const stable = first.bytes.every((b, i) => b === second.bytes[i])
+    second.image.fill(0)
+    sectorMap(
+      $('backupMap'),
+      scan,
+      '两份备份 · 以第一份的地址为准',
+      stable
+        ? '一格变色，只说明里面至少有一个字节不同。点开看看具体差了多少。'
+        : '分区表所在扇区有变化。两份备份的同一地址可能有不同用途，请先分别打开核对布局。',
+    )
+    $('backupMap').hidden = false
     $('diff').textContent = !changes.length
       ? '两份文件逐字节相同。'
-      : (first.bytes.every((b, i) => b === second.bytes[i])
-          ? '分区表所在扇区相同。'
-          : '分区表所在扇区有变化。') +
+      : (stable ? '分区表所在扇区相同。' : '分区表所在扇区有变化。') +
         '按第一份备份的位置统计，以下区域有变化（单位为扇区）。' +
         changes.map(([name, n]) => name + ' × ' + n).join('，') +
         '。'
@@ -281,6 +298,9 @@ $('second').onchange = async () => {
           ? '容量不同，不能按同一块闪存对比。'
           : '第二份备份的结构或分区表校验未通过。'
   } finally {
-    if (first === current) $('compare').disabled = false
+    if (first === current) {
+      $('compare').disabled = false
+      $('second').value = ''
+    }
   }
 }

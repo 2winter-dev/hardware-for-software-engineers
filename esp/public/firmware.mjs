@@ -1,9 +1,12 @@
+import { sectorMap } from './sector-map.mjs'
 import { $ } from './common.mjs'
 import { lessons } from './lessons.mjs'
 import { hex } from './partitions.mjs'
 import { run } from './lessons/build.mjs'
 import {
   inspectBackup,
+  plannedImage,
+  scanChanges,
   sameLayout,
   steps,
   compareParts,
@@ -84,7 +87,32 @@ function draw() {
   )
   $('hashes').replaceChildren(hashes)
 }
+function hideResult() {
+  $('resultMap').hidden = true
+  $('firmwareMap').replaceChildren()
+}
+function showMap(planned) {
+  const baseline = planned ? plannedImage(pkg, backup) : backup
+  const scan = scanChanges(baseline, current)
+  $('againstPlan').setAttribute('aria-pressed', planned)
+  $('againstOld').setAttribute('aria-pressed', !planned)
+  const tip = planned
+    ? scan.total
+      ? '这是读回结果和完整写入后的差异。先找第一处，再看它落在哪个分区。'
+      : '读回的内容符合预期。再对照烧录前的备份，看看换程序改动了多少字节。'
+    : '这里比较的是新旧两份内容。换了程序，出现差异很正常。想知道有没有写错，请对照预期结果。'
+  sectorMap(
+    $('firmwareMap'),
+    scan,
+    planned ? '完整写入的预期结果 ↔ 模拟读回' : '烧录前的备份 ↔ 模拟读回',
+    tip,
+  )
+  $('resultMap').hidden = false
+}
+$('againstPlan').onclick = () => showMap(true)
+$('againstOld').onclick = () => showMap(false)
 function ready() {
+  hideResult()
   sequence++
   $('sum').textContent = '当前模拟板里装的是「' + intro[pkg.chapter === 18 ? 11 : 18][0] + '」'
   stage = 0
@@ -93,10 +121,11 @@ function ready() {
   $('run').disabled = $('fault').disabled = false
   $('restore').disabled = true
   draw()
-  $('fault').value = 'disconnect'
+  const requested = new URLSearchParams(location.search).get('fault')
+  $('fault').value = ['none', 'corrupt'].includes(requested) ? requested : 'disconnect'
   show(
     '先备份，再写入',
-    '点「模拟烧录」，观察四段的写入顺序。如果最后一段只写了一半，读回时会看到什么？',
+    '点「模拟烧录」，观察四段的写入顺序。读回后，在下方的闪存图上找找哪里有变化。',
   )
 }
 const loadPackage = async (ch) =>
@@ -216,6 +245,7 @@ $('run').onclick = async () => {
           : '故意改动了一个字节。传输结束，读回结果却不同。') + ' 点「恢复备份」取回原来的程序。',
     !pass,
   )
+  showMap(true)
   stage = 2
   $('restore').disabled = false
 }
@@ -223,6 +253,7 @@ $('restore').onclick = async () => {
   if (stage !== 2 || !backup) return
   const ticket = sequence
   $('restore').disabled = true
+  hideResult()
   current = backup.slice()
   const [a, b] = await Promise.all([digest(original), digest(current)])
   if (ticket !== sequence) return

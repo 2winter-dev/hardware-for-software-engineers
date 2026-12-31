@@ -217,7 +217,10 @@ import {
   inspectBackup,
   compareParts,
   checkBundle,
-  changedAreas,
+  scanChanges,
+  summarize,
+  plannedImage,
+  blockSize,
   rounded,
 } from './public/flash-model.mjs'
 import { run } from './public/lessons/build.mjs'
@@ -252,7 +255,30 @@ for (const [i, pkg] of packages.entries()) {
     assert.deepEqual(await compareParts(pkg, result.image), [true, true, true, fault === 'none'])
     assert.equal((await inspectBackup(original)).sha256, hash)
     assert.equal(result.image[0x9000], 123)
-    const diff = changedAreas(original, result.image)
+    const target = plannedImage(pkg, original)
+    const planDiff = scanChanges(target, result.image)
+    assert.equal(planDiff.cells.length, 1024)
+    if (fault === 'corrupt') {
+      assert.equal(planDiff.total, 1)
+      assert.deepEqual(planDiff.changed, [16])
+      assert.equal(planDiff.cells[16].first, 0x10020)
+      assert.equal(planDiff.cells[16].last, 0x10020)
+      assert.equal(planDiff.mask[0x10020 >>> 3], 1)
+      assert.equal(planDiff.blocks[0x10000 / blockSize], 1)
+    } else if (fault === 'none') {
+      assert.equal(planDiff.total, 0)
+      assert.deepEqual(planDiff.changed, [])
+    } else {
+      const app = pkg.parts[3]
+      const cut = Math.floor(app.size / 2)
+      const tail = app.bytes.subarray(cut)
+      assert.equal(planDiff.total, tail.filter((n) => n !== 255).length)
+      assert.equal(
+        planDiff.cells[planDiff.changed[0]].first,
+        app.address + cut + tail.findIndex((n) => n !== 255),
+      )
+    }
+    const diff = summarize(scanChanges(original, result.image))
     assert.ok(diff.some(([label]) => label.startsWith('app0 ')))
     assert.ok(diff.every(([label]) => !label.startsWith('nvs ')))
     assert.equal(
@@ -262,10 +288,23 @@ for (const [i, pkg] of packages.entries()) {
     )
   }
   const copy = original.slice()
-  assert.deepEqual(changedAreas(original, copy), [])
+  assert.deepEqual(summarize(scanChanges(original, copy)), [])
   copy[0x9010] = 0
   copy[0x9011] = 0
-  assert.deepEqual(changedAreas(original, copy), [['nvs · 0x9000', 1]])
+  assert.deepEqual(summarize(scanChanges(original, copy)), [['nvs · 0x9000', 1]])
+  const edges = original.slice()
+  for (const address of [0, 63, 64, 4095, 4096, capacity - 1]) edges[address] ^= 255
+  const edgeDiff = scanChanges(original, edges)
+  assert.deepEqual(edgeDiff.changed, [0, 1, 1023])
+  assert.deepEqual(Array.from(edgeDiff.blocks.slice(0, 2)), [2, 1])
+  assert.equal(edgeDiff.mask.at(-1), 128)
+  assert.equal(edgeDiff.total, 6)
+  assert.equal(edgeDiff.cells.at(-1).label, 'coredump · 0x3F0000')
+  assert.throws(() => scanChanges(original, edges.subarray(0, 1048576)), /capacity/)
+  edges.fill(0, 0, 4096)
+  const all = scanChanges(original, edges)
+  assert.equal(all.blocks[0], 64)
+  assert.equal(all.cells[0].count, 4096)
   copy[0x8000] = 0
   await assert.rejects(inspectBackup(copy), /table/)
 }

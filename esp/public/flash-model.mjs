@@ -101,19 +101,57 @@ export async function inspectBackup(image) {
   const sha256 = await digest(image)
   return { ...table, image, sha256 }
 }
-export function changedAreas(before, after) {
-  if (before.byteLength !== after.byteLength) throw Error('capacity')
-  const rows = tableOf(before).rows
-  const changes = new Map()
-  for (let i = 0; i < before.length; i += sector) {
-    const part = rows.find((r) => r.offset <= i && i < r.offset + r.size)
-    const label = part ? part.name + ' · ' + hex(part.offset) : i === start ? '分区表' : '表外区域'
-    for (let j = i; j < i + sector; j++) {
-      if (before[j] !== after[j]) {
-        changes.set(label, (changes.get(label) || 0) + 1)
-        break
-      }
-    }
+
+// Expected final state of the four writes, including erased suffixes and untouched areas.
+export function plannedImage(pkg, original) {
+  const target = new Uint8Array(original)
+  for (const { address, bytes } of pkg.parts) {
+    target.set(bytes, address)
+    target.fill(255, address + bytes.length, address + rounded(bytes.length))
   }
-  return [...changes]
+  return target
+}
+
+export const blockSize = 64
+// Keep counts and locations, never copies of the backup or raw byte values.
+export function scanChanges(before, after) {
+  if (before.length !== after.length || before.length % sector) throw Error('capacity')
+  const rows = tableOf(before).rows
+  const mask = new Uint8Array(before.length / 8)
+  const blocks = new Uint8Array(before.length / blockSize)
+  const cells = [],
+    changed = []
+  let total = 0
+  for (let offset = 0; offset < before.length; offset += sector) {
+    const part = rows.find((r) => r.offset <= offset && offset + sector <= r.offset + r.size)
+    const label = part
+      ? part.name + ' · ' + hex(part.offset)
+      : offset === start
+        ? '分区表'
+        : rows.some((r) => r.offset <= offset && offset < r.offset + r.size)
+          ? '部分覆盖的扇区'
+          : '表外区域'
+    const cell = { label, offset, count: 0, first: null, last: null }
+    for (let j = offset; j < offset + sector; j++) {
+      if (before[j] === after[j]) continue
+      mask[j >>> 3] |= 1 << (j & 7)
+      blocks[Math.floor(j / blockSize)]++
+      cell.first ??= j
+      cell.last = j
+      cell.count++
+    }
+    if (cell.count) changed.push(cells.length)
+    cells.push(cell)
+    total += cell.count
+  }
+  return { blocks, cells, changed, total, mask }
+}
+
+export function summarize({ cells, changed }) {
+  const areas = new Map()
+  for (const i of changed) {
+    const { label } = cells[i]
+    areas.set(label, (areas.get(label) || 0) + 1)
+  }
+  return [...areas]
 }

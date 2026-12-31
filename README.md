@@ -41,6 +41,10 @@
 
 [![四段固件和模拟断线练习](docs/screenshots/firmware.png)](https://esp.2winter.com/firmware)
 
+换成[只写错一个字节的练习](https://esp.2winter.com/firmware?fault=corrupt#18)，点「模拟烧录」。沿着橙色格子一路放大，看看能不能找到那个字节。再点「对照烧录前」，怎么一下子多出这么多橙色？[第 18 章](https://bichonworks.2winter.com/ch18#ch18-6)会带你把这两次比较分开看。
+
+[![烧录后对照预期结果，在闪存差异图中放大到单个字节](docs/screenshots/esp-flash-map.png)](https://esp.2winter.com/firmware?fault=corrupt#18)
+
 ## 灯亮着，表上怎么还有个负号？
 
 打开[第一道排障题](https://bichonworks.2winter.com/practice#case-1)。先看看红笔放在哪儿，再看黑笔读到多少伏。动手交换两支表笔之前，猜猜灯会不会变暗。
@@ -186,4 +190,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.14.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.15.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

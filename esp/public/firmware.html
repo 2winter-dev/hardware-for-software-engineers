@@ -46,8 +46,15 @@
 <strong id="state"></strong><p id="advice"></p>
 </aside>
 </div>
+<section id="resultMap" hidden>
+<div class="mapSwitch" role="group" aria-label="比较对象">
+<button id="againstPlan">对照预期结果</button>
+<button id="againstOld">对照烧录前</button>
+</div>
+<div class="sectorMap" id="firmwareMap"></div>
+</section>
 <details id="bytes"><summary>查看具体写入地址和 SHA-256</summary>
-<p>每一段都要先擦除覆盖到的完整扇区。哪怕文件只有 3072 字节，它所在的 4096 字节扇区也会被擦除。下面显示的是同一次编译产生的四个文件。</p>
+<p>模拟结束后，点闪存图上的格子，可以看到差异落在哪个地址。每一段都要先擦除覆盖到的完整扇区。哪怕文件只有 3072 字节，它所在的 4096 字节扇区也会被擦除。下面显示的是同一次编译产生的四个文件。</p>
 <div id="hashes"></div></details>
 <details id="compareLesson"><summary>用我的备份核对这四段内容</summary>
 <p>选择自己保存的 4 MiB 整片备份。只在本地检查布局和文件内容，不会改动备份。这个检查无法确认实物板型、当前启动槽位或程序运行状态。</p>
