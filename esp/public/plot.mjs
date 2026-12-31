@@ -39,7 +39,7 @@ export function plot(svg, id, rows, selected, expectedBuild) {
         content += `<text class="bad" x="${a}" y="63">×</text>`
         return
       }
-      if (i && points[i - 1].n !== null)
+      if (i && points[i - 1].n !== null && (heartbeat || points[i - 1].index === index - 1))
         content += `<path class="line" d="M${x(i - 1)} ${y(points[i - 1].n)}L${a} ${b}"/>`
       content += `<g class="${bad ? 'bad' : index === selected ? 'chosen' : ''}"><circle cx="${a}" cy="${b}" r="4"/><text x="${a}" y="${b - 11}">${n > 9999 ? '…' : n}</text></g>`
     })

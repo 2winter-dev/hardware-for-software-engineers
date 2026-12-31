@@ -66,7 +66,10 @@ function draw() {
   if (!count) return
   status()
   const full = analyze(r)
-  const part = analyze(sliceOf(r, first, last))
+  const selection = sliceOf(r, first, last)
+  const part = analyze(selection)
+  const restarted =
+    r.chapter === 13 && selection.rows.some(([kind], i) => i > 0 && kind === 'ready')
   const start = r.first
   for (const [id, v] of [
     ['firstLine', first],
@@ -84,6 +87,7 @@ function draw() {
   $('traceNote').textContent = [
     part.alerts.length ? '选段中 ' + part.alerts.length + ' 行需复查。' : '',
     ...part.alerts.slice(0, 2).map((e) => '第 ' + e.line + ' 行，' + e.reason + '。'),
+    restarted ? '选段中途出现 READY。这里统计整个选段，建议分开选取初始化前后的读数。' : '',
     part.note,
   ].join('')
   $('traceNote').hidden = !$('traceNote').textContent

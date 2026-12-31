@@ -25,7 +25,7 @@ export const lessons = [
         ['READY interval_ms=50', 'OK mm=101', 'OK mm=203', 'OK mm=299', 'OK mm=201', 'OK mm=100'],
       ],
       ['距离超出范围', ['OK mm=200', 'OK mm=601', 'OUT mm=1011']],
-      ['传感器超时', ['READY interval_ms=50', 'OK mm=202', 'ERROR timeout or I2C']],
+      ['测距报错', ['READY interval_ms=50', 'OK mm=202', 'ERROR timeout or I2C']],
       [
         '300 mm · 混有错误',
         ['OK mm=302', 'ERROR timeout or I2C', 'OK mm=299', 'OUT mm=1370', 'OK mm=301'],
@@ -88,10 +88,11 @@ export function inspect(id, rows, offset = 0, expectedBuild) {
     )
   }
   if (id === 13) {
-    const recent = clean
-      .map((s) => parseRecord(id, s))
-      .filter(([key]) => key !== 'ready')
-      .slice(-5)
+    // Never present the previous run's median after a new setup() message.
+    const records = clean.map((s) => parseRecord(id, s))
+    const [key, distance] = records.at(-1)
+    const boundary = records.findLastIndex(([kind]) => ['ready', 'wire', 'init'].includes(kind))
+    const recent = records.slice(boundary + 1).slice(-5)
     if (recent.length === 5) {
       const valid = recent
         .map(([key, n]) => (key === 'ok' ? n : NaN))
@@ -119,12 +120,13 @@ export function inspect(id, rows, offset = 0, expectedBuild) {
         n < 5,
       )
     }
-    const [key, distance] = parseRecord(id, clean.at(-1))
     if (['wire', 'init', 'timeout'].includes(key))
       return result(
         'ERROR',
         '这次没有可靠距离',
-        '先停下。断电后核对接线，再回到第 13 章单测传感器。',
+        key === 'timeout'
+          ? '这行可能是等待数据超时，也可能是最近一次 I²C 发送失败。保留原行，不要把距离记成零。'
+          : '初始化还没完成。点开报错那一行，看看程序停在总线还是测距模块。',
         true,
       )
     if (key === 'hidden')

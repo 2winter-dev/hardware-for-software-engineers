@@ -39,11 +39,11 @@ export const questions = {
       '它超出了这次实验约定的范围。换成 0 会让人误以为物体贴在传感器上。',
     ],
     [
-      '传感器超时了，这次距离是多少？',
+      '看到 ERROR timeout or I2C，这次距离怎么记？',
       '没有可靠读数',
       '沿用上一次',
       0,
-      '前一次的白卡位置可能已经变了。保留报错，等下一次有效测量。',
+      '程序把等待超时和 I²C 发送失败合在了一行。保留原文，别用上次的距离填空。',
     ],
     [
       '五行里有两行无效，中位数取多少？',
@@ -95,9 +95,11 @@ export function explain(id, s, expectedBuild) {
     case 'ready':
       return '初始化结束了。50 ms 是设定的测量间隔，还得等下一行才能知道距离。'
     case 'wire':
+      return 'I²C 总线还没建好。先核对板型和引脚，再用第 13 章的扫描程序试一次。'
     case 'init':
+      return '测距模块初始化失败。用扫描程序查一下 0x29 还在不在，再核对接线、型号和库。'
     case 'timeout':
-      return '这行没有距离。先看报错发生在初始化时，还是已经开始测量之后。'
+      return '程序已经开始测量。这行可能表示等待数据超时，也可能是最近一次 I²C 发送失败。保留报错，这次没有可用的距离。'
     case 'out':
       return '程序将这次读数标为 OUT，保留原行，但别拿它算中位数。'
     case 'ok':
@@ -107,7 +109,9 @@ export function explain(id, s, expectedBuild) {
     case 'hb':
     case 'other':
       return (
-        (kind === 'hb' ? '版本是 ' + build + '。' : '版本与预期的 ' + build + ' 不符，先核对程序。') +
+        (kind === 'hb'
+          ? '版本是 ' + build + '。'
+          : '版本与预期的 ' + build + ' 不符，先核对程序。') +
         '这是序号 ' +
         n +
         ' 的心跳，板上毫秒计数是 ' +

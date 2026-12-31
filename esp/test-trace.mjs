@@ -78,7 +78,11 @@ for (const source of ['usb', 'paste']) {
   const record = sliceOf(snapshot(18, source, mixed, 100, 'hb-v2'), 3, 5)
   assert.equal(record.format, 2)
   assert.equal(record.expectedBuild, 'hb-v2')
-  assert.deepEqual(record.rows, [['hb', 4, 2000], ['other', 5, 2500], ['hb', 6, 3000]])
+  assert.deepEqual(record.rows, [
+    ['hb', 4, 2000],
+    ['other', 5, 2500],
+    ['hb', 6, 3000],
+  ])
   assert.equal(analyze(record).hidden, 1)
   assert.match(taskText(record), /预期 hb-v2/)
   assert.match(taskText(record), /L105 版本与 hb-v2 不符/)
@@ -92,6 +96,14 @@ assert.equal(
   '301 mm',
 )
 assert.match(explain(13, 'OK mm=1001'), /别拿/)
+assert.match(explain(13, 'ERROR timeout or I2C'), /超时.*I²C 发送失败/)
+assert.match(explain(13, 'ERROR tof.init: check 0x29'), /0x29/)
+const restarted = [...Array(5).fill('OK mm=150'), 'READY interval_ms=50']
+assert.equal(inspect(13, restarted).value, '—')
+assert.equal(inspect(13, [...restarted, 'OK mm=300']).value, '300 mm')
+assert.equal(inspect(13, [...restarted, ...Array(5).fill('OK mm=300')]).value, '300 mm')
+assert.equal(inspect(13, [...restarted.slice(0, 5), 'ERROR Wire.begin']).value, 'ERROR')
+assert.doesNotMatch(graph(13, ['OK mm=150', 'READY interval_ms=50', 'OK mm=300']), /class="line"/)
 assert.doesNotMatch(graph(13, ['OUT mm=1370']), /1370/)
 for (const [chapter, lines] of [
   [18, ['HB hb-v1 1 500', '', '', '', 'HB hb-v1 2 1100']],
