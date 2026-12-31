@@ -1,5 +1,11 @@
 # 更新日志
 
+## v0.22.0 · 2026-12-31
+
+- [元件博物馆](https://bichonworks.2winter.com/museum)从 14 件扩到 68 件，分成 9 类。新增 33 张实拍和 54 个可旋转模型。从[三脚拨动开关](https://bichonworks.2winter.com/museum-slide)到[称重传感器](https://bichonworks.2winter.com/museum-loadcell)，每件都能查到怎么选、怎么试和读数不对时先查哪里。
+- [把两只旋钮放在一起](https://bichonworks.2winter.com/museum?compare=potentiometer,encoder#catalogue)，比较它们的外形、用途和测法。左右都能换，试试你自己的组合。点「看图认件」，每轮认五件，认错的可以再练。两种玩法都能离线用。
+- [第 4 章](https://bichonworks.2winter.com/ch4#ch4-6)加了三组辨认练习。第 9、11、13、14 章也能边读边对照实物，排查接触不良、比较主控和传感器、给指针选电机。每件展品的「编辑展品」会打开对应的源文件。
+
 ## v0.21.0 · 2026-12-31
 
 - [桌面时钟实作](https://bichonworks.2winter.com/clock)把第 23、24 章接在了一起。拿两张实拍找共用的信号线，给小钟断网、断电，观察时间和温湿度分别怎样恢复。附完整 ESP32 草图，可单独下载。

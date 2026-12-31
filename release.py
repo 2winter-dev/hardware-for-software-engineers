@@ -86,11 +86,16 @@ def check_contributions(name, page):
                     or params['page'] != [site.ORIGIN + site.path(name)] or not params['title'][0]):
                 raise ValueError(f"{name}: malformed issue URL {href}")
             forms[label] += 1
+        elif href.startswith(repo + '/edit/main/template/'):
+            slug = Path(name).stem.removeprefix('museum-')
+            source = build.TEMPLATE / unquote(href.rsplit('/', 1)[1])
+            if not source.is_file() or source.name != build.atlas.SOURCES.get(slug):
+                raise ValueError(f"{name}: wrong exhibit source {source}")
+            edits.add(source)
         elif href.startswith(repo + '/edit/main/content/'):
             source = build.CONTENT / unquote(href.rsplit('/', 1)[1])
             meta, _ = build.parse_meta(source.read_text())
-            if meta.get("anchor", "ch" + meta.get("num", "")) != Path(name).stem and not (
-                    name.startswith("museum-") and source.name == "82-museum.md"):
+            if meta.get("anchor", "ch" + meta.get("num", "")) != Path(name).stem:
                 raise ValueError(f"{name}: wrong source {source}")
             edits.add(source)
     if set(forms.values()) != {2} or (not name.startswith('part-') and len(edits) != 1):
@@ -295,7 +300,7 @@ def release():
     note += "\n第 17–20 章配套项目在 projects/ 下的 pet-tracker、agent-lab、conference-badge 和 microduck。运行方法见各自的 README.md。\n"
     note += "第 19 章可离线制作中文会牌。实机用标准版 PyBadge 和 CircuitPython，首次安装固件需另行下载。未在开发板上验证。\n"
     note += "第 15 章有意留错一行的日志和检查程序在 examples/pointer-check/。第 20 章可离线练关节编号和断线排查。未在机器人上验证，不含社区系统镜像。三张社区照片按 CC BY-NC-SA 4.0 许可，仅限非商业使用。\n"
-    note += "从 projects.html 选一件作品。打开 clock.html 做桌面时钟和实拍认线练习。第 21～26 章的配套材料在 projects/studio/。打开 instruments.html、museum.html 和 teardowns.html 可使用独立实验。ESP 观察台和外部参考资料需要联网。\n"
+    note += "从 projects.html 选一件作品。打开 clock.html 做桌面时钟和实拍认线练习。第 21～26 章的配套材料在 projects/studio/。打开 museum.html 可以对照实拍选元件、比较两件展品或做五道识图题。仪器练习在 instruments.html，实物拆解在 teardowns.html。ESP 观察台和外部参考资料需要联网。\n"
     note += "实拍照片各自的作者与许可见图注、photo-credits.json 和 atlas-credits.json。\n"
     note += "\n正文和原作插图按 CC BY-SA 4.0 共享。示例代码许可见 examples/LICENSE.txt。\n"
     note += "阅读器及构建工具的 MIT 许可见 LICENSE.txt。字体许可见 OFL.txt。Three.js 的 MIT 许可内嵌在含三维模型的章节。\n"

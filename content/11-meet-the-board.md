@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-31
-change: 换一块板之前，先对照编译目标、USB 接口和电平。
+change: 增加两块开发板的实拍对照，沿着 USB 插座找主控和串口。
 part: III
 num: 11
 title: 认识一块开发板
@@ -103,6 +103,8 @@ description: 认清经典 ESP32 开发板的排针和 GPIO 编号，在 Arduino 
 从背面看，左右正好反过来。母头跳线套上排针后还会遮住板边的小字，插之前拍一张正面照。若自己的板子排针和图不同，请按[乐鑫的排针表与实物照片](https://docs.espressif.com/projects/esp-idf/en/release-v4.4/esp32/hw-reference/esp32/get-started-devkitc.html)先查清型号。
 
 同一根 USB 线里，电和数据走两条路。电经过板上的稳压器，变成模组需要的 3.3 V。数据经过 USB 转串口芯片，送到 ESP32 的第一个串口 UART0。电脑从这里发去新程序，板子也能从这里发回消息。只带供电线芯的充电线照样能点亮电源灯，电脑却收不到板子的消息。
+
+[把 ESP32 和 Uno R3 并排放好](museum.html?compare=esp32,uno#catalogue)。试着指出 USB 插座和主控分别在哪里，再看看哪一块板上有能直接插跳线的排母。最后把两块板的逻辑电平各写在一张便签上。接口能对上，电平也能对上吗？如果你的主控还是一颗[单独的芯片](museum-avr.html)，还可以看看[独立的 USB 转串口板](museum-serial.html)替它补上了哪段路。
 
 ## 11.2 引脚的三类硬约束
 

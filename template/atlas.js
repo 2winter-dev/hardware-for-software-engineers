@@ -1,27 +1,173 @@
 // Local, offline-capable photo table. None of the reader's images are persisted.
 (() => {
   const all = (el, sel) => Array.from(el.querySelectorAll(sel))
-  for(const catalogue of all(document,'[data-atlas="catalogue"]')){
-    const filter=catalogue.querySelector('.at-filter'),input=filter.querySelector('input')
-    const groups=all(filter,'[data-filter]'),items=all(catalogue,'.at-grid [data-group]')
-    const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s-]/g,'')
-    let group=''
-    const render=()=>{
-      const term=clean(input.value)
+  function catalogue(root) {
+    const one=s=>root.querySelector(s)
+    const filter=one('.at-filter'), input=one('input'), grid=one('.at-grid')
+    const groups=all(filter,'[data-filter]'), modes=all(root,'[data-mode]')
+    const cards=all(grid,'[data-group]'), byID=new Map(cards.map(c=>[c.dataset.slug,c]))
+    const title=card=>card.querySelector('img').alt
+    const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s‐‑–−-]/g,'')
+    const fields=cards.map(c=>normalize(c.dataset.find))
+    const query=new URLSearchParams(location.search)
+    let group=groups.find(b=>b.dataset.filter===query.get('group'))?.dataset.filter||''
+    const compare=one('.at-compare'),quiz=one('.at-quiz')
+    const pairs=all(compare,'[data-pair]'),selects=all(compare,'select')
+    function search(){
+      const words=input.value.trim().split(/\s+/).map(normalize)
       let count=0
-      for(const item of items){
-        item.hidden=!!(group&&item.dataset.group!==group)||!clean(item.dataset.find).includes(term)
+      cards.forEach((item,i)=>{
+        item.hidden=!!(group&&item.dataset.group!==group)||!words.every(w=>fields[i].includes(w))
         if(!item.hidden)count++
-      }
+      })
       groups.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===group)))
-      filter.querySelector('small').textContent=count?'共 '+count+' 件 · 点照片，转过来看另一面。':'没找到。试试重置分类，或者换一个更短的名字。'
+      one('[role=status]').textContent=count?'找到 '+count+' 件 · 点照片，转过来看另一面。':'没有找到，试试重置分类或输入更短的型号。'
     }
-    groups.forEach(b=>b.onclick=()=>{group=b.dataset.filter;render()})
-    input.oninput=render
-    filter.querySelector('[data-clear]').onclick=()=>{group='';input.value='';render();input.focus()}
-    filter.hidden=false
-    render()
+    groups.forEach(b=>b.onclick=()=>{group=b.dataset.filter;search()})
+    input.oninput=search
+    one('[data-clear]').onclick=()=>{group='';input.value='';search();input.focus()}
+
+    function node(tag,cls,text){
+      const el=document.createElement(tag)
+      el.className=cls
+      if(text)el.textContent=text
+      return el
+    }
+    function picture(card,hiddenName=false){
+      const block=node('div','at-shot')
+      const img=card.querySelector('img').cloneNode()
+      img.loading='eager'
+      if(hiddenName){
+        img.alt='待辨认的元件照片'
+        block.append(img)
+      }else{
+        const a=card.querySelector('a').cloneNode()
+        a.append(img,title(card)+' ↗')
+        block.append(a)
+      }
+      const credit=card.querySelector('small').cloneNode(true)
+      if(hiddenName)all(credit,'[title]').forEach(a=>a.removeAttribute('title'))
+      block.append(credit)
+      return block
+    }
+    for(const select of selects){
+      for(const g of groups.slice(1)){
+        const group=node('optgroup','')
+        group.label=g.dataset.filter
+        for(const card of cards.filter(c=>c.dataset.group===group.label)){
+          group.append(new Option(title(card),card.dataset.slug))
+        }
+        select.append(group)
+      }
+      select.onchange=drawPair
+    }
+    // Shared comparisons open the same pair. Local file URLs may disallow query changes.
+    function remember(pair){
+      if(location.protocol==='file:')return
+      const url=new URL(location.href)
+      if(pair)url.searchParams.set('compare',pair)
+      else url.searchParams.delete('compare')
+      if(url.href!==location.href)history.replaceState(history.state,'',url)
+    }
+    function drawPair(){
+      const ids=selects.map(s=>s.value), items=ids.map(id=>byID.get(id))
+      remember(ids.join(','))
+      selects.forEach((s,i)=>Array.from(s.options).forEach(o=>o.disabled=o.value===ids[1-i]))
+      pairs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pair===ids.join(','))))
+      const out=one('.at-result'), shots=node('div','at-cols')
+      shots.append(...items.map(c=>picture(c)))
+      out.replaceChildren(shots)
+      for(const [field,heading] of [['hint','看哪里'],['choose','怎么选'],['check','怎么试'],['fault','不对劲时先查什么']]){
+        const row=node('div','at-cols')
+        for(const item of items){
+          const cell=node('div','at-cell')
+          cell.append(node('b','',title(item)),item.dataset[field])
+          row.append(cell)
+        }
+        out.append(node('div','at-criterion',heading),row)
+      }
+    }
+    function pair(ids){
+      selects.forEach((s,i)=>s.value=ids[i])
+      drawPair()
+    }
+    pairs.forEach(b=>b.onclick=()=>pair(b.dataset.pair.split(',')))
+    const requested=(query.get('compare')||'').split(',')
+    const valid=requested.length===2&&requested[0]!==requested[1]&&requested.every(k=>byID.has(k))
+
+    function shuffle(array){
+      const copy=[...array]
+      for(let i=copy.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1))
+        const tmp=copy[i]
+        copy[i]=copy[j]
+        copy[j]=tmp
+      }
+      return copy
+    }
+    function action(text,handler){
+      const button=node('button','',text)
+      button.type='button'
+      button.onclick=handler
+      return button
+    }
+    function round(deck){
+      let i=0
+      const missed=[]
+      const next=()=>{
+        const current=deck[i]
+        const choices=node('div','at-choices')
+        if(!current){
+          const score=node('div','at-verdict','这一轮认对了 '+(deck.length-missed.length)+' / '+deck.length+' 件。')
+          if(missed.length)choices.append(action('再练认错的 '+missed.length+' 件',()=>round(shuffle(missed))))
+          choices.append(action('换五件',()=>round(shuffle(cards).slice(0,5))))
+          quiz.replaceChildren(score,choices)
+          choices.firstChild.focus({preventScroll:true})
+          return
+        }
+        const others=cards.filter(c=>c!==current&&c.dataset.group===current.dataset.group)
+        const intro=node('div','at-prompt','第 '+(++i)+' / '+deck.length+' 题 · 照片里的零件叫什么？')
+        const verdict=node('div','at-verdict')
+        verdict.setAttribute('role','status')
+        quiz.replaceChildren(intro,picture(current,true),choices,verdict)
+        for(const candidate of shuffle([current,...shuffle(others).slice(0,2)])){
+          const button=action(title(candidate),()=>{
+            const ok=candidate===current
+            if(!ok)missed.push(current)
+            for(const b of choices.children){
+              b.disabled=true
+              b.dataset.answer=String(b.textContent===title(current))
+            }
+            const link=current.querySelector('a').cloneNode()
+            link.textContent='转过来看引脚 ↗'
+            const more=action(i===deck.length?'看成绩':'下一题',next)
+            verdict.append(node('strong','',ok?'认对了。':'这是'+title(current)+'。'),current.dataset.hint,
+              node('br',''),link,more)
+            more.focus({preventScroll:true})
+          })
+          choices.append(button)
+        }
+        if(i>1)choices.firstChild.focus({preventScroll:true})
+      }
+      next()
+    }
+    function show(mode){
+      grid.hidden=filter.hidden=mode!=='list'
+      quiz.hidden=mode!=='quiz'
+      compare.hidden=mode!=='compare'
+      modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+      if(mode==='compare'){
+        if(!one('.at-result').childElementCount)pair(valid?requested:pairs[0].dataset.pair.split(','))
+        else remember(selects.map(s=>s.value).join(','))
+      }else remember('')
+      if(mode==='quiz'&&!quiz.childElementCount)round(shuffle(cards).slice(0,5))
+    }
+    modes.forEach(b=>b.onclick=()=>show(b.dataset.mode))
+    one('.at-modes').hidden=false
+    search()
+    show(valid?'compare':'list')
   }
+  for(const root of all(document,'[data-atlas="catalogue"]'))catalogue(root)
   for (const study of all(document, '[data-atlas="study"]')) {
     const tabs = all(study,'[data-layer]'), frames = all(study, '.at-frames .photo')
     const choose = index => {
@@ -157,6 +303,7 @@
       face([...lo].reverse(),c)
       face(hi,c)
     }
+    /*__EXHIBITS__*/
     if(id==='resistor'||id==='diode'||id==='wire'){
       if(id==='wire'){
         tube('x',0,0,0,.11,3.4,0x147ab0)
@@ -304,7 +451,7 @@
         box(-2.18,0,.82*d,.71,.32,.1,brass)
         tube('x',1.41,.8*d,0,.125,.04,dark)
       }
-    }else{
+    }else if(id==='meter'){
       box(0,0,0,3,4.8,1,0xedae2e)
       box(0,0,.54,2.58,4.3,.14,0x303949)
       box(0,1.36,.64,2.21,.97,.1,0xc1d4bd)
@@ -327,7 +474,7 @@
     let yaw,pitch,drag
     function reset(){
       yaw=-.44
-      pitch=(id==='switch'||id==='potentiometer'?.59:.22)
+      pitch=['switch','potentiometer','terminal','socket','header','encoder'].includes(id)?.59:.22
     }
     const {width:w,height:h}=canvas
     const frame=ctx.createImageData(w,h)

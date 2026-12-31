@@ -115,3 +115,49 @@
 .at-filter small{color:var(--muted);font-size:13px}
 .at-grid [hidden],.at-filter[hidden]{display:none!important}
 @media print{.at-filter{display:none}.at-grid [hidden]{display:block!important}}
+
+#catalogue{font:15px/1.65 var(--sans);margin:1.6em 0;overflow-wrap:anywhere}
+#catalogue [hidden]{display:none!important}
+.at-modes,.at-choices,.at-pairs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.at-modes{padding:4px;background:var(--soft);border-radius:8px}
+.at-modes button,.at-choices button,.at-verdict button,.at-pairs button{font:inherit;background:transparent;padding:7px 12px;color:var(--ink-soft);min-height:40px;border-radius:5px}
+.at-modes button{flex:1;padding:7px 1px;font-weight:600}
+.at-modes [aria-pressed=true]{background:var(--panel);color:var(--accent)}
+.at-modes button:hover,.at-pairs button:hover,#catalogue button:focus-visible,#catalogue select:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.at-filter button small{color:inherit;font:12px var(--mono)}
+.at-pairs{margin:12px 0;gap:4px}
+.at-pairs button{font-size:14px;padding:5px 9px}
+.at-pairs [aria-pressed=true],.at-choices button{background:var(--soft);color:var(--accent)}
+.at-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.at-compare select{appearance:none;font:inherit;color:var(--ink);min-width:0;width:100%;padding:10px 36px 10px 12px;border:0;border-radius:6px;background:var(--soft) url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23808b89' stroke-width='1.7' fill='none'/%3E%3C/svg%3E") no-repeat right 13px center / 16px;text-overflow:ellipsis}
+.at-shot{margin-top:12px}
+.at-shot img{background:#f3f4f3;border-radius:6px;display:block;object-fit:contain;width:100%;height:auto;aspect-ratio:1.5;margin:0 auto 9px}
+.at-shot a,.at-verdict a{color:var(--accent);text-decoration:none;font-weight:600}
+.at-shot small{display:block;color:var(--muted);font-size:11px;line-height:1.55}
+.at-shot small a{color:inherit;font-weight:400}
+.at-criterion{margin:21px 0 7px;color:var(--accent);font-weight:650}
+.at-cell{color:var(--ink-soft);line-height:1.8}
+.at-cell b{color:var(--ink);display:block;font-weight:600}
+.at-quiz{margin-top:22px;text-align:center}
+.at-quiz .at-shot{margin:12px auto;max-width:385px}
+.at-choices{justify-content:center;gap:8px}
+.at-prompt{font-weight:600}
+.at-verdict{line-height:1.75;margin:12px auto;max-width:32em}
+.at-verdict a{margin-right:16px}
+.at-verdict button{margin-top:9px}
+.at-choices button:hover:enabled,.at-choices [data-answer=true],.at-verdict button{background:var(--accent);color:var(--panel)}
+.at-choices [data-answer=false]{color:var(--muted)}
+@media(max-width:580px){
+ .at-result .at-cols:not(:first-child){grid-template-columns:minmax(0,1fr)}
+ .at-cols{gap:12px}
+ .at-modes button{font-size:14px}
+ .at-filter>div{gap:3px}
+ .at-filter button,.at-pairs button{padding:7px}
+ .at-shot img{aspect-ratio:1.15}
+ .at-compare select{font-size:14px;padding-left:8px}
+}
+@media print{
+ #catalogue .at-grid[hidden]{display:grid!important}
+ #catalogue .at-grid [hidden]{display:block!important}
+ .at-modes,.at-quiz,.at-compare{display:none}
+}

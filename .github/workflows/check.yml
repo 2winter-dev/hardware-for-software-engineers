@@ -30,6 +30,7 @@ jobs:
           python3 -B -m unittest discover -s projects/studio
           node tests/studio.cjs
           node tests/clock.cjs
+          node tests/atlas.cjs
           python3 -B projects/studio/Clock/check_clock.py
           python3 -B projects/conference-badge/check_badge.py
           python3 -B esp/sync_checker.py --check

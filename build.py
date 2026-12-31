@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.21.0",
+    "edition": "Early Release · 开源版 v0.22.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -313,7 +313,11 @@ def revision_links(page):
         query = urlencode({'template': kind + '.yml', 'labels': kind,
                            'title': f'【{name}】{title}', 'page': url})
         links.append(f'<a href="{REPOSITORY}/issues/new?{html.escape(query)}" {attrs}>{name}</a>')
-    if 'file' in page:
+    if 'exhibit_source' in page:
+        source = quote(page['exhibit_source'], safe='')
+        links.append(f'<a class="edit-source" href="{REPOSITORY}/edit/main/template/{source}" {attrs}>'
+                     f'{icon("notes")} 编辑展品</a>')
+    elif 'file' in page:
         source = quote(page['file'], safe='')
         links.append(f'<a class="edit-source" href="{REPOSITORY}/edit/main/content/{source}" {attrs}>'
                      f'{icon("notes")} 编辑书稿</a>')
@@ -508,7 +512,7 @@ def section_head(title, small, right=""):
 def changelog():
     content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
     content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
-    content = re.sub(r'\]\((ch\d+|lab|practice|projects|clock|instruments|museum|teardowns|preface|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
+    content = re.sub(r'\]\((ch\d+|lab|practice|projects|clock|instruments|museum(?:-[a-z0-9-]+)?|teardowns|preface|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
     items = []
     for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
         title, text = section.split('\n', 1)
@@ -750,6 +754,11 @@ def build(web_dir=None):
                 text = " ".join([scene, *(" ".join(c) for c in checks),
                                  *(" ".join(a[1:]) for a in answers)])
                 search_rows.append([f"practice.html#case-{n}", f"{n:02d} {title}", text])
+        elif ch["meta"].get("kind") == "exhibit":
+            slug = ch["anchor"][7:]
+            group, words = atlas.FIND[slug]
+            search_rows.append([ch["anchor"]+'.html', ch["meta"]["title"],
+                                atlas.plain(' '.join([group, words, ch["meta"]["subtitle"], *atlas.PARTS[slug][6:]]))])
         else:
             search_rows.extend(index_entries(ch, html_body))
         if num:
@@ -848,7 +857,7 @@ def build(web_dir=None):
     scripts['duck.js'] = (ROOT / 'assets/duck.min.js').read_text()
     scripts['board.js'] = (TEMPLATE / 'board.js').read_text()
     scripts['clock.js'] = (TEMPLATE / 'clock.js').read_text()
-    scripts['atlas.js'] = (TEMPLATE / 'atlas.js').read_text()
+    scripts['atlas.js'] = atlas.script()
     scripts['studio.js'] = (TEMPLATE / 'studio.js').read_text()
     scripts['lid.js'] = (TEMPLATE / 'lid.js').read_text()
     scripts['practice.js'] = (TEMPLATE / 'practice.js').read_text()

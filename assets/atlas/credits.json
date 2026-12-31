@@ -169,5 +169,302 @@
     "source": "https://commons.wikimedia.org/wiki/File:Brushed_dc_motor_assembly.jpg",
     "width": 960,
     "height": 696
+  },
+  "coreFet": {
+    "title": "IRFZ44N N-Channel power MOSFET transistor (1).jpg",
+    "artist": "Suyash Dwivedi",
+    "width": 960,
+    "height": 640,
+    "source": "https://commons.wikimedia.org/wiki/File:IRFZ44N_N-Channel_power_MOSFET_transistor_(1).jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "coreTimer": {
+    "title": "NE555 DIP & SOIC.jpg",
+    "artist": "Swift.Hg",
+    "width": 960,
+    "height": 766,
+    "source": "https://commons.wikimedia.org/wiki/File:NE555_DIP_%26_SOIC.jpg",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "coreZener": {
+    "title": "Zener Diode.JPG",
+    "artist": "Teravolt",
+    "width": 960,
+    "height": 640,
+    "source": "https://commons.wikimedia.org/wiki/File:Zener_Diode.JPG",
+    "license": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "coreBuck": {
+    "title": "LM2596 buck converter module, MP1584 buck converter module, and SDB628 boost converter module.jpg",
+    "artist": "Matthew Berardi",
+    "width": 960,
+    "height": 700,
+    "source": "https://commons.wikimedia.org/wiki/File:LM2596_buck_converter_module,_MP1584_buck_converter_module,_and_SDB628_boost_converter_module.jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "corePptc": {
+    "title": "Photo-Polyswitch.jpg",
+    "artist": "Shaddack",
+    "width": 960,
+    "height": 720,
+    "source": "https://commons.wikimedia.org/wiki/File:Photo-Polyswitch.jpg",
+    "license": "Public domain",
+    "url": ""
+  },
+  "coreXtal": {
+    "title": "18MHZ 12MHZ Crystal 110.jpg",
+    "artist": "Vahid alpha",
+    "width": 799,
+    "height": 315,
+    "source": "https://commons.wikimedia.org/wiki/File:18MHZ_12MHZ_Crystal_110.jpg",
+    "license": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "coreMov": {
+    "title": "Metal Oxide Varistor.jpg",
+    "artist": "Soumyapatra13",
+    "width": 960,
+    "height": 1498,
+    "source": "https://commons.wikimedia.org/wiki/File:Metal_Oxide_Varistor.jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "coreBridge": {
+    "title": "Brueckengleichrichter IMGP5380.jpg",
+    "artist": "Smial at German Wikipedia",
+    "width": 960,
+    "height": 726,
+    "source": "https://commons.wikimedia.org/wiki/File:Brueckengleichrichter_IMGP5380.jpg",
+    "license": "CC BY-SA 2.0 de",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en"
+  },
+  "coreGlass": {
+    "title": "Different Types of 5x20 Fuses.jpg",
+    "artist": "Medvedev",
+    "width": 960,
+    "height": 768,
+    "source": "https://commons.wikimedia.org/wiki/File:Different_Types_of_5x20_Fuses.jpg",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "coreOpto": {
+    "title": "Optocoupler cross section.jpg",
+    "artist": "TubeTimeUS",
+    "width": 960,
+    "height": 720,
+    "source": "https://commons.wikimedia.org/wiki/File:Optocoupler_cross_section.jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "coreOp2": {
+    "title": "Nedap ESD1 - Keyboard controller PCB - Philips LM358D-8584.jpg",
+    "artist": "Raimond Spekking",
+    "width": 960,
+    "height": 960,
+    "source": "https://commons.wikimedia.org/wiki/File:Nedap_ESD1_-_Keyboard_controller_PCB_-_Philips_LM358D-8584.jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "coreSchottky": {
+    "title": "SS14 1A DO-214 Schottky diode.jpg",
+    "artist": "oomlout",
+    "width": 960,
+    "height": 640,
+    "source": "https://commons.wikimedia.org/wiki/File:SS14_1A_DO-214_Schottky_diode.jpg",
+    "license": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "coreFerrite": {
+    "title": "Ferrite bead no shell.jpg",
+    "artist": "Omegatron",
+    "width": 960,
+    "height": 690,
+    "source": "https://commons.wikimedia.org/wiki/File:Ferrite_bead_no_shell.jpg",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "connectSlide": {
+    "title": "SparkFun spdt-slide-switch 15662152053 o.jpg",
+    "artist": "SparkFun Electronics",
+    "width": 960,
+    "height": 641,
+    "source": "https://commons.wikimedia.org/wiki/File:SparkFun_spdt-slide-switch_15662152053_o.jpg",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "connectDip": {
+    "title": "DIP switch 01 Pengo.jpg",
+    "artist": "Peter Halasz. (User:Pengo)",
+    "width": 960,
+    "height": 584,
+    "source": "https://commons.wikimedia.org/wiki/File:DIP_switch_01_Pengo.jpg",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "connectKnob": {
+    "title": "Rotary Encoder - Illuminated (RGB) (33888650838).jpg",
+    "artist": "SparkFun Electronics from Boulder, USA",
+    "width": 600,
+    "height": 600,
+    "source": "https://commons.wikimedia.org/wiki/File:Rotary_Encoder_-_Illuminated_(RGB)_(33888650838).jpg",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "connectTerminal": {
+    "title": "Screw Terminals 3.5mm Pitch (2-Pin) (16970921958).jpg",
+    "artist": "SparkFun Electronics from Boulder, USA",
+    "width": 600,
+    "height": 600,
+    "source": "https://commons.wikimedia.org/wiki/File:Screw_Terminals_3.5mm_Pitch_(2-Pin)_(16970921958).jpg",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "senseDht": {
+    "title": "DHT22-Temperatur-Sensor.jpg",
+    "artist": "Ubahnverleih",
+    "width": 960,
+    "height": 817,
+    "source": "https://commons.wikimedia.org/wiki/File:DHT22-Temperatur-Sensor.jpg",
+    "license": "CC0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "senseBmp": {
+    "title": "BMP280Sensor.jpg",
+    "artist": "AGermanBeck",
+    "width": 960,
+    "height": 640,
+    "source": "https://commons.wikimedia.org/wiki/File:BMP280Sensor.jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "senseLoad": {
+    "title": "Load Cell Sensor Module from a Digital Weighing Scale 02.jpg",
+    "artist": "Gannu03",
+    "width": 960,
+    "height": 960,
+    "source": "https://commons.wikimedia.org/wiki/File:Load_Cell_Sensor_Module_from_a_Digital_Weighing_Scale_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "senseAdxl": {
+    "title": "SparkFun Triple-Axis-Accelerometer-Breakout ADXL345 09836- 01c.jpg",
+    "artist": "SparkFun",
+    "width": 600,
+    "height": 600,
+    "source": "https://commons.wikimedia.org/wiki/File:SparkFun_Triple-Axis-Accelerometer-Breakout_ADXL345_09836-_01c.jpg",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "sensePir": {
+    "title": "PIR sensor for arduino.jpg",
+    "artist": "Nowforever",
+    "width": 960,
+    "height": 718,
+    "source": "https://commons.wikimedia.org/wiki/File:PIR_sensor_for_arduino.jpg",
+    "license": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "senseReed": {
+    "title": "Reed switch (aka).jpg",
+    "artist": "André Karwath aka Aka",
+    "width": 960,
+    "height": 223,
+    "source": "https://commons.wikimedia.org/wiki/File:Reed_switch_(aka).jpg",
+    "license": "CC BY-SA 2.5",
+    "url": "https://creativecommons.org/licenses/by-sa/2.5"
+  },
+  "senseDs": {
+    "title": "SparkFun DS18B20 2.jpg",
+    "artist": "SparkFun Electronics",
+    "width": 600,
+    "height": 600,
+    "source": "https://commons.wikimedia.org/wiki/File:SparkFun_DS18B20_2.jpg",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "senseNtc": {
+    "title": "NTC bead.jpg",
+    "artist": "Ansgar Hellwig",
+    "width": 581,
+    "height": 524,
+    "source": "https://commons.wikimedia.org/wiki/File:NTC_bead.jpg",
+    "license": "CC BY-SA 2.0 de",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en"
+  },
+  "senseSonar": {
+    "title": "SparkFun HC-SR04 Ultrasonic-Sensor 13959-01a.jpg",
+    "artist": "SparkFun",
+    "width": 600,
+    "height": 600,
+    "source": "https://commons.wikimedia.org/wiki/File:SparkFun_HC-SR04_Ultrasonic-Sensor_13959-01a.jpg",
+    "license": "CC BY 2.0",
+    "url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "senseMic": {
+    "title": "Electret condenser microphone capsules.jpg",
+    "artist": "Omegatron",
+    "width": 829,
+    "height": 638,
+    "source": "https://commons.wikimedia.org/wiki/File:Electret_condenser_microphone_capsules.jpg",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "motionBridge": {
+    "title": "L298 IMGP4533 wp.jpg",
+    "artist": "Rainer Knäpper (Smial)",
+    "width": 960,
+    "height": 726,
+    "source": "https://commons.wikimedia.org/wiki/File:L298_IMGP4533_wp.jpg",
+    "license": "Free Art License (FAL)",
+    "url": "https://artlibre.org/licence/lal/en"
+  },
+  "motionBuzzer": {
+    "title": "Piezo.jpg",
+    "artist": "Stefan Riepl (Quark48)",
+    "width": 960,
+    "height": 932,
+    "source": "https://commons.wikimedia.org/wiki/File:Piezo.jpg",
+    "license": "CC BY-SA 2.0 de",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en"
+  },
+  "motionDigit": {
+    "title": "7 Segment Display2.jpg",
+    "artist": "Haragayato",
+    "width": 960,
+    "height": 703,
+    "source": "https://commons.wikimedia.org/wiki/File:7_Segment_Display2.jpg",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "motionDot": {
+    "title": "8x8 Bicolour LED Matrix.jpg",
+    "artist": "oomlout",
+    "width": 960,
+    "height": 640,
+    "source": "https://commons.wikimedia.org/wiki/File:8x8_Bicolour_LED_Matrix.jpg",
+    "license": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "motionLCD": {
+    "title": "16x2 LCD Display.jpg",
+    "artist": "oomlout",
+    "width": 960,
+    "height": 640,
+    "source": "https://commons.wikimedia.org/wiki/File:16x2_LCD_Display.jpg",
+    "license": "CC BY-SA 2.0",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "motionVibe": {
+    "title": "Vibration motors.jpg",
+    "artist": "Tiia Monto",
+    "width": 960,
+    "height": 597,
+    "source": "https://commons.wikimedia.org/wiki/File:Vibration_motors.jpg",
+    "license": "CC BY-SA 3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0"
   }
 }

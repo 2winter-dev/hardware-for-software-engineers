@@ -1,10 +1,11 @@
 """Offline and online component exhibits, photo studies and wiring panels."""
 import base64
 import json
+import re
 from html import escape
 from pathlib import Path
 
-from . import photos, site
+from . import catalog_connect, catalog_core, catalog_motion, catalog_sense, photos, site
 
 ROOT = Path(__file__).resolve().parents[1] / 'assets' / 'atlas'
 CREDITS = json.loads((ROOT/'credits.json').read_text())
@@ -156,21 +157,76 @@ GUIDES = {
     'npn': ('ch21.html#ch21-4', '比较不同的驱动方法'),
 }
 FIND = {
-    'resistor': ('电阻与电容', '色环 欧姆 Ω 限流 电阻器 resistor'),
-    'potentiometer': ('电阻与电容', '旋钮 可调电阻 滑片 分压 10k PTV09 pot'),
-    'ldr': ('电阻与电容', '感光 亮度 夜灯 光敏传感器 LDR photoresistor'),
-    'capacitor': ('电阻与电容', '陶瓷 无极性 capacitor'),
-    'electrolytic': ('电阻与电容', '有极性 负极 条纹 capacitor'),
+    'resistor': ('电阻电容与电感', '色环 欧姆 Ω 220Ω 330Ω 1kΩ 限流 电阻器 resistor'),
+    'potentiometer': ('电阻电容与电感', '旋钮 可调电阻 滑片 分压 10k PTV09 pot'),
+    'ldr': ('电阻电容与电感', '感光 亮度 夜灯 光敏传感器 LDR photoresistor'),
+    'capacitor': ('电阻电容与电感', '陶瓷 无极性 capacitor'),
+    'electrolytic': ('电阻电容与电感', '有极性 负极 条纹 capacitor'),
     'led': ('半导体', 'LED 红灯 小灯 阳极 阴极'),
-    'diode': ('半导体', '整流 色环 阴极 diode'),
+    'diode': ('半导体', '整流 1N4148 1N4007 色环 续流 阴极 diode'),
     'npn': ('半导体', '晶体管 基极 2N3904 BJT TO-92'),
-    'switch': ('开关与电机', '按钮 开关 switch'),
-    'microswitch': ('开关与电机', '抽屉 感应灯 限位 行程 常开 常闭 NO NC COM D2F'),
-    'relay': ('开关与电机', '线圈 触点 relay G5V-1'),
-    'motor': ('开关与电机', '马达 motor'),
-    'wire': ('接线与测量', '杜邦线 公对公 导线 wire'),
+    'switch': ('开关与输入', '四脚 按钮 轻触开关 按键 switch tact'),
+    'microswitch': ('开关与输入', '抽屉 感应灯 限位 行程 常开 常闭 NO NC COM D2F'),
+    'relay': ('开关与输入', '线圈 触点 relay G5V-1'),
+    'motor': ('电机与驱动', '马达 motor'),
+    'wire': ('接线与测量', '杜邦线 公对公 公对母 导线 面包板 jumper wire'),
     'meter': ('接线与测量', '表笔 电压表 电流表 multimeter'),
 }
+
+
+CATALOGS = {
+    'core': catalog_core, 'connect': catalog_connect,
+    'sense': catalog_sense, 'motion': catalog_motion,
+}
+REFS = {}
+CAPTIONS = {'atlasmotor3': ('有刷电机的内部结构', '对照四张照片，找出带绕组的轴、金属外壳和电刷。')}
+SOURCES = dict.fromkeys(PARTS, 'atlas.py')
+for catalog in CATALOGS.values():
+    if PARTS.keys() & catalog.PARTS.keys():
+        raise ValueError('Duplicate part in ' + catalog.__name__)
+    if not (catalog.PARTS.keys() == catalog.FIND.keys() == catalog.GUIDES.keys() == catalog.REFS.keys()):
+        raise ValueError('Incomplete exhibit in ' + catalog.__name__)
+    SOURCES.update(dict.fromkeys(catalog.PARTS, Path(catalog.__file__).name))
+    PARTS.update(catalog.PARTS)
+    GUIDES.update(catalog.GUIDES)
+    FIND.update(catalog.FIND)
+    REFS.update(catalog.REFS)
+    CAPTIONS.update(catalog.CAPTIONS)
+
+GROUPS = ('电阻电容与电感', '半导体', '开关与输入', '电源与保护', '接线与测量',
+          '芯片与开发板', '传感器', '电机与驱动', '显示与声音')
+
+# Keep the page-turning order in sync with the shelves.
+ORDER = sorted(FIND, key=lambda slug: GROUPS.index(FIND[slug][0]))
+PAIRS = [('potentiometer', 'encoder', '两种旋钮'), ('switch', 'microswitch', '两种按键'),
+         ('capacitor', 'electrolytic', '两种电容'), ('npn', 'mosfet', '开关管'),
+         ('servo', 'stepper', '指针怎么动'), ('tof', 'sonar', '两种测距方式'),
+         ('esp32', 'uno', '两块开发板')]
+
+# Related exhibits reached from the individual pages, without extra filter buttons.
+RELATED = [*PAIRS,
+    ('header','socket'), ('breadboard','wire'), ('aa','holder'), ('meter','usbtest'),
+    ('slide','dip-switch'), ('relay','hbridge'), ('fuse','pptc'), ('regulator','buck'),
+    ('diode','schottky'), ('zener','varistor'), ('inductor','ferrite'), ('led','rgb-strip'),
+    ('resistor','ldr'), ('timer555','crystal'), ('avr','esp32'), ('opamp','npn'),
+    ('optocoupler','relay'), ('bridge','diode'), ('terminal','header'), ('serial','usbtest'),
+    ('sht31','dht22'), ('ntc','ds18b20'), ('pir','reed'), ('bmp280','sht31'),
+    ('gps','adxl345'), ('loadcell','ntc'), ('mic','speaker'), ('buzzer','speaker'),
+    ('i2s-amp','speaker'), ('oled','lcd1602'), ('matrix','seven-segment'), ('motor','vibration')]
+
+
+def script():
+    folder = Path(__file__).parent
+    models = []
+    for name, catalog in CATALOGS.items():
+        models.append((folder / f'catalog_{name}.js').read_text())
+        models.append(f'if ({json.dumps(list(catalog.PARTS))}.includes(id)) {{'
+                      f'model_{name}(id,{{box,tube,face,steel,brass,dark,red}});return faces}}')
+    return (folder/'atlas.js').read_text().replace('/*__EXHIBITS__*/', '\n'.join(models))
+
+
+def caption(slug, key):
+    return CAPTIONS.get(slug) or CAPTIONS.get(key) or photos.CAPTIONS[key]
 
 
 def destination(slug, tool, title):
@@ -179,7 +235,8 @@ def destination(slug, tool, title):
 
 def exhibits():
     pages = []
-    for slug, entry in PARTS.items():
+    for slug in ORDER:
+        entry = PARTS[slug]
         title, prompt, _, tool, chapter, _, inside, compare, check, fault, task = entry
         anchor = 'museum-' + slug
         meta = {'anchor': anchor, 'kind':'exhibit', 'title':title, 'subtitle':prompt,
@@ -211,39 +268,71 @@ def exhibits():
 
 [{label}]({target}) · [看看其他元件](museum.html)
 """
-        pages.append(dict(meta=meta, anchor=anchor, file='82-museum.md', body=body))
+        if slug in REFS:
+            name, url = REFS[slug]
+            url = url.replace('(', '%28').replace(')', '%29')
+            body += f'\n资料参考 · [{name}]({url})\n'
+        pair = next((p for p in RELATED if slug in p[:2]), None)
+        if pair:
+            a, b = pair[:2]
+            body += f'\n[并排比较 · {PARTS[a][0]}和{PARTS[b][0]}](museum.html?compare={a},{b}#catalogue)\n'
+        pages.append(dict(meta=meta, anchor=anchor, exhibit_source=SOURCES[slug], body=body))
     return pages
+
+
+def plain(text):
+    # Short comparison cells and search snippets link to the full exhibit for references.
+    return re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
 
 
 def index():
     items = []
-    for slug, (group, words) in FIND.items():
-        title, prompt, key = PARTS[slug][:3]
+    for slug in ORDER:
+        group, words = FIND[slug]
+        title, prompt, key, _, _, _, _, compare, check, fault, _ = PARTS[slug]
         img, by = photo(key, title, thumb=True)
-        items.append(f'<div data-group="{group}" data-find="{title} {words}"><a href="museum-{slug}.html">{img}<strong>{title} ↗</strong><span>{prompt}</span></a><small>{by}</small></div>')
-    groups = dict.fromkeys(group for group, _ in FIND.values())
-    buttons = ''.join(f'<button type="button" data-filter="{g}" aria-pressed="false">{g}</button>' for g in groups)
-    return f"""<section data-atlas="catalogue" aria-label="找元件">
-    <div class="at-filter" hidden><div><input type="search" aria-label="按名字、用途或型号找元件" placeholder="试试「抽屉」或 2N3904">
+        fields = {'group': group, 'find': f'{title} {words} {prompt}', 'slug': slug,
+                  'hint': caption(slug, key)[1], 'choose': plain(compare), 'check': plain(check), 'fault': plain(fault)}
+        data = ' '.join(f'data-{k}="{escape(v)}"' for k, v in fields.items())
+        items.append(f'<div {data}><a href="museum-{slug}.html">{img}<strong>{title} ↗</strong>'
+                     f'<span>{prompt}</span></a><small>{by}</small></div>')
+    buttons = ''.join(f'<button type="button" data-filter="{g}" aria-pressed="false">{g}'
+                      f' <small>{sum(row[0] == g for row in FIND.values())}</small></button>' for g in GROUPS)
+    pairs = ''.join(f'<button type="button" data-pair="{a},{b}">{title}</button>' for a,b,title in PAIRS)
+    return f"""<section id="catalogue" data-atlas="catalogue" aria-label="找元件">
+    <div class="at-modes" hidden><button data-mode="list">找元件</button><button data-mode="compare">并排比较</button>
+      <button data-mode="quiz">看图认件</button></div>
+    <div class="at-filter" hidden><div><input type="search" aria-label="按名字、用途或型号找元件" placeholder="试试「旋钮」或 2N3904">
     <button type="button" data-clear>重置</button></div>
     <div><button type="button" data-filter="" aria-pressed="true">全部</button>{buttons}</div>
     <small role="status"></small></div>
-    <div class="at-grid">{''.join(items)}</div></section>"""
+    <div class="at-grid">{''.join(items)}</div>
+    <div class="at-compare" hidden><div class="at-pairs">{pairs}</div>
+      <div class="at-cols"><select aria-label="左边的元件"></select><select aria-label="右边的元件"></select></div>
+      <div class="at-result" aria-live="polite"></div></div>
+    <div class="at-quiz" hidden></div></section>"""
 
 
 def turntable(slug):
     title, _, key, tool, _, symbol, *_ = PARTS[slug]
     target, label = destination(slug, tool, title)
     if tool: label = '放到实验台'
-    name, caption = photos.CAPTIONS.get(key, ('有刷电机的内部结构','对照四张照片，找出带绕组的轴、金属外壳和电刷。'))
+    name, note = caption(slug, key)
+    sign = {
+        'encoder': 'A、B 两路脉冲', 'dip-switch': '每位独立通断', 'breadboard': '中缝两侧的连接',
+        'usbtest': '电流表串入供电线', 'serial': 'TX、RX 交叉连接', 'meter': '电路图里的电压表',
+        'aa': '长线为正极', 'holder': '两节串联', 'terminal': '两路独立的接点',
+        'esp32': '主控板示意', 'uno': '主控板示意', 'avr': '芯片与引脚示意',
+        'header': '排针示意', 'socket': '排母示意',
+    }.get(slug, title + ('示意' if slug in REFS else '的电路符号'))
     return f"""<div class="at-table" data-atlas="turn" data-item="{slug}">
-    {photo(key,name,caption)}
+    {photo(key,name,note)}
     <div class="at-stage">
       <canvas width="640" height="460" tabindex="0" role="img" aria-label="{title}三维示意模型，用方向键旋转"></canvas>
       <div class="at-keys"><button data-spin="-1" aria-label="向左转">↶</button><button data-spin="0">回正</button><button data-spin="1" aria-label="向右转">↷</button></div>
       <small>拖动模型看另一面。结构示意，尺寸与照片可能不同。</small>
     </div></div>
-    <div class="at-sign"><svg viewBox="0 0 92 40" aria-hidden="true"><path d="{symbol}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>电路图里的{('电压表' if slug=='meter' else title)}<a href="{target}">{label} →</a></div>"""
+    <div class="at-sign"><svg viewBox="0 0 92 40" aria-hidden="true"><path d="{symbol}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>{sign}<a href="{target}">{label} →</a></div>"""
 
 
 def insert(anchor, body):

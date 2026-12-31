@@ -1,6 +1,6 @@
 # 给软件工程师看的硬件入门小册子
 
-[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [固件体检](https://esp.2winter.com/inspect) · [固件练习](https://esp.2winter.com/firmware) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
+[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [元件博物馆](https://bichonworks.2winter.com/museum) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [固件体检](https://esp.2winter.com/inspect) · [固件练习](https://esp.2winter.com/firmware) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
 冰箱门还剩一条缝的时候，里面的灯到底灭了没有？在[前言](https://bichonworks.2winter.com/preface)里，我们把冰箱门上的开关装进了一只木盒。慢慢合上盖子，隔着透明侧板，就能看清灯是在哪一刻灭的。
 
@@ -17,7 +17,13 @@
 
 [首页](https://bichonworks.2winter.com/#routes)有三条路。还没买器材，先在屏幕上点盏灯。只有一块 ESP32，跟着照片认出板子，上传第一个程序。已经有一包零件，就拿出一件，到[元件博物馆](https://bichonworks.2winter.com/museum)里对照着找。
 
-[![在 14 件展品里按名称、用途和型号找零件](docs/screenshots/museum.png)](https://bichonworks.2winter.com/museum)
+有两只旋钮，一只转到头就停，另一只一直转也没事。[把它们放在一起看看](https://bichonworks.2winter.com/museum?compare=potentiometer,encoder#catalogue)，先猜猜哪只适合调亮度，哪只适合翻菜单。想知道自己认对没有，往下看，拿起万用表就能试。
+
+[![旋转电位器和增量式旋转编码器并排放在一起，下面是识别和选型方法](docs/screenshots/museum.png)](https://bichonworks.2winter.com/museum?compare=potentiometer,encoder#catalogue)
+
+[元件博物馆](https://bichonworks.2winter.com/museum#catalogue)里有 68 件元件、模块和工具。可以按型号或用途找，点开实拍看大图，拖动模型找引脚。也可以点「看图认件」，每次认五件，认错的单独再练。模型用来认外形，实际接线要看自己那款的引脚图。能在 3D 电路实验室里接线的八件展品另有直接入口。
+
+图中两张照片分别来自 [Evan-Amos](https://commons.wikimedia.org/wiki/File:Electronic-Component-Potentiometer.jpg)（公有领域）和 [SparkFun Electronics](https://commons.wikimedia.org/wiki/File:Rotary_Encoder_-_Illuminated_%28RGB%29_%2833888650838%29.jpg)（[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)）。
 
 想做点用得上的东西？试试把木盒里的灯装进[床头柜的抽屉](https://bichonworks.2winter.com/projects#drawer-lamp)。抽屉明明关紧了，灯怎么还亮着？把开关往前挪两毫米再试。等你找到了合适的位置，跟着[第 25 章](https://bichonworks.2winter.com/ch25)给它画一块小电路板。
 
@@ -146,7 +152,7 @@
 
 ## 第一次动手，先搭一盏灯
 
-[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **81 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
+[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **114 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
 
 [![面包板的三维剖视图，能看清每个孔下方的金属夹](docs/screenshots/breadboard.png)](https://bichonworks.2winter.com/ch9#lab)
 
@@ -236,4 +242,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[随章照片清单](assets/photos/credits.json)、[元件与拆解照片清单](assets/atlas/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.21.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.22.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
