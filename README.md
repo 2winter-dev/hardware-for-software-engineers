@@ -1,6 +1,6 @@
 # 给软件工程师看的硬件入门小册子
 
-[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [固件练习](https://esp.2winter.com/firmware) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
+[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [固件体检](https://esp.2winter.com/inspect) · [固件练习](https://esp.2winter.com/firmware) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
 冰箱门还剩一条缝的时候，里面的灯到底灭了没有？在[前言](https://bichonworks.2winter.com/preface)里，我们给一只小木盒装了这样的开关。慢慢合上盖子，这回能看清了。
 
@@ -34,6 +34,12 @@
 [![从心跳曲线的两个橙点定位超出允许范围的间隔](docs/screenshots/esp-trace.png)](https://esp.2winter.com/?review=1#18-2)
 
 标题下方的「连接开发板」可以[直接打开真机日志](https://esp.2winter.com/#11-usb)。想知道程序存在哪里？到[芯片与分区](https://esp.2winter.com/device)点一下 `app0` 和 `app1`，试着解释为什么同一块板子能放两份程序。看示例、导入分区表都不用接板子。
+
+## 一排 .bin 文件，先看哪一个？
+
+打开[固件体检](https://esp.2winter.com/inspect?budget=288#13)，试试只给程序留 288 KiB。点灯和心跳都放得下，测距程序还差四个扇区。你也可以打开自己编译的经典 ESP32 应用和分区表，在浏览器里核对文件结构和空间。
+
+[![选择心跳程序的第一段，查看文件内偏移、闪存位置和运行时的内存地址](docs/screenshots/esp-inspect.png)](https://esp.2winter.com/inspect#18)
 
 ## 烧录到一半，线松了怎么办？
 
@@ -190,4 +196,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.15.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.16.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

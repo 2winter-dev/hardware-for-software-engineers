@@ -105,6 +105,11 @@ def check_pages(directory, stats, online=False):
     if "https://esp.2winter.com/firmware?fault=corrupt#18" not in pages["ch18.html"].links:
         raise ValueError("ch18: missing flash comparison exercise")
 
+    for chapter, query in ((11, ""), (13, "?budget=288"), (18, "")):
+        url = f"https://esp.2winter.com/inspect{query}#{chapter}"
+        if url not in pages[f"ch{chapter}.html"].links:
+            raise ValueError(f"ch{chapter}: missing image inspection exercise")
+
     cases = pages["practice.html"]
     for n in range(1, stats["chapters"] + 1):
         link = ("/practice" if online else "practice.html") + f"#case-{n}"

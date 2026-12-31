@@ -354,3 +354,48 @@ assert.doesNotMatch(zipped, /private/)
 for (const file of ['TASK.md', 'capture.json', 'recheck.py', 'LICENSE.txt'])
   assert.ok(zipped.includes(file))
 console.log('Trace selection, original line numbers, redaction and ZIP passed')
+
+import { imageInfo, slotsFrom, usage } from './public/image-info.mjs'
+for (const pkg of packages) {
+  const [boot, table, , application] = pkg.parts
+  const data = application.bytes
+  const info = await imageInfo(data)
+  assert.equal(info.sha256, application.sha256)
+  assert.equal(info.hashed, true)
+  assert.equal(info.segments.length, 6)
+  assert.equal(info.segments[0].offset, 32)
+  assert.equal(info.size, info.segments.reduce((n, s) => n + s.size + 8, 24) + info.footer)
+  const slots = slotsFrom(table.bytes)
+  assert.deepEqual(
+    slots.map((s) => s.name),
+    ['app0', 'app1'],
+  )
+  assert.equal(usage(info.size, slots[0].size).fits, true)
+  assert.equal(usage(info.size, 288 * 1024).spare, (pkg.chapter === 13 ? -16 : 12) * 1024)
+  await assert.rejects(imageInfo(boot.bytes), /引导程序/)
+  await assert.rejects(imageInfo(table.bytes), /分区表/)
+  await assert.rejects(imageInfo(data.subarray(0, 8)), /太短/)
+  await assert.rejects(imageInfo(data.subarray(0, data.length - 16)), /不完整/)
+  await assert.rejects(imageInfo(new Uint8Array([...data, 0])), /额外内容/)
+  for (const [offset, value, pattern] of [
+    [12, 9, /ESP32-S3/],
+    [1, 17, /段数/],
+    [31, 255, /异常|不完整/],
+    [64, data[64] ^ 1, /校验字节/],
+    [data.length - 1, data.at(-1) ^ 1, /SHA-256/],
+  ]) {
+    const sample = data.slice()
+    sample[offset] = value
+    await assert.rejects(imageInfo(sample), pattern)
+  }
+  const noHash = data.slice(0, -32)
+  noHash[23] = 0
+  assert.equal((await imageInfo(noHash)).hashed, false)
+}
+assert.throws(() => slotsFrom(old), /校验和/)
+assert.throws(() => slotsFrom(broken), /无法核对/)
+assert.throws(() => slotsFrom(sector([example[0]])), /应用分区/)
+assert.throws(() => slotsFrom(sector([{ ...example[2], offset: 0x11000 }])), /对齐/)
+assert.equal(usage(4096, 4096).spare, 0)
+assert.equal(usage(4097, 4096).spare, -4096)
+console.log('OK · 应用镜像结构、分区容量、芯片型号、数据段与摘要检查')

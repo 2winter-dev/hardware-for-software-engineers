@@ -188,6 +188,7 @@ function choose(id, v = 0, m = 'demo') {
     btn.setAttribute('aria-pressed', active)
     $(btn.dataset.mode).hidden = !active
   }
+  $('inspect').href = 'inspect.html#' + lesson.id
   $('firmware').href = 'firmware.html#' + lesson.id
   $('chapter').href = 'https://bichonworks.2winter.com/' + lesson.link
   $('question').textContent = lesson.title
@@ -324,7 +325,7 @@ $('consent').onchange = () => {
 }
 function lock(active) {
   connect.disabled = active
-  $('devices').hidden = $('firmware').hidden = active
+  $('inspect').hidden = $('devices').hidden = $('firmware').hidden = active
   $('guide').hidden = $('agreement').hidden = active
   $('connected').hidden = true
   indicator(active ? '等待选择' : '未连接')

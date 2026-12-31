@@ -1644,3 +1644,255 @@ input[type='checkbox'] {
     height: 23px;
   }
 }
+
+.crumbs {
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+#inspect,
+.checkup a {
+  color: var(--teal);
+  font-weight: 600;
+}
+.hero #inspect {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--panel);
+  white-space: nowrap;
+}
+.checkup .quiet,
+.checkup #integrity,
+#account,
+#pairedName {
+  font-size: 14px;
+  color: var(--sub);
+}
+.checkup .layout {
+  overflow-wrap: anywhere;
+}
+.checkup details a {
+  display: inline;
+}
+.checkup .budgetRow,
+.checkup .sampleFault,
+.checkup label,
+#segmentKeys {
+  display: flex;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 15px;
+}
+.checkup .budgetRow {
+  justify-content: space-between;
+  margin: 12px 0 14px;
+}
+.checkup .sampleFault {
+  margin-top: 20px;
+}
+.checkup label {
+  min-width: 0;
+  gap: 8px;
+}
+.checkup select {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+#sampleSizes {
+  display: grid;
+  gap: 5px;
+}
+#sampleSizes button {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) 86px 115px;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: 15px;
+  padding: 12px;
+  border-radius: 10px;
+}
+#sampleSizes button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--teal);
+}
+#sampleSizes .over[aria-pressed='true'] {
+  background: var(--warm);
+  color: var(--gold);
+}
+#sampleSizes button span,
+#sampleSizes button strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#sampleSizes button strong {
+  color: var(--teal);
+}
+#sampleSizes button.over strong {
+  color: var(--gold);
+}
+#sampleSizes progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 12px;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--chip);
+  overflow: hidden;
+  --fill: var(--teal);
+}
+#sampleSizes .over progress {
+  --fill: var(--gold);
+}
+#sampleSizes progress::-webkit-progress-bar {
+  background: var(--chip);
+}
+#sampleSizes progress::-webkit-progress-value {
+  background: var(--fill);
+  border-radius: 4px;
+}
+#sampleSizes progress::-moz-progress-bar {
+  background: var(--fill);
+}
+#room,
+#mistake,
+#segmentRead {
+  padding: 18px 20px;
+  background: var(--soft);
+  color: var(--teal);
+  border-radius: 10px;
+  margin: 16px 0;
+}
+#room.neutral,
+#segmentRead {
+  background: var(--bg);
+  color: var(--ink);
+}
+#room.issue,
+#mistake {
+  background: var(--warm);
+  color: var(--gold);
+}
+#room p,
+#segmentRead p {
+  font-size: 15px;
+  margin-top: 6px;
+}
+#integrity,
+.checkup .quiet {
+  margin-top: 6px;
+}
+#appHash {
+  font: 14px/1.6 var(--mono);
+  color: var(--teal);
+}
+#segmentBar svg:not(#graph) {
+  width: 100%;
+  height: 36px;
+  display: block;
+  stroke: none;
+  cursor: pointer;
+  border-radius: 7px;
+  margin: 18px 0;
+}
+#segmentKeys {
+  gap: 8px;
+}
+#segmentKeys button {
+  border-radius: 7px;
+  background: var(--chip);
+  padding: 7px 12px;
+}
+#segmentKeys button[aria-pressed='true'] {
+  background: var(--teal);
+  color: var(--panel);
+}
+@media (max-width: 700px) {
+  #sampleSizes button {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 10px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  #sampleSizes progress {
+    grid-column: 1/-1;
+    grid-row: 2;
+    height: 8px;
+  }
+  .checkup .budgetRow,
+  .checkup .sampleFault,
+  .checkup label {
+    font-size: 14px;
+  }
+  .crumbs .return {
+    font-size: 13px;
+    margin: 14px 0 4px;
+  }
+  #room,
+  #mistake,
+  #segmentRead {
+    padding: 14px;
+  }
+  #segmentKeys button {
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+  .hero #inspect {
+    padding: 8px 9px;
+  }
+}
+@media (max-width: 390px) {
+  #sampleSizes button {
+    grid-template-columns: 1fr auto;
+  }
+  #sampleSizes button span {
+    display: none;
+  }
+}
+#locations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 20px;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--sub);
+}
+#locations code {
+  display: block;
+  font: 600 19px/1.8 var(--mono);
+  color: var(--teal);
+}
+#locations p {
+  grid-column: 1/-1;
+}
+@media (max-width: 610px) {
+  #locations {
+    grid-template-columns: 1fr;
+  }
+  #locations div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #locations code {
+    font-size: 16px;
+  }
+  .hero .launch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 380px;
+  }
+  .hero .launch a {
+    justify-content: center;
+  }
+  .hero #live {
+    grid-column: 1/-1;
+  }
+  .hero .launch #firmware svg:not(#graph) {
+    display: block;
+  }
+}

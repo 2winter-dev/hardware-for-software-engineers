@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 固件体检 · 比熊工坊</title>
+<meta name="description" content="不用连板就能看懂 ESP32 应用镜像。对比三份随书程序，或在本地打开自己的 .bin，检查镜像结构和分区空间。">
+<link rel="canonical" href="https://esp.2winter.com/inspect">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="inspect.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="https://bichonworks.2winter.com/"><img src="favicon.svg" width="31" height="31" alt="">比熊工坊</a>
+<span class="sub">ESP32 实验室</span>
+<a class="back" href="https://bichonworks.2winter.com/lab" target="_blank" rel="noopener">3D 电路实验室 ↗</a>
+<a href="https://bichonworks.2winter.com/" target="_blank" rel="noopener"><i data-i="book"></i>读手册</a>
+<a class="github" href="https://github.com/2winter-dev/hardware-for-software-engineers/tree/main/esp" aria-label="GitHub 源码" target="_blank" rel="noopener"><i data-i="github"></i></a>
+<button id="theme" aria-label="切换夜间模式"><i data-i="moon"></i></button>
+</div></header>
+<main class="wrap device checkup">
+<div class="crumbs"><a class="return" href="./">← 串口观察台</a><a class="return" href="device.html">芯片与分区</a><a class="return" id="sim" href="firmware.html">固件练习 →</a></div>
+<h1>固件体检</h1>
+<p>编译完多了好几个 .bin，哪个是程序？分区装得下吗？</p>
+<div class="launch">
+<button class="action" id="chooseApp">打开我的应用 .bin</button><input type="file" id="appFile" accept=".bin" hidden>
+<button id="resetLab">回到随书示例</button><span class="quiet">只在本页读取 · 不上传文件，不连接设备</span>
+</div>
+<section class="layout" id="trySamples">
+<div class="deviceTitle"><h2>哪份程序最占空间？</h2><span>经典 ESP32 · 随书示例</span></div>
+<div class="budgetRow"><p>色条按整扇区计算。选一份看细节，试试缩小可用空间。</p>
+<label>可用空间 <select id="budget"><option value="1280">随书分区 · 1280 KiB</option><option value="288">假设只有 288 KiB</option><option value="256">假设只有 256 KiB</option></select></label></div>
+<div id="sampleSizes" aria-label="三份应用占用扇区的比例"></div>
+<div class="sampleFault"><label>检查样例 <select id="scenario"><option value="app">应用程序</option><option value="boot">引导程序</option><option value="table">分区表</option><option value="cut">少了最后 16 字节</option><option value="damage">改动一个字节</option></select></label><span class="quiet">试试选错文件或丢掉几个字节</span></div>
+</section>
+<div id="busy" role="status">正在读取随书程序…</div>
+<div id="mistake" role="alert" hidden></div>
+<div id="findings" hidden>
+<section class="layout">
+<div class="deviceTitle"><h2 id="filename"></h2><span id="sourceLabel"></span></div>
+<p class="quiet" id="integrity"></p>
+<div id="localControls" hidden><div class="launch"><button id="chooseTable" class="action">配对分区表</button><input type="file" id="tableFile" accept=".bin" hidden><button id="clearPair">清除文件</button></div>
+<p class="quiet">请选择同一次编译的 .partitions.bin。工具无法确认这两个文件是否配套。</p></div>
+<div class="budgetRow" id="partControls" hidden><p id="pairedName"></p><label>应用分区 <select id="slot"></select></label></div>
+<div id="room" role="status"></div>
+<details><summary>查看文件摘要和入口地址</summary><p id="entry"></p><code id="appHash"></code><p>上面是整个文件的 SHA-256，和镜像末尾只针对前面内容计算的摘要范围不同。检查结果不能证明文件来源可信、板型匹配或能成功启动。</p></details>
+</section>
+<section class="layout">
+<div class="deviceTitle"><h2>把应用文件拆开看</h2><span id="segmentCount"></span></div>
+<p class="quiet">每段前面都有 8 字节的说明。色带只按各段的数据长度分配，点下面的段号能选中很小的一段。</p>
+<div id="segmentBar"></div>
+<div id="segmentKeys"></div>
+<div id="locations"></div>
+<div id="segmentRead" aria-live="polite"></div>
+<p id="account"></p>
+</section>
+</div>
+<details open><summary>第一次用，文件从哪儿来？</summary>
+<p>在 Arduino IDE 中导出已编译的二进制文件。先选文件名以 .ino.bin 结尾的应用，再点「配对分区表」，选同一批文件里的 .partitions.bin。若使用 ESP-IDF，请选独立应用镜像和对应的分区表。</p>
+<p>这里只检查不超过 16 MiB 的经典 ESP32 标准未签名应用镜像，需要应用描述。合并镜像、整片备份、加密或签名镜像不在支持范围内。分区表只接受本工具可识别且带校验和的布局。外部文件不会送到模拟板或真实开发板。</p>
+<p><a href="https://bichonworks.2winter.com/ch18#ch18-6">第 18 章 · 跟着做一次</a>　<a href="https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/firmware-image-format.html">乐鑫镜像格式说明 ↗</a></p>
+</details>
+</main>
+<footer class="wrap">比熊工坊 · ESP32 实验室<a href="https://github.com/2winter-dev/hardware-for-software-engineers/tree/main/esp">源码与使用说明</a></footer>
+</body></html>

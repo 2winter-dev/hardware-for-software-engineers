@@ -138,6 +138,7 @@ async function load() {
   const oldChapter = chapter === 18 ? 11 : 18
   tabs.forEach((b) => b.setAttribute('aria-pressed', +b.dataset.ch === chapter))
   $('chapter').href = 'https://bichonworks.2winter.com/' + lesson.link
+  $('inspect').href = 'inspect.html#' + chapter
   $('monitor').href = './#' + chapter + '-usb'
   $('compareLesson').open = false
   $('report').textContent = $('local').value = ''

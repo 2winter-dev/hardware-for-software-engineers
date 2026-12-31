@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-31
-change: 从四百多万个字节里找出写错的那一个，再换个对照对象看看。
+change: 切换 app0 和 app1，看懂文件偏移、闪存位置和内存地址。
 part: IV
 num: 18
 title: 和 Agent 结对开发固件
@@ -274,6 +274,22 @@ arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir output/hb-v1 Heartbeat
 ```
 
 在 [Arduino CLI 编译参数表](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_compile)中可以逐项查到这些选项。这里既没有指定串口，也没有打开上传选项。编译成功后检查目录，找到 `Heartbeat.ino.bin`、其他配套二进制文件和 `manifest.json`。清单里有板型、平台版本、源码和各个二进制文件的 SHA-256 摘要。它可以帮你发现文件在编译后被换过，不能证明一份来历不明的程序值得信任。
+
+:::lab 同一段数据，怎么有三个地址？
+打开[心跳程序的固件体检](https://esp.2winter.com/inspect#18)，往下翻到「把应用文件拆开看」，选第 1 段。先用随书示例做，不用连板子。
+
+| 从哪里开始数 | 第 1 段在什么位置 | 这个数字能回答什么 |
+|---|---|---|
+| 应用文件开头 | `0x0020` | 跳过 24 字节镜像头和 8 字节段说明，再读第一个数据字节。 |
+| 闪存开头 | `0x10020` | 假设文件放在 `app0`，就从分区起点 `0x10000` 再往后数 32 字节。 |
+| 程序运行时的地址空间 | `0x3F400020` | 这是第一段的段说明记录的内存地址，不能当作烧录位置。 |
+
+把「应用分区」从 `app0` 切到 `app1`，再看这三列。中间那个数字变成了 `0x150020`。文件没动，段说明也没动，只是我们换了一个假设的存放位置。让 Agent 算给你看时，先请它说清楚从哪里开始数。
+
+手里有刚才自己编译的文件？点「打开我的应用 .bin」，选 `Heartbeat.ino.bin`。刚打开时，闪存位置会写着「未推算」。点「配对分区表」，选同一次编译的 `Heartbeat.ino.partitions.bin`，再检查分区名和起点。没有对应分区表时就停在这一步，别拿另一份工程的表来凑。
+
+想看这些字段的原始定义，可以对照乐鑫的[固件镜像格式](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/firmware-image-format.html)和[应用镜像结构](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html)。
+:::
 
 ### 四个文件都传完了，怎么知道板子收对了？
 

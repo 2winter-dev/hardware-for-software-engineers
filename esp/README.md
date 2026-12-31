@@ -27,6 +27,14 @@
 
 点「预览给 Agent 的记录」先检查数字和行号。陌生文本会换成 `hidden`，非预期的心跳版本换成 `other`。不要在日志中放入密码、坐标或其他敏感信息。网页不会自动联系助手。点「下载复查包」可保存提问、选段数据、Python 脚本和许可，操作见[第 18 章](https://bichonworks.2winter.com/ch18#ch18-3)。
 
+## 固件体检
+
+[先看随书示例](https://esp.2winter.com/inspect#11)，再试试[把空间缩小](https://esp.2winter.com/inspect?budget=288#13)。色条显示按扇区计算的占用量。选回随书分区时，可以切换 `app0` 和 `app1`，对照文件中的位置与假设放入该分区后的闪存位置。
+
+打开本地文件时先选单独的应用镜像，再选同一次编译的分区表。更换应用或分区表时，旧的空间结论会清掉。工具按乐鑫的[镜像格式](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/firmware-image-format.html)、[应用描述](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html)和[分区表](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html)核对结构、段长度、校验字节和可选的 SHA-256 摘要。标记常量见 [esp_app_format.h](https://github.com/espressif/esp-idf/blob/v5.5/components/bootloader_support/include/esp_app_format.h) 和 [esp_app_desc.h](https://github.com/espressif/esp-idf/blob/v5.5/components/esp_app_format/include/esp_app_desc.h)。
+
+范围限于经典 ESP32、未签名的标准应用文件、最大 16 MiB、带应用描述。配对计算要求带校验和的 3072 或 4096 字节分区表，应用起点按 64 KiB 对齐，容量按 4 KiB 对齐。页面不验证实物板型、来源、两份文件的配套关系或能否启动，也不访问串口。
+
 ## 芯片与分区
 
 打开[芯片与分区](https://esp.2winter.com/device)。可以只看 4 MiB 教学布局，也可以打开 Arduino 编译导出的 `.partitions.bin`，点分区名查看用途。文件只在当前页面解析。默认表地址为 `0x8000`，接受 3072 或 4096 字节。地址范围、重叠和校验值不符合要求时会报错。参见[乐鑫分区表说明](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html)。
@@ -78,6 +86,7 @@ python3 -m http.server 8723 --bind 127.0.0.1 -d esp/public
 - **第三阶段，随书固件。** 已完成编译、模拟烧录、读回与恢复。在指定板型上验证备份、写入、故障恢复和运行结果后再开放。网页目前不提供真机烧录。
 - **第四阶段，和 Agent 复查。** 选段、异常定位、提问预览和离线复算已上线。
 - **第五阶段，定位闪存差异。** 支持比较两份本地备份，或对照模拟烧录前、读回和预期结果，逐级查看到字节。
+- **第六阶段，检查编译产物。** 支持单独应用镜像和分区表的本地检查，加入容量对比和地址练习。
 
 ## 许可
 
