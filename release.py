@@ -94,6 +94,9 @@ def check_pages(directory, stats, online=False):
     routes = {site.path(f): f for f in pages}
     if len(pages) != stats["pages"]:
         raise ValueError("Unexpected page count")
+    for name, fragment in (("index", ""), ("ch11", "#11-1"), ("ch13", "#13-3"), ("ch18", "#18-2")):
+        if "https://esp.2winter.com/" + fragment not in pages[name + ".html"].links:
+            raise ValueError(f"{name}: missing ESP32 observation desk link")
     cases = pages["practice.html"]
     for n in range(1, stats["chapters"] + 1):
         link = ("/practice" if online else "practice.html") + f"#case-{n}"

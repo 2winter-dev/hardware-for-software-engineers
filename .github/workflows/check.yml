@@ -28,6 +28,8 @@ jobs:
           python3 -B -m unittest discover -s projects/conference-badge
           python3 -B -m unittest discover -s projects/microduck
           python3 -B projects/conference-badge/check_badge.py
+          node esp/test.mjs
+          for file in esp/public/*.mjs; do node --check "$file"; done
           node tests/notes.cjs
           node tests/badge_export.cjs
           node tests/dc.mjs

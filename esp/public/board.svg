@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 150">
+<defs>
+<pattern id="pins" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3" fill="#d5ab62"/><rect x="2.5" y="2.5" width="3" height="3" fill="#242e37"/></pattern>
+<pattern id="pads" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="3.7" height="5" fill="#e2bf7e"/></pattern>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 129C106 159-35 43 83 74" stroke="#243854" stroke-width="7" fill="none"/>
+<path d="M3 128C106 158-35 42 83 73" stroke="#59677b" stroke-width="2" fill="none"/>
+<g transform="translate(73,44) rotate(-11,80,42)" stroke="#192f38" stroke-width="1.4">
+<rect y="5" width="169" height="84" rx="6" fill="#13252e"/>
+<rect width="169" height="84" rx="6" fill="#24605f"/>
+<path d="M7 29h26l9-9h50m-78 37h17l9 9h50M50 10v5h64m-52 61v-6h72" fill="none" stroke="#499287"/>
+<path fill="url(#pins)" d="M8 0h152v8H8zM8 76h152v8H8z" stroke="none"/>
+<rect x="-17" y="32" width="21" height="20" rx="3" fill="#26384e"/><rect x="-4" y="31" width="22" height="22" fill="#c5cdd1"/><path stroke="#858f92" d="M-1 35h16M-1 49h16"/>
+<rect x="8" y="13" width="14" height="14" fill="#dbd8c9"/><circle cx="15" cy="20" r="4" fill="#192836"/>
+<rect x="8" y="57" width="14" height="14" fill="#dbd8c9"/><circle cx="15" cy="64" r="4" fill="#192836"/>
+<rect x="39" y="31" width="20" height="20" fill="#202932" transform="rotate(45,49,41)"/>
+<rect x="76" y="16" width="96" height="52" rx="2" fill="#1a3639"/>
+<path stroke="none" fill="url(#pads)" d="M78 13h64v5H78zM78 66h64v5H78z"/>
+<rect x="77" y="18" width="65" height="48" rx="2" fill="#d2d6d4"/><path fill="#e6e8e5" d="M79 20h61v11L93 64H79Z" stroke="none"/>
+<path d="M146 64h18V52h-13v-9h13v-9h-13v-9h13v-6h-18" fill="none" stroke="#e7bd66" stroke-width="2.5"/>
+<text x="86" y="47" font-family="monospace" font-size="13" font-weight="bold" stroke="none" fill="#39464a">ESP32</text>
+<path d="M32 17h12m6 0h5m9 0h4m-37 50h10m8 0h5m9 0h4" stroke="#d7be94" stroke-width="5"/>
+<circle cx="30" cy="41" r="8" fill="#ff7451" opacity=".35" stroke="none"/><circle cx="30" cy="41" r="3" fill="#ffe1ac" stroke="#ff7451"/>
+</g><path d="M218 20h16V7h12v13h12V7h12v13h29M243 116h20l6-10h11" fill="none" stroke="#378e89" stroke-width="2.4"/><circle cx="281" cy="106" r="3" fill="#378e89"/>
+<path d="M29 28h12m-6-6v12m22-24h6m-3-3v6m202 126h8m-4-4v8" fill="none" stroke="#ca8736" stroke-width="2.5"/>
+</g></svg>

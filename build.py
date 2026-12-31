@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.10.1",
+    "edition": "Early Release · 开源版 v0.11.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -520,6 +520,8 @@ def build_toc(parts, appendix):
 <section class="home-section" id="labs">{section_head('互动实验','Labs','无需开发板 · 浏览器内模拟')}
   <a class="open-bench" href="lab.html">{icon('lab')}<div><strong>3D 电路实验室</strong>
     <span>给电容充电，给电机留出转动的空间。断开电源，再看看还有哪些读数在变。</span></div>{icon('arrow')}</a>
+  <a class="open-bench open-cases" href="https://esp.2winter.com/" target="_blank" rel="noopener">{icon("list")}<div><strong>ESP32 串口观察台 ↗</strong>
+    <span>逐行回放点灯、测距和心跳日志，也可以粘贴自己收到的消息。在线使用，回放无需开发板。</span></div>{icon("arrow")}</a>
   <a class="open-bench open-cases" href="practice.html">{icon("notes")}<div><strong>故障排查练习册</strong>
     <span>灯亮着，表上却有个负号。自己挑测点、看日志，从 20 道练习里找出原因。</span></div>{icon("arrow")}</a>
   <div class="lab-index">{labs}</div>

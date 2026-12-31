@@ -1,6 +1,6 @@
 # 给软件工程师看的硬件入门小册子
 
-[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
+[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
 冰箱门还剩一条缝的时候，里面的灯到底灭了没有？在[前言](https://bichonworks.2winter.com/preface)里，我们给一只小木盒装了这样的开关。慢慢合上盖子，这回能看清了。
 
@@ -22,6 +22,12 @@
 接到红灯这一步，试着先点 2 再点 1。看完提示，交换两只脚，继续接。灯亮以后再断开开关，仔细看一眼电源的电压和电流。灯灭了，哪一个数还在？
 
 看见「压降」这样的生词，点章首的「查词」，或者直接查[这 64 个常用词](https://bichonworks.2winter.com/appendix-a#appendix-a-6)。每章都有一道小题，点开选项就能看理由。可以先试[第 1 章的读表题](https://bichonworks.2winter.com/ch1#quick-check)。
+
+## 开发板发来的数字是什么意思？
+
+有时刚打开串口窗口，屏幕上已经是 `cycle=7` 了。前面六次去哪儿了？打开[串口观察台](https://esp.2winter.com/#11-1)，试试「晚打开几秒」和「中途重启」，点一行就能看到解释。11 组示例都能直接回放。手里有板子，也可以粘贴自己的日志，或在桌面版 Chrome、Edge 里接收串口输出。使用真机前请先看[接线与复位提醒](esp/README.md)。
+
+[![比熊工坊串口观察台，左边逐行显示点灯计数，右边按程序画出电平变化](docs/screenshots/esp.png)](https://esp.2winter.com/)
 
 ## 灯亮着，表上怎么还有个负号？
 
@@ -168,4 +174,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.10.1。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.11.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
