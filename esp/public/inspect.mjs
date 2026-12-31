@@ -1,7 +1,8 @@
 import { $ } from './common.mjs'
 import { checkBundle, rounded } from './flash-model.mjs'
 import { hex } from './partitions.mjs'
-import { imageInfo, ImageError, slotsFrom, usage, limit } from './image-info.mjs'
+import { expectedSlot, setBuild, forgetRun } from './run-panel.mjs'
+import { embeddedElf, imageInfo, ImageError, slotsFrom, usage, limit } from './image-info.mjs'
 
 const lessons = [
   [11, '点灯计数'],
@@ -14,6 +15,7 @@ const node = (tag, text) => {
   el.textContent = text
   return el
 }
+let openRun = new URLSearchParams(location.search).get('run') === '1'
 let version = 0,
   samples,
   selected = 0,
@@ -29,6 +31,7 @@ function clearPair() {
   $('room').className = ''
 }
 function begin(isLocal) {
+  forgetRun()
   version++
   local = isLocal
   app = null
@@ -101,6 +104,7 @@ function drawRoom() {
 
   const box = $('room')
   if (!slots.length) {
+    expectedSlot(null)
     box.className = 'neutral'
     box.textContent =
       '应用文件共 ' + fmt(app.size) + ' 字节。还没有配对分区表，暂时不知道空间够不够。'
@@ -110,6 +114,7 @@ function drawRoom() {
   const hypothetical = !local && $('budget').value !== '1280'
   const space = hypothetical ? Number($('budget').value) * 1024 : slot.size
   const { used, padding, spare, fits } = usage(app.size, space)
+  expectedSlot(fits && !hypothetical ? slot : null)
   box.className = fits ? 'enough' : 'issue'
   const name = hypothetical ? '假设的 ' + $('budget').value + ' KiB 空间' : slot.name + ' 分区'
   const verdict = fits
@@ -225,6 +230,16 @@ function drawSegments(info) {
 
 function show(info, name) {
   app = info
+  setBuild(
+    info,
+    name,
+    local,
+    local ? null : embeddedElf(samples[(selected + 1) % samples.length].parts[3].bytes),
+  )
+  if (openRun) {
+    openRun = false
+    requestAnimationFrame(() => $('jumpRun').click())
+  }
   $('busy').hidden = $('mistake').hidden = true
   $('findings').hidden = false
   $('filename').textContent = name

@@ -52,3 +52,38 @@ python3 bench.py build
 由本人决定是否在同一目录手动执行已经复核的命令。不要全片擦除或自动重试。上传后用串口监视器按 115200 波特采集新日志，不附加时间前缀。以 UTF-8 保存至少十行连续、完整的原始输出，再用 `python3 bench.py check capture.txt --expect hb-v1` 验收。若改了版本，请独立指定新版本。回退时也要核对旧版本清单、两次人工确认和重新采集日志。
 
 随书测试覆盖模拟记录、时间回绕、版本错误、坏行、阈值、模拟编译参数与人工确认分支。测试不会连接设备。编译成功也不能替代真实写入和上板验证。
+
+## BuildProbe
+
+先在[运行版本核对](https://esp.2winter.com/inspect?run=1#18)里试三种模拟记录。BuildProbe 是单独的实验，不能读取已被替换的旧程序。要保留原有应用时，停在文件检查，别上传。实物步骤尚未上板验证。
+
+### 先保存一次完整构建
+
+从本目录开始，使用前文的经典 ESP32 环境。给这次编译一个没用过的新目录。
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir output/probe-01 BuildProbe
+```
+
+在[固件体检](https://esp.2winter.com/inspect)里选 `output/probe-01/BuildProbe.ino.bin`，配对同目录的 `BuildProbe.ino.partitions.bin`。保留整个目录和源码。打开「核对运行版本」，看清文件名。若输出目录中有 `BuildProbe.ino.elf`，可先独立算一次 ELF 摘要。
+
+```bash
+python3 -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('output/probe-01/BuildProbe.ino.elf').read_bytes()).hexdigest())"
+```
+
+它应与「文件中的 ELF 摘要」相同。不要拿整个 .bin 文件的摘要来比。重新编译后要重新选择文件。
+
+### 自有实验板上的可选步骤
+
+1. 确认原程序可以覆盖、有恢复办法，保存旧程序和实验记录。断电，移除所有外接负载，只用 USB 数据线接这块板子。关闭其他串口窗口。
+2. 用 `arduino-cli board list` 核对端口，拔插对照，确认是这块经典 ESP32。多块同型号的板子请先断开其他板子。再检查一次板型、端口、源码和保存的产物目录。没能确认就停下。
+3. 下面是[Arduino CLI 上传命令](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_upload)的模板。它会覆盖程序。把 PORT_NAME 换成亲自核对过的端口后，由你决定是否手动执行。这里使用刚才的目录，不要套用仅适用于 Heartbeat 的 bench.py plan。
+
+```bash
+arduino-cli upload --fqbn esp32:esp32:esp32 --port PORT_NAME --input-dir output/probe-01 BuildProbe
+```
+
+4. 上传结束后，在「核对运行版本」点「连接开发板」，确认接线后选同一端口。打开串口可能触发复位。也可以用 IDE 串口监视器按 115200 波特采集，复制一整行到网页，关闭主机时间戳。完整格式为 `RUN elf=64个十六进制字符 slot=0x00010000`，地址按实际输出为准。
+5. 摘要相同而位置不同时，先核对上方选中的应用分区。若摘要不同，先看端口、采集时间和构建目录。整行都没有时先检查程序是否实际打印 RUN。仅打印 HB 的心跳草图不会输出这行。
+
+[应用描述](https://github.com/espressif/esp-idf/blob/v5.5/components/esp_app_format/include/esp_app_desc.h)和[运行分区](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/ota.html)都来自程序自己的报告。日志可以过期或被改写，这项练习不能证明设备身份。给自己的项目增加报告功能时，把循环里读取和打印的部分放入已有的初始化或定时逻辑，避免直接搬入两秒延时影响其他工作。

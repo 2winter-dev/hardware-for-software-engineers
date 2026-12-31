@@ -25,7 +25,7 @@
 <p>编译完多了好几个 .bin，哪个是程序？分区装得下吗？</p>
 <div class="launch">
 <button class="action" id="chooseApp">打开我的应用 .bin</button><input type="file" id="appFile" accept=".bin" hidden>
-<button id="resetLab">回到随书示例</button><span class="quiet">只在本页读取 · 不上传文件，不连接设备</span>
+<button id="resetLab">回到随书示例</button><button id="jumpRun" hidden>核对运行版本 ↓</button><span class="quiet">文件只在本页读取 · 串口需手动连接</span>
 </div>
 <section class="layout" id="trySamples">
 <div class="deviceTitle"><h2>哪份程序最占空间？</h2><span>经典 ESP32 · 随书示例</span></div>
@@ -56,6 +56,47 @@
 <p id="account"></p>
 </section>
 </div>
+<section class="layout" id="runPanel" hidden aria-labelledby="runTitle">
+<div class="deviceTitle"><h2 id="runTitle">板子跑的是哪一版？</h2><span id="runSource"></span></div>
+<p id="runContext" class="quiet"></p>
+<div id="runDemo">
+<div class="runChoices" role="group" aria-label="选择模拟记录">
+<button data-run="same">原程序 · app0</button>
+<button data-run="other">换一份程序</button>
+<button data-run="slot">原程序 · app1</button>
+<button data-run="short">只收到半行</button>
+</div>
+<p class="quiet">以下是模拟记录，摘要取自随书固件。原版点灯、测距和心跳程序不会打印 RUN。</p>
+</div>
+<div id="runReal" hidden>
+<label for="runInput">粘贴 BuildProbe 打印的 RUN 行，或直接从实验板接收。</label>
+<textarea id="runInput" rows="3" autocomplete="off" maxlength="16385" spellcheck="false" placeholder="RUN elf=… slot=0x00010000"></textarea>
+<div class="launch"><button id="checkRun" class="action">核对记录</button><button id="clearRun">清空记录</button><button id="prepareRun">连接开发板</button></div>
+<div id="runGuide" hidden>
+<p>先断电，移除全部外接负载，再用 USB 数据线连接自己的实验板。关闭 IDE 串口监视器。打开串口可能使板子复位，程序会重新运行。</p>
+<label><input type="checkbox" id="runConsent">已核对接线和端口，允许复位。</label>
+<button class="action" id="runPort" disabled>选择串口 · 115200</button>
+</div>
+<p class="quiet" id="runStatus" role="status"></p>
+</div>
+<div id="runCompare">
+<div class="runRecord"><strong>文件中的 ELF 摘要</strong><span id="fileSlot"></span></div><div class="elf" id="elfFile"></div>
+<div id="received" hidden>
+<div class="runRecord"><strong>记录中的 ELF 摘要</strong><span id="recordSlot"></span></div><div class="elf" id="elfRecord"></div>
+</div>
+<div id="runConclusion" role="status" hidden></div>
+</div>
+<details><summary>为什么要比 ELF 摘要？</summary>
+<p>编译工具先生成 ELF 程序文件，再把它打包成开发板使用的 .bin。在本练习中，工具把 ELF 文件的 SHA-256 摘要写进了 .bin。板上程序也可以读出这个值。同名的两次构建可能有不同的摘要。</p>
+<p>页面把 64 个十六进制字符分成八组，便于对照。橙色表示这组有差异。分区地址单独核对，改变上方的分区选择不会改变收到的记录。</p></details>
+<details id="probeHelp"><summary>自己的板子怎样打印这行记录？</summary>
+<p>BuildProbe 是独立的实验程序。先在电脑上编译，保留同一次构建的应用、分区表和 ELF 文件。在本页上方打开自己的 BuildProbe.ino.bin，再配对 BuildProbe.ino.partitions.bin。示例和本地文件分开核对。</p>
+<p>只有在允许覆盖原程序、已有恢复办法的实验板上，才按第 18 章完成核对并手动上传同一份构建。每两秒会有一行 RUN。只需复制完整一行，或在本页选择串口。网页不发送命令，不会替你上传固件。</p>
+<p>给别的项目加报告功能时，把示例里的读取和打印部分放进你自己的程序，重新编译。单独上传 BuildProbe 只能看到它自己的信息。</p>
+</details>
+<div class="launch"><a href="BuildProbe.ino" download="BuildProbe.ino">下载 BuildProbe.ino</a><a href="https://bichonworks.2winter.com/ch18#ch18-8">第 18 章 · 跟着做 ↗</a><button id="pickBuild">打开我的应用 .bin</button></div>
+<p class="quiet">这里比的是应用记录的 ELF 摘要。整份 .bin 的摘要另算。程序能自行打印任意文字，这项核对不能证明设备身份或验证每个闪存字节。</p>
+</section>
 <details open><summary>第一次用，文件从哪儿来？</summary>
 <p>在 Arduino IDE 中导出已编译的二进制文件。先选文件名以 .ino.bin 结尾的应用，再点「配对分区表」，选同一批文件里的 .partitions.bin。若使用 ESP-IDF，请选独立应用镜像和对应的分区表。</p>
 <p>这里只检查不超过 16 MiB 的经典 ESP32 标准未签名应用镜像，需要应用描述。合并镜像、整片备份、加密或签名镜像不在支持范围内。分区表只接受本工具可识别且带校验和的布局。外部文件不会送到模拟板或真实开发板。</p>

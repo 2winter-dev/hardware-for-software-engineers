@@ -33,7 +33,15 @@
 
 打开本地文件时先选单独的应用镜像，再选同一次编译的分区表。更换应用或分区表时，旧的空间结论会清掉。工具按乐鑫的[镜像格式](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/firmware-image-format.html)、[应用描述](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html)和[分区表](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/partition-tables.html)核对结构、段长度、校验字节和可选的 SHA-256 摘要。标记常量见 [esp_app_format.h](https://github.com/espressif/esp-idf/blob/v5.5/components/bootloader_support/include/esp_app_format.h) 和 [esp_app_desc.h](https://github.com/espressif/esp-idf/blob/v5.5/components/esp_app_format/include/esp_app_desc.h)。
 
-范围限于经典 ESP32、未签名的标准应用文件、最大 16 MiB、带应用描述。配对计算要求带校验和的 3072 或 4096 字节分区表，应用起点按 64 KiB 对齐，容量按 4 KiB 对齐。页面不验证实物板型、来源、两份文件的配套关系或能否启动，也不访问串口。
+范围限于经典 ESP32、未签名的标准应用文件、最大 16 MiB、带应用描述。配对计算要求带校验和的 3072 或 4096 字节分区表，应用起点按 64 KiB 对齐，容量按 4 KiB 对齐。页面不验证实物板型、来源、两份文件的配套关系或能否启动，单独体检文件不访问串口。
+
+## 板子跑的是哪一版？
+
+[运行版本核对](https://esp.2winter.com/inspect?run=1#18)默认使用模拟记录。三份随书示例保持原有输出。导入自己的应用文件后，可粘贴 `RUN` 记录或主动选择串口。应用描述中的 `app_elf_sha256` 与程序报告的 ELF 摘要比较，运行分区起点与当前选中的分区比较。缺少分区表时只核对摘要。报告由程序自行提供，不能据此验证设备身份、闪存内容或运行表现。
+
+串口实验使用 115200 波特，只接收数据。用户同意后打开端口，读到第一行以 RUN 开头的记录，或等待 15 秒后停止。也能手动停止。粘贴多条记录时，摘要或位置矛盾会提示重新采集。实机流程见 [BuildProbe](../projects/agent-lab/README.md#buildprobe)。
+
+修改 `projects/agent-lab/BuildProbe/BuildProbe.ino` 后同步 `esp/public/BuildProbe.ino`。CI 核对下载文件、编译示例，并用 `verify-probe.mjs` 比对解析结果与这次生成的 ELF 文件。
 
 ## 芯片与分区
 
@@ -87,6 +95,7 @@ python3 -m http.server 8723 --bind 127.0.0.1 -d esp/public
 - **第四阶段，和 Agent 复查。** 选段、异常定位、提问预览和离线复算已上线。
 - **第五阶段，定位闪存差异。** 支持比较两份本地备份，或对照模拟烧录前、读回和预期结果，逐级查看到字节。
 - **第六阶段，检查编译产物。** 支持单独应用镜像和分区表的本地检查，加入容量对比和地址练习。
+- **第七阶段，核对运行版本。** 支持模拟记录、粘贴日志和实验性的单行串口接收。
 
 ## 许可
 

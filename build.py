@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.16.0",
+    "edition": "Early Release · 开源版 v0.17.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",

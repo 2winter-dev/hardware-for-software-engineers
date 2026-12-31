@@ -399,3 +399,38 @@ assert.throws(() => slotsFrom(sector([{ ...example[2], offset: 0x11000 }])), /�
 assert.equal(usage(4096, 4096).spare, 0)
 assert.equal(usage(4097, 4096).spare, -4096)
 console.log('OK · 应用镜像结构、分区容量、芯片型号、数据段与摘要检查')
+
+import { readReports, compareRun } from './public/run-report.mjs'
+import { embeddedElf } from './public/image-info.mjs'
+const ids = packages.map((pkg) => embeddedElf(pkg.parts[3].bytes))
+assert.equal(new Set(ids).size, 3)
+assert.equal(embeddedElf(new Uint8Array(512)), null)
+assert.equal(embeddedElf(new Uint8Array(512).fill(255)), null)
+assert.equal(ids[2], Buffer.from(packages[2].parts[3].bytes).subarray(0xb0,0xd0).toString('hex'))
+const reportLine = (elf, slot = '00010000') => 'RUN elf=' + elf + ' slot=0x' + slot
+const line18 = reportLine(ids[2])
+const report18 = readReports('boot\r\n' + line18 + '\r\n' + reportLine(ids[2].toUpperCase()))
+assert.equal(report18.elf, ids[2])
+assert.equal(report18.offset, 0x10000)
+assert.equal(compareRun(ids[2], example[2], report18).build, true)
+assert.equal(compareRun(ids[2], example[2], report18).place, true)
+assert.equal(compareRun(ids[2], example[3], report18).place, false)
+assert.equal(compareRun(ids[2], null, report18).place, null)
+assert.equal(compareRun(ids[1], example[2], report18).build, false)
+assert.ok(compareRun(null, example[2], report18).error)
+for (const text of [
+  '',
+  'HB hb-v1 1 500',
+  'RUN unavailable',
+  line18 + ' extra',
+  line18.slice(0, 32),
+  reportLine('f'.repeat(64)),
+  reportLine(ids[2], '00001000'),
+  reportLine(ids[2], '01000000'),
+  line18 + '\n' + reportLine(ids[0]),
+  line18 + '\n' + reportLine(ids[2], '150000'),
+  line18 + '\nRUN elf=truncated',
+  'x'.repeat(16385),
+])
+  assert.ok(readReports(text).error)
+console.log('OK · 构建摘要、分区起点、空值、冲突和不完整记录')

@@ -1896,3 +1896,125 @@ input[type='checkbox'] {
     display: block;
   }
 }
+
+#runPanel {
+  scroll-margin-top: 18px;
+}
+#runPanel .launch {
+  gap: 10px 18px;
+  margin: 16px 0;
+}
+#runPanel #runContext {
+  overflow-wrap: anywhere;
+}
+.runChoices,
+.runRecord {
+  display: flex;
+  gap: 7px 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.runChoices,
+#runReal,
+#runCompare {
+  margin-top: 18px;
+}
+.runChoices button {
+  padding: 9px 14px;
+  font-size: 15px;
+  border-radius: 8px;
+  background: var(--chip);
+}
+.runChoices button[aria-pressed='true'] {
+  background: var(--teal);
+  color: var(--panel);
+}
+.runRecord {
+  margin: 16px 0 6px;
+  justify-content: space-between;
+}
+.runRecord span {
+  font-size: 14px;
+  color: var(--sub);
+}
+.elf {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  user-select: all;
+}
+.elf code {
+  font: 15px/1.55 var(--mono);
+  padding: 9px 2px;
+  text-align: center;
+  border-radius: 6px;
+  color: var(--teal);
+  background: var(--soft);
+}
+.elf code.odd,
+#runConclusion.issue {
+  background: var(--warm);
+  color: var(--gold);
+}
+#runConclusion,
+#runGuide {
+  margin: 16px 0;
+  padding: 16px 20px;
+  background: var(--soft);
+  border-radius: 10px;
+}
+#runConclusion.neutral,
+#runGuide {
+  background: var(--bg);
+}
+#runConclusion p,
+#runGuide {
+  font-size: 15px;
+}
+#runConclusion p {
+  margin-top: 5px;
+}
+#runGuide label {
+  margin: 14px 0;
+}
+#runInput {
+  width: 100%;
+  font: 14px/1.7 var(--mono);
+  padding: 12px;
+  resize: vertical;
+  margin-top: 10px;
+}
+#runInput:focus-visible {
+  background: var(--soft);
+}
+#runStatus {
+  color: var(--teal);
+}
+@media (max-width: 920px) {
+  .elf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 492px) {
+  .elf code {
+    font-size: clamp(11px, 2.95vw, 14px);
+    padding: 9px 0;
+  }
+  .runChoices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .runChoices button {
+    padding: 9px 4px;
+    font-size: 14px;
+  }
+  #runConclusion,
+  #runGuide {
+    padding: 12px;
+  }
+}
+@media (max-width: 349px) {
+  .elf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

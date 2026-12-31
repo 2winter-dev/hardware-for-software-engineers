@@ -110,6 +110,9 @@ def check_pages(directory, stats, online=False):
         if url not in pages[f"ch{chapter}.html"].links:
             raise ValueError(f"ch{chapter}: missing image inspection exercise")
 
+    if "https://esp.2winter.com/inspect?run=1#18" not in pages["ch18.html"].links:
+        raise ValueError("Missing runtime comparison exercise")
+
     cases = pages["practice.html"]
     for n in range(1, stats["chapters"] + 1):
         link = ("/practice" if online else "practice.html") + f"#case-{n}"
@@ -267,7 +270,7 @@ def release():
                 "microduck": ("README.md", "check.py", "test_duck.py", "joints.json"),
                 "pet-tracker": ("README.md", "tracker.py", "remote_demo.py", "route.jsonl",
                                 "PetReplay/PetReplay.ino", "test_tracker.py", "test_remote_demo.py"),
-                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "test_bench.py", "recheck.py", "test_recheck.py"),
+                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "BuildProbe/BuildProbe.ino", "test_bench.py", "recheck.py", "test_recheck.py"),
                 "conference-badge": ("README.md", "code.py", "check_badge.py", "test_badge.py",
                                      "name.bmp", "project.bmp"),
             }.items():

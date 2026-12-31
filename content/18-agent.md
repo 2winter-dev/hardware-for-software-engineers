@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-31
-change: 切换 app0 和 app1，看懂文件偏移、闪存位置和内存地址。
+change: 给程序加一行自报信息，分别核对编译版本和运行分区。
 part: IV
 num: 18
 title: 和 Agent 结对开发固件
@@ -357,6 +357,38 @@ python3 bench.py check capture.txt --expect hb-v1
 :::lab 第二版的盲测
 保存第一版源码和产物。只把固件标识改成 hb-v2。先用 `--expect hb-v2` 检查旧的 hb-v1 日志，应该失败。重新编译第二版，独立完成两次人工确认和上传，另存新日志，按 hb-v2 验收。没有板子时可以用两版 `sample` 文件练习同一流程，在记录中明确标为模拟，不填写上传成功。
 :::
+
+**两份程序都叫 hb-v1，怎么分清？**
+
+假设你改了一个小地方，忘记改版本名。桌上有两块板子，都在发 `hb-v1`，都能通过刚才的心跳检查。光看这几行，确实分不出来。
+
+编译工具会生成一个叫 ELF 的程序文件，再用它制作给开发板的 `.bin`。在这套工具链里，应用镜像还带着 ELF 文件的 SHA-256 摘要。把这串数字当作一次构建的标记，就多了一条核对线索。注意，直接给整个 `.bin` 算摘要，算的是另一个文件。
+
+:::lab 先别动板子，试试换三条记录
+打开[运行版本核对](https://esp.2winter.com/inspect?run=1#18)。上面一行取自心跳程序的编译文件，下面一行模拟板子报告的内容。为方便肉眼对照，每八个字符分成一组。
+
+1. 点「换一份程序」。起点仍是 `0x10000`，两行摘要却不同。占着同一个位置的可以是不同程序。先查是不是选了上一次编译的文件。
+2. 点「原程序 · app1」。两行摘要相同，报告的起点却是 `0x150000`。回到上方，把「应用分区」切到 `app1`，再看结论。你只改了拿来比较的位置，没往板子里写任何东西。
+3. 点「只收到半行」。这次连完整摘要都没拿到。让 Agent 说明还缺什么信息，先别让它猜哪次上传失败了。
+:::
+
+**想让自己的程序也报一声？**
+
+原来的心跳程序只发 `HB`。配套项目里另有一个 `BuildProbe/BuildProbe.ino`，每两秒打印一行 `RUN`。它用 [esp_app_get_description()](https://github.com/espressif/esp-idf/blob/v5.5/components/esp_app_format/include/esp_app_desc.h) 取出当前程序的构建摘要，用 [esp_ota_get_running_partition()](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/ota.html) 读取当前运行分区的起点。
+
+先把自己的心跳实验记录保存好。在 `agent-lab` 练习副本里，确认 `output/probe-01` 还没用过，按第 18.6 节准备的环境运行下面这条命令。它只编译，不打开串口。
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir output/probe-01 BuildProbe
+```
+
+打开[固件体检](https://esp.2winter.com/inspect)，点「打开我的应用 .bin」，选新目录里的 `BuildProbe.ino.bin`，再点「配对分区表」，选同一目录的 `BuildProbe.ino.partitions.bin`。点「核对运行版本」，确认文件名无误。到这里仍然可以不接板子。
+
+单独上传 BuildProbe 会替换板上原来的应用，它也只能报告自己。**如果你想查的是板上原来那个程序，别为了查版本而覆盖它。** 下次准备发布时，可以把示例里读取和打印的代码加进那个项目，再编译。把 `RUN` 和 `HB` 分开留存，原始日志也要保留。
+
+只有在可以覆盖的自有实验板上，才继续按[配套说明](https://github.com/2winter-dev/hardware-for-software-engineers/tree/main/projects/agent-lab#buildprobe)手动上传刚才保存的那份构建。关闭串口监视器，在「核对运行版本」里点「连接开发板」，核对接线、勾选确认，再选择串口。页面收到第一行 `RUN` 后会停止。也可以把串口监视器里不带时间前缀的整行贴进来，点「核对记录」。
+
+如果两项都相同，你可以写「本次记录中的构建摘要和运行分区起点与预期相符」。别漏记时间和端口。旧日志也能对上，程序还可以自己打印任意文字。接下来该检查的，仍然是它有没有完成你交给它的工作。
 
 ## 18.9 看见失败，决定停在哪一层
 

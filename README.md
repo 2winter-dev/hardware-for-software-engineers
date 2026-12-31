@@ -41,6 +41,12 @@
 
 [![选择心跳程序的第一段，查看文件内偏移、闪存位置和运行时的内存地址](docs/screenshots/esp-inspect.png)](https://esp.2winter.com/inspect#18)
 
+## 两块板子都报 hb-v1，怎么分清？
+
+试试[运行版本核对](https://esp.2winter.com/inspect?run=1#18)。先换程序，再换分区，看看哪一行变了。想让自己的板子报告构建摘要和分区起点，可以跟着[第 18 章](https://bichonworks.2winter.com/ch18#ch18-8)做一次 BuildProbe 练习。
+
+[![摘要相同，报告的分区起点与所选分区不同](docs/screenshots/esp-run.png)](https://esp.2winter.com/inspect?run=1#18)
+
 ## 烧录到一半，线松了怎么办？
 
 试试[固件练习](https://esp.2winter.com/firmware)。点「模拟烧录」，看看四段里哪一段没写全，再恢复备份。模拟板用的是随书程序实际编译出的文件，不用接开发板。想试自己的程序，可以下载源码，在 Arduino IDE 里打开。
@@ -196,4 +202,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.16.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.17.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

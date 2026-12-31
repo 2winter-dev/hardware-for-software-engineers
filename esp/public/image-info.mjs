@@ -75,6 +75,7 @@ export async function imageInfo(bytes) {
       '找到了镜像头，但没找到本练习要求的应用描述。可能选了引导程序 .bootloader.bin，请改选 .ino.bin。',
     )
   return {
+    elf: embeddedElf(bytes),
     size: bytes.length,
     segments,
     chip: chips.get(chipId),
@@ -104,4 +105,13 @@ export function slotsFrom(bytes) {
 export function usage(bytes, space) {
   const used = rounded(bytes)
   return { used, spare: space - used, fits: used <= space, padding: used - bytes }
+}
+
+// ESP-IDF v5.5 esp_app_desc_t.app_elf_sha256 starts 144 bytes into the
+// descriptor at file offset 32. Only call after validating the app layout.
+export function embeddedElf(bytes) {
+  const field = bytes.subarray(32 + 144, 32 + 144 + 32)
+  if (field.length !== 32 || field.every((v) => v === 0) || field.every((v) => v === 255))
+    return null
+  return Array.from(field, (b) => b.toString(16).padStart(2, '0')).join('')
 }
