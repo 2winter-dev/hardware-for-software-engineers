@@ -56,10 +56,21 @@ jobs:
           failed=0
           for sketch in "$RUNNER_TEMP"/book-sketches/* projects/pet-tracker/PetReplay projects/agent-lab/Heartbeat; do
             echo "::group::Compile $(basename "$sketch")"
-            if ! arduino-cli compile --fqbn esp32:esp32:esp32 "$sketch"; then
+            build="$RUNNER_TEMP/build-$(basename "$sketch")"
+            if arduino-cli compile --fqbn esp32:esp32:esp32 --build-path "$build" "$sketch"; then
+              python3 esp/package_firmware.py "$sketch" "$build" "$HOME/.arduino15/packages/esp32/hardware/esp32/3.3.5" "$RUNNER_TEMP/esp-lessons"
+            else
               echo "::error::Failed to compile $(basename "$sketch")"
               failed=1
             fi
             echo "::endgroup::"
           done
           exit "$failed"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: esp-lessons
+          path: ${{ runner.temp }}/esp-lessons/*.json
+          retention-days: 7
+          if-no-files-found: error
