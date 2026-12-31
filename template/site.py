@@ -30,8 +30,8 @@ def web_links(text):
 def page_info(book, parts, chapters, lab_count):
     name = book['title']
     count = sum(len(p['chapters']) for p in parts)
-    intro = (f'写给程序员的零基础硬件教程。用 {count} 章和 {lab_count} 个浏览器互动实验，'
-             '从铜线里的电子学起，对照实物照片认元件，跟着 ESP32 示例点亮 LED、搭测距指针，模拟宠物定位和电子围栏告警，动手做电子会牌，再到三维模型里给双足机器人 Microduck 查断线。')
+    intro = (f'给第一次接触硬件的程序员。先在浏览器里接亮一盏灯，再对照实物照片认元件、学用万用表，跟着 ESP32 教程做测距指针。'
+             f'全书 {count} 章，含 {lab_count} 个随章实验，可以模拟宠物定位、制作电子会牌，给双足机器人 Microduck 查断线。')
     info = {'index.html': (name, intro + ' 另有 3D 电路实验室和 20 道故障排查练习。', [], max(c["meta"]["updated"] for c in chapters))}
     sections = {
         'I': '从一盏 LED 开始，沿着回路学习电压、电流和电阻。用欧姆定律、RC 充电和带载压降实验，理解分压、储能与电源内阻。',

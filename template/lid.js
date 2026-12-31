@@ -15,9 +15,11 @@
     figure.querySelector('#lid-shine').style.opacity = on ? 1 : 0;
     figure.querySelector('#lid-bulb').setAttribute('fill', on ? '#ffda62' : '#bdcbd2');
     const light = on ? '灯亮着' : '灯灭了';
-    if (state.value !== light) state.value = light;
+    const contact = !depression ? '按钮弹起' : on ? '刚碰到按钮' : '按钮按下';
+    const reading = contact + '，' + light;
+    if (state.value !== reading) state.value = reading;
     slider.setAttribute('aria-valuetext', (angle ? '打开 '+slider.value+'%' : '已合上') + '，' +
-      (depression ? '按钮压下' : '按钮弹起') + '，' + light);
+      reading);
   }
   slider.oninput = draw;
   // Let readers drag the lid itself. Use the SVG's coordinates even after resizing.

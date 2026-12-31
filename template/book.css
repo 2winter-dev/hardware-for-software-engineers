@@ -722,7 +722,15 @@ body:not([data-page=index]) .main{padding:0 5.5% 76px}
 .chapter-body td code,.callout,.goals li{font-size:.87em}
 .chapter-body .callout-head,.goals-title{font-size:14px;letter-spacing:.045em}
 .chapter-body p,.chapter-body li{text-align:left}
-.ch-lead{font-size:calc(var(--reading) + 1px)}
+.ch-lead{font-size:calc(var(--reading) + 1px);text-align:left;overflow-wrap:anywhere}
+.ch-label .changed{font:13px/1.5 var(--sans);color:var(--muted);letter-spacing:0;white-space:nowrap}
+.ch-label .changed:hover{color:var(--accent)}
+.ch-num{white-space:nowrap}
+#chapter-update{margin-top:28px;scroll-margin-top:calc(var(--head) + 1.5em)}
+@media(max-width:420px){
+  .ch-label:has(.ch-num){gap:7px;letter-spacing:0}
+  .ch-label .changed{font-size:12px}
+}
 .lab-jump{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin:-6px 0 20px;text-decoration:none}
 .part-opener{--surface:var(--page);padding-bottom:28px}
 .part-opener .spot{float:right;width:125px;color:var(--accent);margin-left:12px}

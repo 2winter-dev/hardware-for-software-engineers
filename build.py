@@ -30,17 +30,17 @@ REPOSITORY = "https://github.com/2winter-dev/hardware-for-software-engineers"
 BOOK = {
     "title": "给软件工程师看的硬件入门小册子",
     "en_title": "Hardware for Software Engineers",
-    "subtitle": "从电荷到机器人：写给程序员的硬件通识与实操",
+    "subtitle": "从点亮一盏灯开始，学会看电路图、接线和排查故障",
     "series": "致敬 O'Reilly 动物书系列",
     "series_en": "In Tribute to O'Reilly's Animal Guide Series",
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.18.0",
+    "edition": "Early Release · 开源版 v0.19.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
-    "credit": "Winter 监督，BBCat 编写初稿，Codex 参与修订、图解与互动实验设计",
+    "credit": "Winter 把握全书方向，BBCat 编写初稿，Codex 参与修订、图解与互动实验设计",
 }
 
 CALLOUTS = {
@@ -351,7 +351,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
           <aside class="pal">{features.puppy(0)}<div><b>比熊的观察题</b>我把电源关了，扇叶还在转。要是按下「暂停」，它也停了。哪一次是电流真的变了？试试<a href="lab.html?demo=motor">电机实验</a>，看电源上的数字。</div></aside>
           <div class="chapter-body">{html_body}</div></article>'''
     if kind == "preface":
-        label = ch["meta"].get("label", "前言 · PREFACE")
+        label = ch["meta"].get("label", "前言")
         head = (
             f'<header class="chapter-head preface-head" id="{ch["anchor"]}">'
             f'<div class="ch-label">{label}</div>'
@@ -385,27 +385,30 @@ def chapter_html(ch: dict, html_body: str) -> str:
     goals_html = ""
     if goals:
         li = "".join(f"<li>{render_inline(g)}</li>" for g in goals)
-        goals_html = f'<div class="goals"><div class="goals-title">本章你会学到</div><ul>{li}</ul></div>'
+        goals_html = f'<div class="goals"><div class="goals-title">这一章学什么</div><ul>{li}</ul></div>'
     lead = ""
     if ch["meta"].get("lead"):
         lead = f'<p class="ch-lead">{render_inline(ch["meta"]["lead"])}</p>'
     sub = f'<p class="ch-sub">{render_inline(ch["meta"]["subtitle"])}</p>' if ch["meta"].get("subtitle") else ""
+    jumps = ""
     for n, target, title, _ in EXTRA:
         if int(num) == n:
-            sub += f'<a class="lab-jump" href="#{target}">{icon("lab")} 互动实验 · {title} →</a>'
+            jumps += f'<a class="lab-jump" href="#{target}">{icon("lab")} 互动实验 · {title} →</a>'
     if int(num) in LABS:
-        sub += f'<a class="lab-jump" href="#lab">{icon("lab")} 互动实验 · {LABS[int(num)][1]} →</a>'
+        jumps += f'<a class="lab-jump" href="#lab">{icon("lab")} 互动实验 · {LABS[int(num)][1]} →</a>'
     head = (
         f'<header class="chapter-head" id="{ch["anchor"]}">'
-        f'<div class="ch-label"><span class="ch-num">Chapter {int(num):02d}　/　第 {num} 章</span></div>'
+        f'<div class="ch-label"><span class="ch-num">第 {num} 章</span>'
+        f'<a class="changed" href="#chapter-update">更新于 {ch["meta"]["updated"]}</a></div>'
         f'{revision_menu(ch)}'
         f'<h1>{render_inline(ch["meta"]["title"])}</h1>'
-        f'{sub}{features.dateline(ch)}{lead}{goals_html}{learning.terms(int(num))}'
+        f'{sub}{lead}{jumps}{goals_html}{learning.terms(int(num))}'
         f'</header>'
     )
     return (
         f'<article class="chapter" id="{ch["anchor"]}-article" data-ch="{ch["anchor"]}">'
-        f'{head}<div class="chapter-body">{html_body}</div></article>'
+        f'{head}<div class="chapter-body">{html_body}</div>'
+        f'<div id="chapter-update">{features.dateline(ch)}</div></article>'
     )
 
 
@@ -433,14 +436,14 @@ def part_opener(part: dict) -> str:
 # One model per chapter. The section number marks the end of the introduction.
 LABS = {
     1: (4, "欧姆定律与 LED 亮度", "把 220 Ω 换成 1 kΩ，电流还剩多少？"),
-    2: (4, "RC 充电曲线", "看电容在一个时间常数后充到哪里。"),
-    3: (1, "电池带载压降", "内阻如何把一次电流尖峰变成电压下跌？"),
+    2: (4, "RC 充电曲线", "充电时间加倍，电容两端的电压也会加倍吗？"),
+    3: (1, "电池带载压降", "电机一启动，电池两端的电压为什么会下降？"),
     5: (1, "逻辑电平与门限", "数字输入遇到 1.6 V，应该读成几？"),
-    7: (2, "UART 逐位解码", "从起始位开始，读出一帧 8N1。"),
-    8: (2, "ADC 量化阶梯", "把同一个电压交给不同位数的转换器。"),
+    7: (2, "UART 逐位解码", "顺着波形数一数，发一个字节要占几格？"),
+    8: (2, "ADC 量化阶梯", "输入电压没变，换成 12 位，读数会变成多少？"),
     9: (4, "面包板的内部连线", "掀开面包板，找出哪些孔共享一片金属夹。"),
     14: (2, "舵机脉宽与位置", "位置由脉宽决定，换个周期试试看。"),
-    15: (2, "测距指针的滞回", "从两侧进入同一距离，指针会指向哪儿？"),
+    15: (2, "测距指针的滞回", "白卡两次都停在 221 毫米处，指针为什么没指向同一个位置？"),
 }
 EXTRA = [(1, "charge-journey", "从电路到一个电子", "合上开关，再放大铜线，找找哪些东西在动。"),
          (17, "tracker-lab", "宠物定位器的电子围栏", "第 60 秒收到消息，可以说它回家了吗？"),
@@ -461,7 +464,7 @@ def build_cover(src):
   <div class="hero-text">
     <div class="eyebrow">{BOOK["en_title"]}</div>
     <h1>给软件工程师看的<br><em>硬件入门小册子</em></h1>
-    <p>从空板出发，<a href="lab.html?demo=guide">亲手接亮一盏灯</a>，再做个宠物定位器。</p>
+    <p>第一次接电路？跟着图，<a href="lab.html?demo=guide">在屏幕上点亮一盏灯</a>。</p>
     <div class="byline"><b>{html.escape(BOOK['cover_authors'])}</b><i></i><a href="#updates">{BOOK['edition'].split(' · ')[-1]} · 更新日志</a><i></i>CC BY-SA 4.0</div>
     <div class="hero-actions">
       <a class="primary" id="start" href="ch1.html">开始阅读 {icon('arrow')}</a>
@@ -519,11 +522,11 @@ def build_toc(parts, appendix):
 </section>
 <section class="home-section" id="labs">{section_head('互动实验','Labs','无需开发板 · 浏览器内模拟')}
   <a class="open-bench" href="lab.html">{icon('lab')}<div><strong>3D 电路实验室</strong>
-    <span>给电容充电，给电机留出转动的空间。断开电源，再看看还有哪些读数在变。</span></div>{icon('arrow')}</a>
+    <span>关掉电源，扇叶还在转，电容两端也还有电压。把时间放慢，看看接下来会发生什么。</span></div>{icon('arrow')}</a>
   <a class="open-bench open-cases" href="https://esp.2winter.com/" target="_blank" rel="noopener">{icon("list")}<div><strong>ESP32 串口观察台 ↗</strong>
     <span>回放点灯、测距和心跳日志。也可以进入固件练习，看看模拟烧录时断线会发生什么。</span></div>{icon("arrow")}</a>
   <a class="open-bench open-cases" href="practice.html">{icon("notes")}<div><strong>故障排查练习册</strong>
-    <span>灯亮着，表上却有个负号。自己挑测点、看日志，从 20 道练习里找出原因。</span></div>{icon("arrow")}</a>
+    <span>灯亮得好好的，万用表上怎么多了个负号？从这道题开始，试着用读数找出原因。</span></div>{icon("arrow")}</a>
   <div class="lab-index">{labs}</div>
 </section>
 <section class="home-section" id="reference">{section_head('附录速查','Reference')}

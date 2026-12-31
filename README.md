@@ -2,7 +2,7 @@
 
 [在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [固件体检](https://esp.2winter.com/inspect) · [固件练习](https://esp.2winter.com/firmware) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
-冰箱门还剩一条缝的时候，里面的灯到底灭了没有？在[前言](https://bichonworks.2winter.com/preface)里，我们给一只小木盒装了这样的开关。慢慢合上盖子，这回能看清了。
+冰箱门还剩一条缝的时候，里面的灯到底灭了没有？在[前言](https://bichonworks.2winter.com/preface)里，我们把冰箱门上的开关装进了一只木盒。慢慢合上盖子，隔着透明侧板，就能看清灯是在哪一刻灭的。
 
 如果你也想亲手做点东西，却连第一根线该插在哪儿都拿不准，欢迎来比熊工坊。手边没有工具，在浏览器里也能接亮第一盏灯。
 
@@ -210,4 +210,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.18.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.19.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
