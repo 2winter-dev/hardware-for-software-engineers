@@ -1,3 +1,4 @@
+import { changedAreas, inspectBackup, digest } from './flash-model.mjs'
 import { $ } from './common.mjs'
 import { example, hex, describe, inspectBoard, parseTable } from './partitions.mjs'
 
@@ -11,7 +12,13 @@ const message = (text = '') => {
   $('error').hidden = !text
 }
 function display(result, origin) {
+  if (current?.image && current.image !== result.image) current.image.fill(0)
   current = result
+  $('checks').hidden = !result.image
+  $('expectedHash').value = $('second').value = $('file').value = ''
+  $('sha').textContent = result.sha256 || ''
+  $('hashResult').textContent = $('diff').textContent = ''
+  $('compare').disabled = false
   const { rows, capacity, model, image, bytes } = result
   const max = capacity || rows.at(-1).offset + rows.at(-1).size
   $('model').textContent = model
@@ -74,7 +81,7 @@ function display(result, origin) {
   $('strip').replaceChildren(svg)
   $('parts').replaceChildren(...items)
   $('downloads').hidden = !bytes
-  $('imageFile').hidden = !image
+  $('imageFile').hidden = !image || !!result.imported
   select(
     Math.max(
       0,
@@ -113,6 +120,13 @@ $('file').onchange = async () => {
   setBusy(true)
   message()
   try {
+    if (f.size >= 1048576) {
+      if (![1, 2, 4, 8, 16].includes(f.size / 1048576)) throw Error('capacity')
+      const data = await inspectBackup(new Uint8Array(await f.arrayBuffer()))
+      display({ ...data, model: '本地镜像', imported: true }, '来自文件')
+      $('checks').scrollIntoView({ block: 'nearest' })
+      return
+    }
     if (![3072, 4096].includes(f.size)) throw Error('size')
     const bytes = new Uint8Array(await f.arrayBuffer())
     display({ ...parseTable(bytes), model: '本地分区表', bytes }, '来自文件')
@@ -169,10 +183,7 @@ window.addEventListener('pagehide', () => {
 $('open').onclick = async () => {
   if (!supported || !$('agree').checked || controller) return
   const backup = $('backup').checked
-  if (current.image) {
-    current.image = null
-    $('imageFile').hidden = true
-  }
+  if (current.image) sample()
   controller = new AbortController()
   const signal = controller.signal
   message()
@@ -186,6 +197,8 @@ $('open').onclick = async () => {
     signal.throwIfAborted()
     const tool = await import('./vendor/esptool-0.8.3.mjs')
     const result = await inspectBoard(port, tool, { backup, signal, progress })
+    signal.throwIfAborted()
+    if (result.image) result.sha256 = await digest(result.image)
     signal.throwIfAborted()
     display(result, '来自开发板 · 已断开')
     if (backup) $('downloads').scrollIntoView({ block: 'nearest' })
@@ -217,3 +230,57 @@ function save(bytes, name) {
 }
 $('tableFile').onclick = () => save(current.bytes, '.partitions.bin')
 $('imageFile').onclick = () => save(current.image, '.full-backup.bin')
+
+$('forget').onclick = sample
+$('receipt').onclick = () => {
+  const { capacity, sha256 } = current
+  save(
+    new TextEncoder().encode(
+      '比熊工坊 · 闪存备份核对记录\n' + capacity + ' bytes\nSHA-256\n' + sha256 + '\n',
+    ),
+    '.sha256.txt',
+  )
+}
+$('expectedHash').oninput = () => {
+  const entry = $('expectedHash').value.trim().toLowerCase()
+  $('hashResult').textContent = !entry
+    ? ''
+    : !/^[0-9a-f]{64}$/.test(entry)
+      ? '请输入完整的 64 位摘要。'
+      : entry === current.sha256
+        ? '摘要一致。'
+        : '摘要不同。请先核对是否选对了备份。'
+}
+$('compare').onclick = () => {
+  $('second').value = ''
+  $('second').click()
+}
+$('second').onchange = async () => {
+  const f = $('second').files[0],
+    first = current
+  if (!f || !first.image) return
+  $('compare').disabled = true
+  $('diff').textContent = '正在本地比较…'
+  try {
+    if (f.size !== first.capacity) throw Error('capacity')
+    const second = await inspectBackup(new Uint8Array(await f.arrayBuffer()))
+    if (first !== current) return
+    const changes = changedAreas(first.image, second.image)
+    $('diff').textContent = !changes.length
+      ? '两份文件逐字节相同。'
+      : (first.bytes.every((b, i) => b === second.bytes[i])
+          ? '分区表所在扇区相同。'
+          : '分区表所在扇区有变化。') +
+        '按第一份备份的位置统计，以下区域有变化（单位为扇区）。' +
+        changes.map(([name, n]) => name + ' × ' + n).join('，') +
+        '。'
+  } catch (e) {
+    if (first === current)
+      $('diff').textContent =
+        e.message === 'capacity'
+          ? '容量不同，不能按同一块闪存对比。'
+          : '第二份备份的结构或分区表校验未通过。'
+  } finally {
+    if (first === current) $('compare').disabled = false
+  }
+}

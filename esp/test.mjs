@@ -209,3 +209,66 @@ for (const mode of [
 ])
   await boardTest(mode)
 console.log('OK · 分区表、整片模拟备份、异常退出与端口释放')
+
+import { readFileSync } from 'node:fs'
+import {
+  capacity,
+  steps,
+  inspectBackup,
+  compareParts,
+  checkBundle,
+  changedAreas,
+  rounded,
+} from './public/flash-model.mjs'
+import { run } from './public/lessons/build.mjs'
+const sourceInfo = JSON.parse(readFileSync(new URL('./build.json', import.meta.url)))
+assert.equal(run, sourceInfo.run)
+const packages = []
+for (const ch of [11, 13, 18]) {
+  const raw = (await import('./public/lessons/ch' + ch + '.mjs')).default
+  assert.equal(
+    createHash('sha256')
+      .update(JSON.stringify(raw) + '\n')
+      .digest('hex'),
+    sourceInfo.sha256[raw.name],
+  )
+  packages.push(await checkBundle(raw, ch))
+  for (const key of ['sha256', 'size', 'address']) {
+    const altered = structuredClone(raw)
+    altered.parts[3][key] = 0
+    await assert.rejects(checkBundle(altered, ch))
+  }
+  await assert.rejects(checkBundle({ ...raw, board: 'esp32:esp32:esp32s3' }, ch))
+}
+for (const [i, pkg] of packages.entries()) {
+  const original = new Uint8Array(capacity).fill(255)
+  for (const part of packages[(i + 1) % 3].parts) original.set(part.bytes, part.address)
+  original[0x9000] = 123
+  const hash = (await inspectBackup(original)).sha256
+  for (const fault of ['none', 'disconnect', 'corrupt']) {
+    const it = steps(pkg, original, fault)
+    for (let j = 0; j < 4; j++) assert.equal(it.next().value.index, j)
+    const result = it.next().value
+    assert.deepEqual(await compareParts(pkg, result.image), [true, true, true, fault === 'none'])
+    assert.equal((await inspectBackup(original)).sha256, hash)
+    assert.equal(result.image[0x9000], 123)
+    const diff = changedAreas(original, result.image)
+    assert.ok(diff.some(([label]) => label.startsWith('app0 ')))
+    assert.ok(diff.every(([label]) => !label.startsWith('nvs ')))
+    assert.equal(
+      result.written,
+      pkg.parts.reduce((sum, p) => sum + p.size, 0) -
+        (fault === 'disconnect' ? Math.ceil(pkg.parts[3].size / 2) : 0),
+    )
+  }
+  const copy = original.slice()
+  assert.deepEqual(changedAreas(original, copy), [])
+  copy[0x9010] = 0
+  copy[0x9011] = 0
+  assert.deepEqual(changedAreas(original, copy), [['nvs · 0x9000', 1]])
+  copy[0x8000] = 0
+  await assert.rejects(inspectBackup(copy), /table/)
+}
+assert.equal(rounded(3072), 4096)
+await assert.rejects(inspectBackup(new Uint8Array(3 * 1024 * 1024)), /capacity/)
+console.log('OK · 三组固件摘要，九种模拟烧录结果，备份与扇区对比')

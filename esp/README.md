@@ -27,6 +27,18 @@
 
 默认只读芯片资料和分区表。整片备份需要单独勾选，且分区表要有有效校验和。每次分块读取，全部完成后才显示保存按钮。备份里可能含密码和密钥，请勿分享或附在 Issue 里。备份不包含芯片的所有硬件状态，网页不提供恢复或烧录。
 
+## 模拟烧录和备份核对
+
+[固件练习](https://esp.2winter.com/firmware)使用三个随书程序的实际编译结果。初始镜像取另一个练习的文件，未分配字节填 0xFF。点击模拟烧录时复制 4 MiB，按 4096 字节边界擦除各段覆盖的扇区，写入对应文件，再逐段读回核对 SHA-256。可以模拟写入中断或一个字节发生变化。恢复后核对整片摘要和每个字节。页面不执行固件，也没有真实写入功能。
+
+[芯片与分区](https://esp.2winter.com/device)可打开原始备份，核对摘要或比较两份文件。按第一份的分区给差异扇区分组，整份文件均参与比较。固件练习中的「用我的备份核对这四段内容」则只对比布局相符的 4 MiB 文件里四个指定范围。同一源码重新编译、板子运行后写入启动记录等都可能让字节不同。两种比较都不上传文件。
+
+### 更新三份随书固件
+
+1. 在 GitHub Actions 的 Compile ESP32 examples 查看对应提交。工作流从同一次编译中提取 flash_args、四个文件和合并镜像，检查地址、大小和内容，再生成 esp-lessons 产物。只在可信的主分支选择已通过检查的运行。
+2. 在仓库根目录执行 `gh run download 运行编号 -n esp-lessons -D ../output/esp-lessons-运行编号`。把运行编号、提交以及编译日志中的三个 JSON 摘要写入 [build.json](build.json)。
+3. 运行 `python3 -B esp/publish_lessons.py ../output/esp-lessons-运行编号`，核对源码与书稿一致。运行 `node esp/test.mjs` 后提交生成的模块。编译工具版本或分区方案改变时先复审解析规则和许可。已发布版本固定使用审阅过的构建，不会随每次 CI 编译自动替换。
+
 ## 本地开发
 
 在仓库根目录运行下面两条命令，打开[本地站点](http://127.0.0.1:8723/)。无需安装前端依赖。
@@ -44,10 +56,12 @@ python3 -m http.server 8723 --bind 127.0.0.1 -d esp/public
 
 - **第一阶段，读懂日志。** 提供示例、逐行分析、图表、练习和实验性的真机接收。
 - **第二阶段，认识板子。** 分区图、文件导入和实验性读取与备份已上线。下一步用 ESP32-DevKitC V4 验证复位、掉线恢复、备份内容和 IDE 重新接管。
-- **第三阶段，随书固件。** 用固定工具链编译示例，核对芯片、分区、文件摘要和写入地址。在指定板型上验证备份、写入、故障恢复和运行结果后再开放。网页目前不提供烧录。
+- **第三阶段，随书固件。** 已完成编译、模拟烧录、读回与恢复。在指定板型上验证备份、写入、故障恢复和运行结果后再开放。网页目前不提供真机烧录。
 
 ## 许可
 
 串口控制序列处理改编自 [ESPConnect v1.1.26 的 SerialMonitorTab.vue](https://github.com/thelastoutpostworkshop/ESPConnect/blob/v1.1.26/src/components/SerialMonitorTab.vue)，版权归 The Last Outpost Workshop 所有，保留[上游 MIT 声明](public/ESPConnect.txt)。观察台的界面、接收流程和章节分析由比熊工坊独立实现。原创程序按 [MIT](../LICENSE) 共享。文字和插画沿用[手册的 CC BY-SA 4.0 许可](../LICENSE.md)，作者为 Winter、BBCat（WorkBuddy）与 Codex（OpenAI）。
 
 设备页使用 [@espressif/esptool-js 0.8.3](https://www.npmjs.com/package/@espressif/esptool-js/v/0.8.3) 发布包里的 bundle.js 和 lib/md5.js，未修改内容，改用 .mjs 扩展名。乐鑫工具仅在用户选择设备后加载，分区表校验模块随设备页加载。见[许可和第三方声明](public/vendor/NOTICE.txt)。
+
+随书固件的源码、工具链版本、许可和上游链接见[编译依赖说明](public/firmware-notices.txt)。

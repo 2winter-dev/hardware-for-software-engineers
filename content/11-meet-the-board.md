@@ -1,6 +1,6 @@
 <!--meta
 updated: 2026-12-31
-change: 对照分区图认识程序的存放位置，再用真机日志核对点灯计数。
+change: 先试一次模拟断线，看看为什么上传中断后要读回核对。
 part: III
 num: 11
 title: 认识一块开发板
@@ -206,6 +206,10 @@ https://espressif.github.io/arduino-esp32/package_esp32_index.json
 | Linux | 终端运行 `ls /dev/ttyUSB*` | 这类 USB 转串口板通常新增一个 ttyUSB 设备 |
 
 若第一次提示找不到匹配的文件，也记作「没看到」。系统里也没有新增项，先核对数据线、USB 口，再按[乐鑫串口连接指南](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/establish-serial-connection.html)识别板上的 USB 转串口芯片，查对应的官方驱动。系统已经认出串口，IDE 里却打不开它，先关掉其他正在读这个端口的终端，再核对访问权限。这个阶段改 `LED_PIN` 对端口列表没有影响。
+
+:::tip 上传时如果断线了，会怎样？
+打开[点灯固件练习](https://esp.2winter.com/firmware#11)，让「应用写到一半断线」保持选中，点「模拟烧录」。留意最后一块。前三段已经写好，程序却只写了一半。点「恢复备份」，核对模拟板有没有回到原来的状态。再选「正常写入」做一次对照。网页只动内存里的副本，这个实验不用拔真板子的线。
+:::
 
 点「文件 → 新建草图」，全选并替换默认内容，保存为 `hello_esp32.ino`。也可以直接下载下面的 `.ino` 文件打开。IDE 提示创建同名文件夹时同意即可。先点工具栏的对勾，让电脑把代码编译成板子能执行的程序。这一步通过，板子上仍是旧程序。再点右箭头「上传」，才会覆盖它。若报错，向上找到第一条具体错误，别只复制最后一行 exit status 1。操作示意见 [Arduino 上传草图指南](https://support.arduino.cc/hc/en-us/articles/4733418441116-Upload-a-sketch-in-Arduino-IDE)。
 

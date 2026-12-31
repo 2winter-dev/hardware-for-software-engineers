@@ -1017,3 +1017,222 @@ input[type='checkbox'] {
     padding: 16px;
   }
 }
+#firmware,
+.device .return.next,
+.fw .launch a,
+#checks button,
+.fw details a {
+  color: var(--teal);
+  font-weight: 600;
+}
+.device .return.next {
+  margin: 0 0 0 auto;
+}
+#firmware {
+  padding: 9px 12px;
+  background: var(--panel);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.hero .launch {
+  gap: 10px;
+}
+.crumbs {
+  display: flex;
+  justify-content: space-between;
+}
+#checks {
+  margin-top: 20px;
+}
+#checks p,
+#checks label {
+  display: block;
+  font-size: 15px;
+  margin: 10px 0;
+}
+#checks input {
+  width: 100%;
+  min-width: 0;
+  background: var(--chip);
+  border: none;
+  padding: 12px;
+  border-radius: 7px;
+  font: 14px var(--mono);
+  color: var(--ink);
+}
+#hashes code,
+#sha {
+  color: var(--teal);
+  display: block;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 var(--mono);
+}
+#hashResult,
+#diff {
+  color: var(--teal);
+}
+.fw nav {
+  margin-top: 16px;
+}
+.fw #desc,
+.fw #try {
+  margin-top: 8px;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--sub);
+  gap: 5px 20px;
+  font-size: 14px;
+  margin: 12px 0 24px;
+}
+#partsPlan {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0;
+  list-style: none;
+  counter-reset: parts;
+}
+#partsPlan li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  background: var(--chip);
+  border-radius: 10px;
+  padding: 16px;
+  align-items: center;
+}
+#partsPlan li:before {
+  counter-increment: parts;
+  content: counter(parts, decimal-leading-zero);
+  font: 14px var(--mono);
+  color: var(--sub);
+}
+#partsPlan code,
+#partsPlan span {
+  grid-column: 1/-1;
+}
+#partsPlan code {
+  font: 600 21px/1.65 var(--mono);
+}
+#partsPlan span {
+  font-size: 14px;
+}
+#partsPlan .working {
+  background: var(--teal);
+  color: var(--bg);
+}
+#partsPlan .working:before {
+  color: inherit;
+}
+#partsPlan .ok {
+  background: var(--soft);
+  color: var(--teal);
+}
+#partsPlan .err,
+#verdict.issue {
+  background: var(--warm);
+  color: var(--gold);
+}
+.fwdesk {
+  display: grid;
+  grid-template-columns: 1fr 1.22fr;
+  gap: 20px;
+  margin: 24px 0;
+}
+.fwtools label {
+  font-size: 15px;
+}
+#fault {
+  width: 100%;
+  max-width: none;
+  margin-top: 7px;
+}
+.fwtools .launch {
+  margin: 14px 0 0;
+}
+#verdict {
+  padding: 18px 21px;
+  background: var(--soft);
+  border-radius: 10px;
+  color: var(--teal);
+}
+#verdict p {
+  margin-top: 6px;
+  font-size: 15px;
+}
+#bytes {
+  margin-bottom: 0;
+}
+#load {
+  padding: 26px 0;
+}
+.fw details a {
+  display: inline-block;
+  margin-right: 18px;
+}
+@media (max-width: 900px) {
+  #partsPlan {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fwdesk {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 610px) {
+  #firmware,
+  #connect,
+  #devices {
+    padding: 9px;
+    font-size: 14px;
+  }
+  .hero .launch {
+    gap: 7px;
+  }
+  .hero .launch svg:not(#graph) {
+    width: 16px;
+  }
+  #firmware svg:not(#graph) {
+    display: none;
+  }
+  #live {
+    flex-basis: 100%;
+  }
+  #partsPlan li {
+    padding: 11px;
+    gap: 4px;
+  }
+  #partsPlan b {
+    font-size: 14px;
+  }
+  #partsPlan code {
+    font-size: 17px;
+  }
+  #checks .launch {
+    gap: 12px;
+  }
+  .device .return.next {
+    margin-left: 0;
+  }
+}
+@media (max-width: 375px) {
+  .hero .launch #devices svg:not(#graph) {
+    display: none;
+  }
+  .hero .launch #devices,
+  .hero .launch #firmware,
+  .hero .launch #connect {
+    padding: 9px 7px;
+    font-size: 13px;
+  }
+}
+#compareLesson {
+  margin: 14px 0 0;
+}
+#compareFile {
+  margin-top: 12px;
+}
+#partsPlan {
+  scroll-margin-top: 15px;
+}

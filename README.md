@@ -1,6 +1,6 @@
 # 给软件工程师看的硬件入门小册子
 
-[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
+[在线读](https://bichonworks.2winter.com/) · [翻目录](https://bichonworks.2winter.com/#toc) · [3D 电路实验室](https://bichonworks.2winter.com/lab) · [串口观察台](https://esp.2winter.com/) · [固件练习](https://esp.2winter.com/firmware) · [排障练习册](https://bichonworks.2winter.com/practice) · [随章实验](https://bichonworks.2winter.com/#labs) · [下载离线版](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest) · [更新日志](CHANGELOG.md)
 
 冰箱门还剩一条缝的时候，里面的灯到底灭了没有？在[前言](https://bichonworks.2winter.com/preface)里，我们给一只小木盒装了这样的开关。慢慢合上盖子，这回能看清了。
 
@@ -30,6 +30,12 @@
 [![比熊工坊串口观察台，左边逐行显示点灯计数，右边按程序画出电平变化](docs/screenshots/esp.png)](https://esp.2winter.com/)
 
 标题下方的「连接开发板」可以[直接打开真机日志](https://esp.2winter.com/#11-usb)。想知道程序存在哪里？到[芯片与分区](https://esp.2winter.com/device)点一下 `app0` 和 `app1`，试着解释为什么同一块板子能放两份程序。看示例、导入分区表都不用接板子。
+
+## 烧录到一半，线松了怎么办？
+
+试试[固件练习](https://esp.2winter.com/firmware)。点「模拟烧录」，看看四段里哪一段没写全，再恢复备份。模拟板用的是随书程序实际编译出的文件，不用接开发板。想试自己的程序，可以下载源码，在 Arduino IDE 里打开。
+
+[![四段固件和模拟断线练习](docs/screenshots/firmware.png)](https://esp.2winter.com/firmware)
 
 ## 灯亮着，表上怎么还有个负号？
 
@@ -176,4 +182,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.12.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.13.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

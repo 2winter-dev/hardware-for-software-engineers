@@ -25,9 +25,10 @@
 <p>一块板子能放两份程序吗？选一块色带，看看里面存了什么。</p>
 <div class="launch">
 <button id="read" class="action"><i data-i="usb"></i>读取开发板</button>
-<button id="importFile">打开分区表文件</button>
+<button id="importFile">打开分区表或备份</button>
 <input id="file" type="file" accept=".bin" hidden>
 <button id="sample">看示例</button>
+<a href="firmware.html" class="return next">固件练习 →</a>
 </div>
 <section id="prepare" hidden>
 <h2>读取前先检查接线</h2>
@@ -59,13 +60,25 @@
 <span id="type"></span><h2 id="label"></h2><p id="purpose"></p><p id="range"></p>
 </aside>
 </div>
+<section id="checks" hidden>
+<h2>这份备份和原来一样吗？</h2>
+<p>先记下这份文件的 SHA-256。以后再打开文件，对照当时保存的值。只有分区表通过校验，还不能保证里面每个字节都正确。</p>
+<code id="sha"></code>
+<div class="launch"><button id="receipt">保存核对记录</button><button id="compare">与另一份备份对比</button><button id="forget">清除备份</button></div>
+<input type="file" accept=".bin" id="second" hidden>
+<label for="expectedHash">也可以粘贴当初记录的 SHA-256</label>
+<input id="expectedHash" autocomplete="off" spellcheck="false" placeholder="64 位十六进制字符" maxlength="128">
+<p id="hashResult" role="status"></p>
+<p id="diff" role="status"></p>
+</section>
 <div id="downloads" hidden>
 <button id="tableFile">下载分区表</button>
 <button id="imageFile" class="action" hidden>保存完整备份</button>
 </div>
 </section>
+<details><summary>如何检查备份？</summary><p>在本页保存完整备份后，再点「保存核对记录」。重新打开刚保存的备份，把记录里的 SHA-256 粘进输入框。想比较两次备份，点「与另一份备份对比」。对比按第一份文件的分区划分，每个扇区 4096 字节。即使只改了一个字节，也会记为一个变化的扇区。</p><p>文件只在本页处理。核对记录不包含闪存内容。切换到示例就能清除当前备份。摘要一致不能证明固件能在某块板上启动。</p></details>
 <details><summary>自己的分区表文件在哪里？</summary>
-<p>在 Arduino IDE 中导出已编译的二进制文件，找文件名以 .partitions.bin 结尾的那一份。支持 3072 或 4096 字节的标准 ESP-IDF 分区表，按经典 ESP32 的默认布局检查。请勿选应用程序镜像或完整备份。</p>
+<p>在 Arduino IDE 中导出已编译的二进制文件，找文件名以 .partitions.bin 结尾的那一份。支持 3072 或 4096 字节的标准 ESP-IDF 分区表，按经典 ESP32 的默认布局检查。整片备份请选本工具保存的 .full-backup.bin。支持 1、2、4、8 或 16 MiB 的原始文件。相同格式的合并镜像也可能通过结构检查，文件的来源要自己核对。</p>
 <p>色带宽度按分区大小绘制。底色包括表外区域和空隙，不代表可用空间。很小的分区也能从列表点开。导入文件时无法确定芯片容量，图中只画到最后一个分区的末尾。</p></details>
 <details><summary>读取失败后怎么办？</summary><p>如果列表里没有设备，请换一条能传数据的 USB 线，确认没有其他软件占用串口。读取失败后，等串口释放，再按一下 EN 让原程序重新启动。当前不支持自定义表地址、受保护设备和其他芯片系列。</p></details>
 </main>
