@@ -26,6 +26,7 @@ class Page(HTMLParser):
         self.ids = set()
         self.scenes = []
         self.studios = {}
+        self.inline_scripts = 0
         self.pairs = self.applications = 0
         self.links = []
         self.feed(file.read_text(encoding="utf-8"))
@@ -42,6 +43,8 @@ class Page(HTMLParser):
             self.applications += 1
         if "scene-card" in classes:
             self.scenes.append(attrs["data-scene"])
+        if tag == "script" and "src" not in attrs and "type" not in attrs:
+            self.inline_scripts += 1
         if "data-studio" in attrs:
             self.studios[attrs["id"]] = attrs["data-studio"]
         if "id" in attrs:
@@ -169,6 +172,11 @@ def check_pages(directory, stats, online=False):
     for name, page in pages.items():
         if page.pairs != page.applications:
             raise ValueError(f"{name}: missing application photo in comparison")
+        if not online and (page.studios or "pin-servo" in page.ids or "pin-tof" in page.ids):
+            # A second, independent section at #lab must retain its own script.
+            minimum = 3 if "lab" in page.ids else 2
+            if page.inline_scripts < minimum:
+                raise ValueError(f"{name}: labs must load as separate scripts offline")
         check_contributions(name, page)
         for href in page.links:
             link = urlsplit(href)

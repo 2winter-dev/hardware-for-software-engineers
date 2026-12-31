@@ -904,7 +904,9 @@ def build(web_dir=None):
             needed.append('duck.js')
         elif 'class="extra-lab"' in body:
             needed.append('experiments.js')
-        inline_js = '<script>' + "\n".join(scripts[name] for name in needed) + '</script>'
+        # Keep each lab in its own script, just as on the website. Concatenating
+        # adjacent IIFEs can make the second one call the result of the first.
+        inline_js = "\n".join(f"<script>{scripts[name]}</script>" for name in needed)
         style = inline_style + ('<style>' + workshop_css + '</style>' if kind == 'lab' else '')
         if kind == 'practice':
             style += '<style>' + practice_css + '</style>'
