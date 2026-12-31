@@ -78,6 +78,7 @@
 <div class="tools"><button id="copy"><i data-i="copy"></i>复制</button><button id="save"><i data-i="save"></i>下载</button><button id="clear"><i data-i="trash"></i>清空</button><span id="feedback" role="status"></span></div>
 </div>
 <p id="hint"></p>
+<button id="jumpTrace" hidden>选段排查与 Agent 复查 ↓</button>
 </section>
 <section class="inspector">
 <h2 id="question"></h2><p id="intro"></p>
@@ -90,11 +91,34 @@
 <div id="detail" hidden><button id="reset">返回整段</button><h3 id="row"></h3><p id="meaning"></p></div>
 </section>
 </div>
+<section class="trace" id="trace" aria-labelledby="traceTitle">
+<div class="traceTop"><h2 id="traceTitle">选段排查</h2>
+<span id="tracking"></span><button id="follow" hidden>回到当前记录</button>
+<a class="how" href="https://bichonworks.2winter.com/ch18#ch18-3" target="_blank" rel="noopener">第 18 章 ↗</a></div>
+<p class="traceIntro">拖过曲线选几行，或点「定位异常」。想请编程助手复查，可以先预览要给它的记录。</p>
+<div class="readouts"><b id="quantity"></b><span id="statistics"></span></div>
+<svg id="tracePlot" aria-label="最近一百行的曲线，横轴为原始行号。也可以用下方行号输入框选段。" role="img"></svg>
+<div id="tracePoint"></div>
+<div class="traceActions">
+<div class="extent"><label>第 <input id="firstLine" type="number" step="1" inputmode="numeric" aria-label="起始行"></label>
+<label>至 <input id="lastLine" type="number" step="1" inputmode="numeric" aria-label="结束行"> 行</label></div>
+<button id="allLines">全选</button><button id="locate">定位异常</button>
+<button id="agent" class="action">预览给 Agent 的记录</button>
+</div>
+<div id="traceNote" role="status"></div>
+<section id="review" hidden>
+<div class="traceTop"><h3>交给编程助手之前</h3><button id="closeReview">收起</button></div>
+<p id="redacted"></p>
+<pre id="packet" tabindex="0"></pre>
+<div class="traceActions"><button id="copyTask" class="action">复制提问</button><button id="downloadTask">下载复查包</button><span id="sent" role="status"></span></div>
+<p>复制后，自己粘贴到编程助手里。也可以解压复查包，在文件夹内运行 <code>python3 -I recheck.py</code>。提示 REVIEW 时，先看列出的行号和原因。页面不会替你发送消息。</p>
+</section>
+</section>
 <section class="challenge"><div><b>想一想</b><h2 id="prompt"></h2></div><div id="answers"></div><p id="explain" role="status" hidden></p></section>
 <details><summary>第一次用，怎样读这些记录？</summary>
 <p>选一个示例，先看看整段记录。点「回放」让消息逐条出现，或点「单步」一次读一行。点日志里的任意一行，可以看看这行从哪里来。换个示例，再看看哪一处变了。回放速度只用来演示，心跳间隔按板上时间计算。</p>
 <p>有自己的记录？选对应章节，把 IDE 中不带电脑时间戳的输出粘进来。也可以在支持 Web Serial 的桌面 Chrome 或 Edge 中连接实验板。接收时先停止，才能换章节。网页只保留最近 100 行，冻结时请在停止前下载当前画面，停止后会显示最新记录。筛选只影响显示和复制，下载会保留当前窗口里的全部记录。换章节或来源前记得先下载。</p>
-<p>第 18 章按 hb-v1 检查。若有启动杂讯，先保存完整记录，再单独粘贴需要检查的心跳。正式验收还要用手册里的 bench.py 核对原始文件。</p></details>
+<p>「选段排查」按原始行号排列，最多保留 100 行。选段固定的是当前画面，后台仍可接收。上方的关键词筛选不影响这里。第 18 章按 hb-v1 检查。若有启动杂讯，先保存完整记录，再单独粘贴需要检查的心跳。正式验收还要用手册里的 bench.py 核对原始文件。</p></details>
 </main>
 <footer class="wrap">比熊工坊 · ESP32 实验室 <span>串口文本处理改编自 <a href="https://github.com/thelastoutpostworkshop/ESPConnect/tree/v1.1.26">ESPConnect</a> · <a href="ESPConnect.txt">MIT</a>　<a href="https://github.com/2winter-dev/hardware-for-software-engineers/blob/main/esp/README.md">源码与署名</a></span></footer>
 </body></html>

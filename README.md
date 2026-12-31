@@ -29,6 +29,10 @@
 
 [![比熊工坊串口观察台，左边逐行显示点灯计数，右边按程序画出电平变化](docs/screenshots/esp.png)](https://esp.2winter.com/)
 
+连续三次心跳，前两次隔了 440 毫秒，后两次隔了 560 毫秒，平均正好半秒。你会让它通过吗？打开[选段排查](https://esp.2winter.com/?review=1#18-2)，点「定位异常」，看看是哪两次偏离了预期。你可以把选中的几行交给编程助手，也可以下载复查包，用 Python 自己核对。
+
+[![从心跳曲线的两个橙点定位超出允许范围的间隔](docs/screenshots/esp-trace.png)](https://esp.2winter.com/?review=1#18-2)
+
 标题下方的「连接开发板」可以[直接打开真机日志](https://esp.2winter.com/#11-usb)。想知道程序存在哪里？到[芯片与分区](https://esp.2winter.com/device)点一下 `app0` 和 `app1`，试着解释为什么同一块板子能放两份程序。看示例、导入分区表都不用接板子。
 
 ## 烧录到一半，线松了怎么办？
@@ -182,4 +186,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[照片清单](assets/photos/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.13.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.14.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

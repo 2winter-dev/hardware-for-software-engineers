@@ -28,7 +28,9 @@ jobs:
           python3 -B -m unittest discover -s projects/conference-badge
           python3 -B -m unittest discover -s projects/microduck
           python3 -B projects/conference-badge/check_badge.py
+          python3 -B esp/sync_checker.py --check
           node esp/test.mjs
+          python3 -B esp/check_capture.py
           for file in esp/public/*.mjs; do node --check "$file"; done
           node tests/notes.cjs
           node tests/badge_export.cjs

@@ -2,6 +2,14 @@
 
 [第 18 章](https://bichonworks.2winter.com/ch18)的配套练习。先把整个目录复制到自己的工作区，保持开发板断开。入门只需 Python 3.9 或更新版本，不用安装 Python 依赖。所有命令从本目录运行，Windows 可用 `py -3` 替换 `python3`。
 
+## 检查观察台导出的选段
+
+在[心跳示例](https://esp.2winter.com/?review=1#18-2)选第 1～3 行，点「预览给 Agent 的记录」和「下载复查包」。解压后进入新文件夹，运行 `python3 -I recheck.py`。也可以留在本项目目录，用 `python3 -I recheck.py /path/to/capture.json` 指定解压出的数据文件。
+
+- `TASK.md` 是可以交给助手的提问。`capture.json` 只存选段的行号起点、来源、章节和整理过的记录。`hidden` 表示原文已遮去。
+- `issues` 里的 2 和 3 是原行号。间隔分别为 440 和 560 ms。`incomplete` 表示样本不足，三帧还做不了十帧的验收。
+- 退出码 0 表示选段未触发规则，1 表示有异常或样本不够，2 表示文件或参数有误。正式检查心跳原文时继续用下面的 `bench.py check`。
+
 ## 不插板也能做的事
 
 ```bash

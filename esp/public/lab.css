@@ -1236,3 +1236,162 @@ input[type='checkbox'] {
 #partsPlan {
   scroll-margin-top: 15px;
 }
+
+.trace {
+  background: var(--panel);
+  padding: clamp(16px, 3vw, 32px);
+  margin: 18px 0;
+  border-radius: 14px;
+  scroll-margin-top: 18px;
+}
+.traceTop,
+.traceActions,
+.readouts,
+.extent,
+.extent label {
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+}
+.traceTop,
+.traceActions,
+.readouts,
+#jumpTrace {
+  font-size: 15px;
+  color: var(--teal);
+}
+.traceTop h2,
+.traceTop h3 {
+  color: var(--ink);
+}
+.traceTop .how,
+#closeReview,
+#agent {
+  margin-left: auto;
+}
+.trace button,
+#jumpTrace {
+  min-height: 38px;
+}
+#tracking,
+.traceIntro,
+#tracePoint,
+#statistics,
+#review p {
+  font-size: 14px;
+  color: var(--sub);
+}
+.traceIntro,
+#review p {
+  margin-top: 8px;
+}
+.readouts,
+.traceActions {
+  margin-top: 18px;
+}
+#trace svg#tracePlot {
+  width: 100%;
+  height: 158px;
+  stroke: none;
+  fill: var(--sub);
+  touch-action: pan-y;
+  cursor: crosshair;
+  display: block;
+  user-select: none;
+  font: 11px var(--mono);
+  margin: 10px 0;
+}
+#tracePlot .tolerance {
+  fill: var(--soft);
+}
+#tracePlot .selection {
+  fill: var(--teal);
+  opacity: 0.1;
+}
+#tracePlot .guide {
+  stroke: var(--muted);
+  opacity: 0.32;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+#tracePlot .curve,
+#tracePlot .cursor {
+  stroke: var(--teal);
+  fill: none;
+}
+#tracePlot .sample {
+  fill: var(--teal);
+}
+#tracePlot .anomaly {
+  fill: var(--gold);
+}
+#tracePlot .cross {
+  stroke: var(--gold);
+  stroke-width: 2.5;
+}
+.extent,
+.extent label {
+  gap: 7px;
+  color: var(--sub);
+}
+.extent input {
+  background: var(--chip);
+  color: var(--ink);
+  border: none;
+  width: 6.2em;
+  border-radius: 7px;
+  padding: 9px 6px;
+  font: 14px var(--mono);
+}
+.extent input:focus-visible,
+#packet:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#traceNote,
+#review {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+#traceNote {
+  color: var(--gold);
+  background: var(--warm);
+}
+#review {
+  background: var(--soft);
+}
+#packet {
+  background: #142532;
+  color: #f4f2e9;
+  max-height: 260px;
+  padding: 16px;
+  border-radius: 8px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.7 var(--mono);
+}
+@media (max-width: 700px) {
+  .traceTop .how,
+  #agent {
+    margin-left: 0;
+  }
+  .traceTop,
+  .traceActions,
+  .readouts {
+    gap: 6px 14px;
+  }
+  .extent {
+    flex-basis: 100%;
+  }
+  .extent input {
+    width: 5.3em;
+  }
+  #review,
+  #traceNote {
+    padding: 12px;
+  }
+}

@@ -97,7 +97,9 @@ def check_pages(directory, stats, online=False):
     for name, fragment in (("index", ""), ("ch11", "#11-1"), ("ch13", "#13-3"), ("ch18", "#18-2")):
         if "https://esp.2winter.com/" + fragment not in pages[name + ".html"].links:
             raise ValueError(f"{name}: missing ESP32 observation desk link")
-    for n in (11, 13, 18):
+    for n, example in ((11, 2), (13, 3), (18, 2)):
+        if f"https://esp.2winter.com/?review=1#{n}-{example}" not in pages[f"ch{n}.html"].links:
+            raise ValueError(f"ch{n}: missing trace exercise")
         if f"https://esp.2winter.com/firmware#{n}" not in pages[f"ch{n}.html"].links:
             raise ValueError(f"ch{n}: missing firmware exercise")
     cases = pages["practice.html"]
@@ -257,7 +259,7 @@ def release():
                 "microduck": ("README.md", "check.py", "test_duck.py", "joints.json"),
                 "pet-tracker": ("README.md", "tracker.py", "remote_demo.py", "route.jsonl",
                                 "PetReplay/PetReplay.ino", "test_tracker.py", "test_remote_demo.py"),
-                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "test_bench.py"),
+                "agent-lab": ("README.md", "bench.py", "Heartbeat/Heartbeat.ino", "test_bench.py", "recheck.py", "test_recheck.py"),
                 "conference-badge": ("README.md", "code.py", "check_badge.py", "test_badge.py",
                                      "name.bmp", "project.bmp"),
             }.items():

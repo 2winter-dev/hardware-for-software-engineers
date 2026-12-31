@@ -46,7 +46,7 @@ export const lessons = [
     ],
   },
 ]
-export function inspect(id, rows) {
+export function inspect(id, rows, offset = 0) {
   const clean = rows.map((r) => r.trim()).filter(Boolean)
   const result = (value, heading, tip, warn = false) => ({ value, heading, tip, warn })
   if (!clean.length)
@@ -140,15 +140,17 @@ export function inspect(id, rows) {
   let prev,
     fail = [],
     count = 0
-  for (const [i, line] of clean.entries()) {
+  for (const [i, raw] of rows.entries()) {
+    const line = raw.trim()
+    if (!line) continue
     const m = /^HB (\S+) ([0-9]{1,10}) ([0-9]{1,10})$/.exec(line)
     if (!m || +m[2] >= 2 ** 32 || +m[3] >= 2 ** 32) {
-      fail.push('第 ' + (i + 1) + ' 行格式或范围不符')
+      fail.push('第 ' + (offset + i + 1) + ' 行格式或范围不符')
       continue
     }
     const n = +m[2],
       ms = +m[3]
-    if (m[1] !== 'hb-v1') fail.push('第 ' + (i + 1) + ' 行版本不符')
+    if (m[1] !== 'hb-v1') fail.push('第 ' + (offset + i + 1) + ' 行版本不符')
     if (prev) {
       if ((n - prev.n) >>> 0 !== 1) fail.push('序号 ' + prev.n + ' → ' + n + ' 不连续')
       const dt = (ms - prev.ms) >>> 0

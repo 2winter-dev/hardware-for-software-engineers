@@ -1,3 +1,4 @@
+import { updateTrace, resetTrace } from './scope.mjs'
 import { lessons, inspect } from './lessons.mjs'
 import { plain, Receiver } from './serial.mjs'
 import { questions, explain } from './study.mjs'
@@ -58,7 +59,8 @@ function render() {
   const items = lines(),
     out = $('output'),
     nodes = []
-  const analysis = inspect(lesson.id, items)
+  updateTrace(lesson.id, mode, items, startIndex(), !!timer || !!(receiver.reader && !frozen))
+  const analysis = inspect(lesson.id, items, startIndex())
   $('heading').textContent = analysis.heading
   $('tip').textContent = analysis.tip
   $('result').classList.toggle('warn', analysis.warn)
@@ -136,7 +138,7 @@ function render() {
       ? '画面已冻结，后台继续接收。点「继续显示」查看最新记录。'
       : $('filter').value
         ? '筛选只影响显示和复制。图表、判断和下载仍包含全部保留行。'
-        : '点一行看解释。图表最多显示最近 10 行，判断使用全部保留行。')
+        : '点一行看解释。小图显示最近 10 行。下方可选段排查。')
   $('play').innerHTML = timer ? icon('pause') + '暂停' : icon('play') + (paused ? '继续' : '回放')
   $('step').disabled = !!timer
 }
@@ -159,6 +161,7 @@ function quiz() {
 }
 function choose(id, v = 0, m = 'demo') {
   if (receiver.busy) return
+  resetTrace()
   clearInterval(timer)
   timer = null
   paused = false
@@ -238,6 +241,7 @@ function pauseDemo() {
 }
 function advance() {
   if (cursor === sample().length) cursor = 0
+  if (!cursor) resetTrace()
   rows = sample().slice(0, ++cursor)
   selected = -1
   if (cursor === sample().length) pauseDemo()
@@ -255,6 +259,7 @@ $('play').onclick = () => {
   advance()
 }
 $('clear').onclick = () => {
+  resetTrace()
   rows = []
   cursor = offset = 0
   selected = -1
@@ -263,6 +268,7 @@ $('clear').onclick = () => {
   pauseDemo()
 }
 $('parse').onclick = () => {
+  resetTrace()
   const text = $('text').value
   const all = text.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n')
   if (!text.trim() || text.length > 65536 || all.length > 100 || all.some((s) => s.length > 1024)) {
@@ -278,6 +284,7 @@ $('parse').onclick = () => {
   render()
 }
 $('text').oninput = () => {
+  resetTrace()
   if (rows.length) {
     rows = []
     selected = -1
@@ -341,6 +348,7 @@ $('port').onclick = async () => {
     await receiver.open(
       navigator.serial,
       (info) => {
+        resetTrace()
         connect.disabled = false
         indicator('接收中', true)
         $('connected').hidden = false
@@ -406,3 +414,5 @@ window.addEventListener('pagehide', () => {
   if (timer) pauseDemo()
 })
 load()
+if (new URLSearchParams(location.search).get('review') === '1' && mode === 'demo')
+  requestAnimationFrame(() => $('jumpTrace').click())

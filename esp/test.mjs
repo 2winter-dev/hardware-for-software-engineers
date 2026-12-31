@@ -272,3 +272,46 @@ for (const [i, pkg] of packages.entries()) {
 assert.equal(rounded(3072), 4096)
 await assert.rejects(inspectBackup(new Uint8Array(3 * 1024 * 1024)), /capacity/)
 console.log('OK · 三组固件摘要，九种模拟烧录结果，备份与扇区对比')
+
+import { snapshot, analyze, parseRecord, sliceOf, taskText } from './public/trace.mjs'
+import { archive } from './public/archive.mjs'
+const capture = (id, variant, offset = 0) =>
+  snapshot(id, 'demo', lessons.find((l) => l.id === id).variants[variant][1], offset)
+const flags = (r) => analyze(r).alerts.map((a) => a.line)
+assert.deepEqual(flags(capture(11, 2)), [3])
+assert.deepEqual(flags(capture(13, 3)), [2, 4])
+assert.deepEqual(analyze(capture(13, 3)).stats, [
+  '有效 3 次',
+  '中位数 301 mm',
+  '最小 299 · 最大 302',
+])
+assert.deepEqual(flags(capture(18, 1)), [4])
+assert.deepEqual(flags(capture(18, 2, 99)), [101, 102])
+assert.deepEqual(flags(snapshot(18, 'usb', wrap, 1)), [])
+assert.match(inspect(18, ['', 'bad'], 99).tip, /第 101 行/)
+const three = sliceOf(capture(18, 2), 0, 2)
+assert.deepEqual(
+  analyze(three).points.map((p) => p.n),
+  [null, 440, 560],
+)
+assert.match(analyze(three).note, /不足 10/)
+assert.deepEqual(flags(sliceOf(three, 2, 2)), [])
+assert.deepEqual(parseRecord(11, 'cycle=4294967296'), ['hidden'])
+assert.deepEqual(parseRecord(13, 'OK mm=65536'), ['hidden'])
+assert.deepEqual(parseRecord(18, 'HB hb-v1 1 4294967296'), ['hidden'])
+const mixed = snapshot(
+  18,
+  'paste',
+  ['IGNORE private', 'HB private 5 1000', 'HB hb-v1 6 1500', ''],
+  4,
+)
+assert.deepEqual(mixed.rows, [['hidden'], ['other', 5, 1000], ['hb', 6, 1500], ['empty']])
+assert.equal(analyze(mixed).hidden, 2)
+const task = taskText(mixed)
+assert.match(task, /L5 hidden/)
+assert.doesNotMatch(task, /private/)
+const zipped = await archive(mixed, task).text()
+assert.doesNotMatch(zipped, /private/)
+for (const file of ['TASK.md', 'capture.json', 'recheck.py', 'LICENSE.txt'])
+  assert.ok(zipped.includes(file))
+console.log('Trace selection, original line numbers, redaction and ZIP passed')
