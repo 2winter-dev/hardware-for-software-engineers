@@ -1,5 +1,6 @@
 """Build, validate local navigation and package the reader with Arduino sketches."""
 import json
+import base64
 import re
 from xml.etree import ElementTree as ET
 from html.parser import HTMLParser
@@ -9,7 +10,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import build
-from template import learning, scenes, site
+from template import kits, learning, scenes, site
 
 
 class Page(HTMLParser):
@@ -112,6 +113,11 @@ def check_pages(directory, stats, online=False):
     for key in ("supply", "scope", "logic", "rework"):
         if pages["instruments.html"].studios.get(key) != key:
             raise ValueError(f"Missing instrument: {key}")
+    for kit in kits.FILES:
+        slug = kits.page_for(kit)
+        payload = base64.b64encode(kits.archive(kit)).decode()
+        if 'data:application/zip;base64,' + payload not in pages[slug + '.html'].links:
+            raise ValueError(f'{slug}: missing or stale {kit} project ZIP')
     if pages["projects.html"].studios.get("drawer-lamp") != "drawer":
         raise ValueError("Missing drawer light")
     if not {"route-screen", "route-board", "route-parts"} <= pages["index.html"].ids:
@@ -150,13 +156,15 @@ def check_pages(directory, stats, online=False):
     if target + "?demo=guide" not in pages["index.html"].links:
         raise ValueError("Missing guided wiring exercise")
     for name, script, anchors in [
+        ("ch25.html", "board", {"board-test", "bw-out", "bw-steps"}),
+        ("clock.html", "clock", {"clock-lab", "clock-pins", "cw-quiz", "cw-panel", "get-clock"}),
         ("preface.html", "lid", {"lid-demo", "lid-handle", "lid-pin", "lid-position", "lid-state"}),
         ("practice.html", "practice", {"case-list", "case-review"}),
         ("lab.html", "workshop", {"dc-lab"}),
         ("ch20.html", "duck", {"duck-lab", "duck-log", *(f"ch20-{n}" for n in range(2, 13))}),
     ]:
         page = pages[name]
-        source = build.TEMPLATE / f"{script}.js" if script in ("lid", "practice") else build.ROOT / f"assets/{script}.min.js"
+        source = build.TEMPLATE / f"{script}.js" if script in ("lid", "practice", "clock", "board") else build.ROOT / f"assets/{script}.min.js"
         bundle = source.read_bytes()
         if not anchors <= page.ids:
             raise ValueError(f"{name}: missing {script} controls or section anchors")
@@ -287,7 +295,7 @@ def release():
     note += "\n第 17–20 章配套项目在 projects/ 下的 pet-tracker、agent-lab、conference-badge 和 microduck。运行方法见各自的 README.md。\n"
     note += "第 19 章可离线制作中文会牌。实机用标准版 PyBadge 和 CircuitPython，首次安装固件需另行下载。未在开发板上验证。\n"
     note += "第 15 章有意留错一行的日志和检查程序在 examples/pointer-check/。第 20 章可离线练关节编号和断线排查。未在机器人上验证，不含社区系统镜像。三张社区照片按 CC BY-NC-SA 4.0 许可，仅限非商业使用。\n"
-    note += "从 projects.html 选一件作品。第 21～26 章的配套材料在 projects/studio/。打开 instruments.html、museum.html 和 teardowns.html 可使用独立实验。ESP 观察台和外部参考资料需要联网。\n"
+    note += "从 projects.html 选一件作品。打开 clock.html 做桌面时钟和实拍认线练习。第 21～26 章的配套材料在 projects/studio/。打开 instruments.html、museum.html 和 teardowns.html 可使用独立实验。ESP 观察台和外部参考资料需要联网。\n"
     note += "实拍照片各自的作者与许可见图注、photo-credits.json 和 atlas-credits.json。\n"
     note += "\n正文和原作插图按 CC BY-SA 4.0 共享。示例代码许可见 examples/LICENSE.txt。\n"
     note += "阅读器及构建工具的 MIT 许可见 LICENSE.txt。字体许可见 OFL.txt。Three.js 的 MIT 许可内嵌在含三维模型的章节。\n"
@@ -311,9 +319,8 @@ def release():
                 for name in files:
                     file = Path("projects") / project / name
                     z.write(build.ROOT / file, f"{folder}/{file}")
-            for file in sorted((build.ROOT / 'projects/studio').rglob('*')):
-                if file.is_file() and file.name != "RoomSecrets.h" and file.suffix in {'.md','.ino','.py','.txt','.csv','.html','.js','.kicad_pcb','.kicad_sch','.kicad_pro','.json','.svg','.cpp','.h','.mjs'} and not set(file.parts) & {'output', 'node_modules'}:
-                    z.write(file, f"{folder}/{file.relative_to(build.ROOT)}")
+            for file in kits.project_files():
+                z.write(file, f"{folder}/{file.relative_to(build.ROOT)}")
             pointer = (build.ROOT / "content/15-system.md").read_text(encoding="utf-8")
             samples = re.findall(r'^```(?:text|python) title="(trial\.txt|check_pointer\.py)"\n(.*?)^```', pointer, re.M | re.S)
             if len(samples) != 2 or len(dict(samples)) != 2:

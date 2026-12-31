@@ -87,6 +87,54 @@ PARTS = {
         '先查额定电压和堵转电流。断电、拆下接线后，可测两端绕组电阻。表笔和电刷也有电阻，不能只凭这一次读数选驱动器。',
         '启动困难可能是负载卡住、电源限流，也可能是电刷接触不良。先断电检查，不要捏住转轴试电流。',
         '给转动部件留出空间，先在模型里看启动瞬间电流。换向前先停转。'),
+    'potentiometer': (
+        '旋转电位器', '三只脚里，哪一只是滑片？', 'pots', None, '4#ch4-2',
+        'M3 14H24V6H65V22H24V14M65 14H88M45 39V24M39 30L45 24L51 30',
+        '拧动轴，里面的金属滑片 B 就沿着弧形电阻轨道移动。两端 A、C 之间仍是整条轨道，B 到两端的路却一边变长、一边变短。',
+        '看 [Bourns PTV09 的选型表](https://www.bourns.com/docs/Product-Datasheets/ptv09.pdf)。103 表示 10 kΩ，还要选阻值随角度线性变化的版本。音量旋钮常用的对数型也能标 10 kΩ，转到一半时，两段阻值却可能相差很大。旋转编码器输出的是脉冲，不能直接替代。',
+        '把电位器单独放在桌上，不接电。用电阻档依次量三对脚，每次都转动旋钮。读数几乎不动的那对就是轨道两端。给剩下的脚贴上 B 标签，再验证 AB 加 BC 是否接近 AC。',
+        '只有轻轻按住轴，滑片读数才不乱跳？先夹稳表笔，慢慢转回同一个位置试三次。总在同一处开路，可能是轨道磨损。',
+        '去第 8 章试滑片分压。先让 B 靠近接地的 C，再转向 A。测量时要分清断电量电阻和上电量电压。'),
+    'ldr': (
+        '光敏电阻', '用手遮住正面，阻值往哪边走？', 'photo', None, '21#ch21-1',
+        'M3 24H24V17H65V31H24V24M65 24H88M24 1L37 13H30M37 13V6M42 1L55 13H48M55 13V6',
+        '光照在感光材料上，能参与导电的载流子增多，电阻就变小。正面有来回折返的纹路。符号上两支朝里的箭头表示光照进来，和 LED 上向外的箭头刚好相反。',
+        '对照 [Adafruit 的光敏电阻实拍和测量说明](https://learn.adafruit.com/photocells/overview)。这里用两脚裸件，不分方向。带小旋钮、标着 DO 的板子上还装了比较器，DO 只能告诉你有没有越过门槛，不能当成电阻接到分压器里。',
+        '把元件从电路上取下，夹好电阻档表笔。先测桌灯下的阻值，再用不透光的小盒罩住它，等读数稳定。揭开盒子，第三次测量。第一次与第三次应当比较接近。',
+        '遮光后显示 OL，先看是不是超出了所选量程。移到明处再测。两只同批零件在同一盏灯下也可能差不少，不宜把读数直接换算成照度。',
+        '去第 21 章，把光敏电阻放在分压器下半段。让它的阻值从小变大，记下小灯开始亮时 S 和 T 两处的电压。'),
+    'electrolytic': (
+        '铝电解电容', '圆筒侧面的浅色条带标哪一极？', 'cap', None, '2#ch2-4',
+        'M3 20H39M39 5V35M51 5Q43 20 51 35M48 20H88M24 3V13M19 8H29',
+        '把两片铝箔和浸有电解液的隔纸卷起来，装进铝壳。阳极箔上很薄的氧化膜是绝缘层。常见有极性铝电解电容的套管上，带减号的条纹标负极。转动模型，沿着条纹找到那只脚。',
+        '假设外壳写着 100 µF、16 V。前者是标称容量，后者是额定电压，别把它当成需要接入的电压。还要核对温度、允许纹波电流和脚距。贴片钽电容的条纹常标正极。可参阅[日本贵弥功的极性说明](https://www.chemi-con.co.jp/en/faq/detail.php?id=alEcapPolarity)。',
+        '只拿低压练习用的小电容。先断电，按器件说明放电，用直流电压档确认没有残压，再单独取下，按表的说明用电容档测量。别靠短接引脚放电，也别拿拆机电源的大电容练习。',
+        '发现鼓包、渗漏或异常发热就停用。电容档测得接近标称值，也不能证明漏电流和等效串联电阻合格。方向不明时先查手册，不通电试错。',
+        '实验台使用无极性电容，只借它观察充放电。把 1 kΩ 串联电阻保留下来，比较 100 µF 和 1000 µF。谁先充到电源电压的六成左右？模型不检验铝电解电容的反接。'),
+    'microswitch': (
+        '微动开关', '抽屉推到底，灯该断开哪一对脚？', 'limit', None, '4#ch4-5',
+        'M3 20H24M24 20L61 8H88M61 32H88M58 32a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M58 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+        '压杆带动簧片。越过动作点，公共端 COM 就从常闭端 NC 快速切换到常开端 NO。把手松开，簧片再弹回来。图里画的是松开状态，COM 和上方的触点接通。',
+        '看[欧姆龙 D2F 的外形图和端子图](https://omronfs.omron.com/en_US/ecb/products/pdf/en-d2f.pdf)。有的靠柱塞，有的用压杆。为抽屉灯选三端转换型，还要核对最小适用负载，能切换大电流的触点未必适合几毫安的小灯。',
+        '拔掉所有线。通断档的一支表笔夹在 COM 上，另一支先碰 NC。松开应通，压下应断。改碰 NO，再做一遍。如果没有标记，先查具体型号的端子图。',
+        '用手能让灯灭，推合抽屉却灭不了？先断电检查压杆行程。开关要在关到底之前动作，同时给它留点余量，别让抽屉撞在开关上。',
+        '去抽屉灯实验，轮流接 COM 与 NC、COM 与 NO，分别把抽屉关到头。哪一种接法在关上后仍会耗电？'),
+    'relay': (
+        '电磁继电器', '听见咔嗒一声，灯就一定亮吗？', 'relay', None, '4#ch4-5',
+        'M3 20H13V7H34V33H13V20M34 20H43M50 20H59L76 8H89M76 32H89M13 33L34 7',
+        '照片里的铜线绕成线圈。线圈通电，铁芯吸引衔铁，衔铁再带动触点。线圈和触点各有自己的引脚，所以能听见动作声，灯那边也可能根本没接电。转台省去了外壳，保留线圈、衔铁和一组转换触点。脚位请看手里那款的端子图。',
+        '看[欧姆龙 G5V-1 的线圈表](https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf)。标准 5 V 版的线圈标称 167 Ω，电流约 30 mA。标着 5 V 说的是线圈，不能用它推算触点允许接多大的负载。带驱动器的模块和裸继电器也不能照搬接线。',
+        '只做低压、断电的识别练习。按手册标出的观察方向找到线圈两端，用电阻档量。再用通断档查 COM、NC、NO。松开状态下，COM 应只通向 NC。带内置保护器件的型号另看手册。',
+        '线圈有阻值，触点却接触不良，这两件事可以同时发生。先沿触点回路检查接线。不要直接用开发板引脚给线圈供电，也不要用市电做实验。',
+        '回到第 4 章，用手指沿着图中的线圈和续流二极管绕一圈。关掉开关管后，线圈里的电流往哪里走？'),
+    'npn': (
+        'NPN 三极管', '三只脚的小黑块，怎么找基极？', 'transistor', None, '21#ch21-4',
+        'M4 20H33M33 6V34M33 14L57 3H85M33 26L57 37H85M48 27L57 37L44 36',
+        '两层 N 型材料之间夹着很薄的 P 型基区，形成两个 PN 结。符号左边接基极 B，带箭头的支路接发射极 E，另一支接集电极 C。NPN 的箭头向外。可以把它用作开关，但不能把它当成两只独立二极管来放大信号。',
+        '以 2N3904 为例。[安森美的数据手册](https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf)把 1、2、3 脚依次写作 E、B、C。先对照封装图确认观察方向。转台只示意 TO-92 外形，照片里是不同封装，不能把这一组脚号套给所有三脚器件。',
+        '找一只已知型号、没有内置电阻的普通硅 NPN 管，单独取下。确认万用表二极管档的红笔为正。红笔接 B，黑笔分别碰 E、C，通常两次都能看到正向压降。再交换表笔，通常都显示超量程。',
+        '两组读数能帮助找到基极，却不能可靠地区分 E、C，也不能证明放大能力正常。两向都接近零时，先排除引脚互碰。型号不清楚就停在查资料这一步。',
+        '去第 21 章看小灯需要更大电流时的做法，再对照第 4 章的 MOS 管。哪一种驱动要先算基极限流电阻？符号里的 G 和 B 能直接对换吗？'),
     'meter': (
         '数字万用表', '红表笔插在哪里？', 'meter', 'voltmeter', '9#ch9-2',
         'M3 20H29M61 20H88M29 20a16 16 0 1 0 32 0a16 16 0 1 0 -32 0M38 12L45 28L52 12',
@@ -98,6 +146,37 @@ PARTS = {
 }
 
 
+# These exhibits have related exercises, not equivalent parts in the 3D bench.
+GUIDES = {
+    'potentiometer': ('ch8.html#knob-demo', '试试旋钮分压'),
+    'ldr': ('ch21.html#studio-21', '调一盏感光夜灯'),
+    'electrolytic': ('lab.html?demo=rc', '对照无极性电容的充放电'),
+    'microswitch': ('projects.html#drawer-lamp', '试装抽屉灯的开关'),
+    'relay': ('ch4.html#ch4-5', '看线圈和触点的接法'),
+    'npn': ('ch21.html#ch21-4', '比较不同的驱动方法'),
+}
+FIND = {
+    'resistor': ('电阻与电容', '色环 欧姆 Ω 限流 电阻器 resistor'),
+    'potentiometer': ('电阻与电容', '旋钮 可调电阻 滑片 分压 10k PTV09 pot'),
+    'ldr': ('电阻与电容', '感光 亮度 夜灯 光敏传感器 LDR photoresistor'),
+    'capacitor': ('电阻与电容', '陶瓷 无极性 capacitor'),
+    'electrolytic': ('电阻与电容', '有极性 负极 条纹 capacitor'),
+    'led': ('半导体', 'LED 红灯 小灯 阳极 阴极'),
+    'diode': ('半导体', '整流 色环 阴极 diode'),
+    'npn': ('半导体', '晶体管 基极 2N3904 BJT TO-92'),
+    'switch': ('开关与电机', '按钮 开关 switch'),
+    'microswitch': ('开关与电机', '抽屉 感应灯 限位 行程 常开 常闭 NO NC COM D2F'),
+    'relay': ('开关与电机', '线圈 触点 relay G5V-1'),
+    'motor': ('开关与电机', '马达 motor'),
+    'wire': ('接线与测量', '杜邦线 公对公 导线 wire'),
+    'meter': ('接线与测量', '表笔 电压表 电流表 multimeter'),
+}
+
+
+def destination(slug, tool, title):
+    return GUIDES[slug] if tool is None else ('lab.html?part='+tool, f'把{title}放进实验室')
+
+
 def exhibits():
     pages = []
     for slug, entry in PARTS.items():
@@ -107,6 +186,7 @@ def exhibits():
                 'updated':'2026-12-31', 'change':'加入实拍、转台、测量方法和故障排查。',
                 'seo_title':title+'实物辨认、模型和测量方法', 'description':prompt + inside + '对照照片练习选型、测量和排查故障。'}
         num, link = chapter.split('#')
+        target, label = destination(slug, tool, title)
         body = f"""[← 元件博物馆](museum.html) · [回第 {num} 章](ch{num}.html#{link})
 
 <div id="atlas-table"></div>
@@ -125,11 +205,11 @@ def exhibits():
 
 **遇到意外的读数**　{fault}
 
-## 到实验室试试
+## 接下来做什么
 
 {task}
 
-[把{title}放进实验室](lab.html?part={tool}) · [看看其他元件](museum.html)
+[{label}]({target}) · [看看其他元件](museum.html)
 """
         pages.append(dict(meta=meta, anchor=anchor, file='82-museum.md', body=body))
     return pages
@@ -137,14 +217,24 @@ def exhibits():
 
 def index():
     items = []
-    for slug, (title, prompt, key, *rest) in PARTS.items():
+    for slug, (group, words) in FIND.items():
+        title, prompt, key = PARTS[slug][:3]
         img, by = photo(key, title, thumb=True)
-        items.append(f'<div><a href="museum-{slug}.html">{img}<strong>{title} ↗</strong><span>{prompt}</span></a><small>{by}</small></div>')
-    return '<div class="at-grid">' + ''.join(items) + '</div>'
+        items.append(f'<div data-group="{group}" data-find="{title} {words}"><a href="museum-{slug}.html">{img}<strong>{title} ↗</strong><span>{prompt}</span></a><small>{by}</small></div>')
+    groups = dict.fromkeys(group for group, _ in FIND.values())
+    buttons = ''.join(f'<button type="button" data-filter="{g}" aria-pressed="false">{g}</button>' for g in groups)
+    return f"""<section data-atlas="catalogue" aria-label="找元件">
+    <div class="at-filter" hidden><div><input type="search" aria-label="按名字、用途或型号找元件" placeholder="试试「抽屉」或 2N3904">
+    <button type="button" data-clear>重置</button></div>
+    <div><button type="button" data-filter="" aria-pressed="true">全部</button>{buttons}</div>
+    <small role="status"></small></div>
+    <div class="at-grid">{''.join(items)}</div></section>"""
 
 
 def turntable(slug):
     title, _, key, tool, _, symbol, *_ = PARTS[slug]
+    target, label = destination(slug, tool, title)
+    if tool: label = '放到实验台'
     name, caption = photos.CAPTIONS.get(key, ('有刷电机的内部结构','对照四张照片，找出带绕组的轴、金属外壳和电刷。'))
     return f"""<div class="at-table" data-atlas="turn" data-item="{slug}">
     {photo(key,name,caption)}
@@ -153,7 +243,7 @@ def turntable(slug):
       <div class="at-keys"><button data-spin="-1" aria-label="向左转">↶</button><button data-spin="0">回正</button><button data-spin="1" aria-label="向右转">↷</button></div>
       <small>拖动模型看另一面。结构示意，尺寸与照片可能不同。</small>
     </div></div>
-    <div class="at-sign"><svg viewBox="0 0 92 40" aria-hidden="true"><path d="{symbol}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>电路图里的{('电压表' if slug=='meter' else title)}<a href="lab.html?part={tool}">放到实验台 →</a></div>"""
+    <div class="at-sign"><svg viewBox="0 0 92 40" aria-hidden="true"><path d="{symbol}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>电路图里的{('电压表' if slug=='meter' else title)}<a href="{target}">{label} →</a></div>"""
 
 
 def insert(anchor, body):

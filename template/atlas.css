@@ -105,3 +105,13 @@
  .at-keys,.at-pins details,.at-flip{display:none}
  .at-stage,.at-grid>div,.at-pins,.at-stack .photo{break-inside:avoid}
 }
+.at-filter{font:15px/1.5 var(--sans);color:var(--ink-soft);margin-top:1.2em}
+.at-filter>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:9px}
+.at-filter input{background:var(--soft);border:0;border-radius:6px;font:inherit;color:var(--ink);padding:10px;flex:1;min-width:0}
+.at-filter button{color:var(--accent);padding:7px 9px;border-radius:6px;font-size:14px}
+.at-filter [aria-pressed=true]{color:var(--panel);background:var(--accent)}
+.at-filter button:hover,.at-filter button:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.at-filter input:focus-visible{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.at-filter small{color:var(--muted);font-size:13px}
+.at-grid [hidden],.at-filter[hidden]{display:none!important}
+@media print{.at-filter{display:none}.at-grid [hidden]{display:block!important}}

@@ -44,6 +44,15 @@
     "url": "https://creativecommons.org/licenses/by-sa/3.0/",
     "width": 975
   },
+  "bank": {
+    "artist": "WrS.tm.pl",
+    "height": 576,
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:USB-A_and_USB_micro_B_connectors_in_the_power_bank.jpg",
+    "title": "USB-A and USB micro B connectors in the power bank.jpg",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "width": 960
+  },
   "board": {
     "artist": "SparkFun Electronics",
     "height": 600,
@@ -287,6 +296,24 @@
     "url": "https://creativecommons.org/licenses/by-sa/2.0",
     "width": 960
   },
+  "oled": {
+    "artist": "lady ada",
+    "height": 600,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/1159",
+    "title": "128x32 I2C OLED, soldered header",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 800
+  },
+  "oledbefore": {
+    "artist": "lady ada",
+    "height": 600,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/1158",
+    "title": "128x32 I2C OLED, placing the display",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 800
+  },
   "oscprobe": {
     "artist": "Tobias Radeskog",
     "height": 480,
@@ -433,6 +460,15 @@
     "url": "https://creativecommons.org/licenses/by-sa/3.0",
     "width": 960
   },
+  "sht31": {
+    "artist": "lady ada",
+    "height": 615,
+    "license": "CC BY-SA 3.0",
+    "source": "https://learn.adafruit.com/assets/28974",
+    "title": "Adafruit SHT31-D breakout, product 2857",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "width": 800
+  },
   "socket": {
     "artist": "oomlout",
     "height": 532,
@@ -513,5 +549,14 @@
     "title": "Arduino Uno - R3.jpg",
     "url": "https://creativecommons.org/licenses/by/2.0",
     "width": 600
+  },
+  "usbtest": {
+    "artist": "Jacek Rużyczka",
+    "height": 641,
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:USB_Multimeter.jpg",
+    "title": "USB Multimeter.jpg",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960
   }
 }

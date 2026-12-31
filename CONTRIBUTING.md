@@ -37,6 +37,8 @@
 | 目录、导航、章节编排、Markdown 解析和图表编号 | [build.py](build.py) |
 | 排障练习、示意图、进度和错题复习 | [题目](content/81-practice.md)、[practice.py](template/practice.py)、[practice.js](template/practice.js)、[practice.css](template/practice.css) |
 | 阅读器、全书搜索、收藏和笔记 | [template/book.html](template/book.html)、[book.css](template/book.css)、[book.js](template/book.js)、[笔记合并](template/backup.js) |
+| 独立项目下载包及裸板引脚 | [template/kits.py](template/kits.py)，按文件名列出项目材料。请勿添加网络口令或本机构建产物。 |
+| 桌面时钟与实拍认线 | [时钟课文](content/86-clock.md)、[Clock 草图](projects/studio/Clock/)、[模拟器](template/clock.js)及[裸板练习](template/board.js) |
 | 实物照片、许可和章节图注 | [照片清单](assets/photos/credits.json)和 [template/photos.py](template/photos.py) |
 | 电子模型、定位器回放和比熊提示 | [template/experiments.js](template/experiments.js)、[template/features.py](template/features.py) 和 [models/charge.js](models/charge.js) |
 | 配套项目和测试 | [定位器](projects/pet-tracker/)、[Agent](projects/agent-lab/)、[电子会牌](projects/conference-badge/)、[Microduck](projects/microduck/) |

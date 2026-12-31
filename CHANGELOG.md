@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.21.0 · 2026-12-31
+
+- [桌面时钟实作](https://bichonworks.2winter.com/clock)把第 23、24 章接在了一起。拿两张实拍找共用的信号线，给小钟断网、断电，观察时间和温湿度分别怎样恢复。附完整 ESP32 草图，可单独下载。
+- [第 25 章](https://bichonworks.2winter.com/ch25#board-test)可以用两支表笔检查抽屉灯裸板。翻到背面找断点，再换一块板查哪两个焊盘意外相通。第 22～26 章和时钟页各有独立的项目下载包。
+- [元件博物馆](https://bichonworks.2winter.com/museum)新增电位器、光敏电阻、铝电解电容、微动开关、继电器和 NPN 三极管，14 件展品可按名称、型号和用途查找。补入 OLED 焊接前后、SHT31-D、移动电源和 USB 表共五张实拍。
+- 在[第 13 章](https://bichonworks.2winter.com/ch13#ch13-4)试两轮白卡对照。把之前保存的 JSON 放回[观察台](https://esp.2winter.com/?tool=sample#13)，从原文重新计算偏差、跨度和有效条数。可以导出 CSV，采到一半的记录和出错的行也会留下来。
+
 ## v0.20.0 · 2026-12-31
 
 - 全书按六部分编排，保留原来的章号和链接。[首页](https://bichonworks.2winter.com/#routes)可以按手边的器材选路，也可以从[十件作品](https://bichonworks.2winter.com/projects)里挑一件。试试把前言里的灯装进床头柜，挪一挪开关，看能不能关严。

@@ -8,6 +8,7 @@ import {
   groupAt,
   recognize,
 } from './public/bench.mjs'
+import { readBook, pairExample, reportCSV, limit } from './public/records.mjs'
 import { inspect } from './public/lessons.mjs'
 import { encodeLine, Receiver, validBaud } from './public/serial.mjs'
 import { analyze, snapshot } from './public/trace.mjs'
@@ -70,6 +71,70 @@ assert.equal(
 assert.equal(groupAt(2, ['OK 49', 'OK 150', 'OK 1001', 'hello', 'OK 151'], 'test').median, 150.5)
 assert.throws(() => groupAt(2, ['OK 100'], 'test'))
 console.log('OK · 跨章节识别、简写、三组五行、无效值、断线残组与初始化边界')
+
+const [prior, later] = pairExample()
+const legacy = JSON.parse(prior.report())
+legacy.groups[0].delta = 999
+legacy.groups[0].points = null
+legacy.groups[1].valid = 5
+legacy.summary = 'not trusted'
+const decode = (x) => readBook(JSON.stringify(x))
+assert.deepEqual(decode(legacy), prior)
+assert.equal(prior.groups[0].span - later.groups[0].span, 462)
+assert.equal(later.groups[0].delta, 5)
+const incomplete = new MeasurementBook()
+incomplete.start('真机')
+for (const line of [
+  'OK 150',
+  'ERROR',
+  'OUT 1426',
+  'OK 152',
+  'READY interval_ms=50',
+  'OK 290',
+  '\t=1+2',
+  '",=sum(D3)',
+  '',
+]) {
+  if (!incomplete.pending) incomplete.start('真机')
+  incomplete.add(line)
+}
+incomplete.interrupt()
+const frozen = readBook(incomplete.report())
+assert.equal(frozen.groups[0].median, null)
+assert.deepEqual(frozen.pending, incomplete.pending)
+incomplete.undo()
+assert.equal(frozen.pending.rows.length, 4)
+const csv = reportCSV([null, frozen])
+assert.equal(csv.split('\r\n').length, 11)
+assert.match(csv, /跨初始化/)
+assert.match(csv, /已中断/)
+assert.ok(csv.includes('"日志 \t=1+2"'))
+assert.ok(csv.includes('"日志 "",=sum(D3)"'))
+assert.ok(!csv.includes('not trusted'))
+assert.throws(() => readBook('a'.repeat(limit + 1)))
+assert.throws(() => readBook('{'))
+for (const data of [
+  null,
+  {},
+  { ...legacy, units: 'cm' },
+  { ...legacy, partial: { rows: [], source: '真机' } },
+  { ...legacy, groups: [] },
+  { ...legacy, groups: [...legacy.groups, ...legacy.groups] },
+])
+  assert.throws(() => decode(data))
+for (const patch of [
+  { source: 'x' },
+  { ref: 300 },
+  { lines: [1, 2, 3, 4, 5] },
+  { lines: demoMeasurements[0].slice(0, 4) },
+  { lines: Array(5).fill('OK 150\nOK 155') },
+  { lines: Array(5).fill('x'.repeat(1025)) },
+]) {
+  const doc = JSON.parse(prior.report())
+  Object.assign(doc.groups[0], patch)
+  assert.throws(() => decode(doc))
+}
+console.log('OK · 旧版白卡记录、独立副本、部分行、重算与 CSV 转义')
 
 assert.equal(checkScan(['found 0x29', 'count=1']).good, true)
 for (const rows of [

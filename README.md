@@ -17,11 +17,21 @@
 
 [首页](https://bichonworks.2winter.com/#routes)有三条路。还没买器材，先在屏幕上点盏灯。只有一块 ESP32，跟着照片认出板子，上传第一个程序。已经有一包零件，就拿出一件，到[元件博物馆](https://bichonworks.2winter.com/museum)里对照着找。
 
-[![从色环电阻、发光二极管和硅二极管的实物照片认起](docs/screenshots/museum.png)](https://bichonworks.2winter.com/museum)
+[![在 14 件展品里按名称、用途和型号找零件](docs/screenshots/museum.png)](https://bichonworks.2winter.com/museum)
 
 想做点用得上的东西？试试把木盒里的灯装进[床头柜的抽屉](https://bichonworks.2winter.com/projects#drawer-lamp)。抽屉明明关紧了，灯怎么还亮着？把开关往前挪两毫米再试。等你找到了合适的位置，跟着[第 25 章](https://bichonworks.2winter.com/ch25)给它画一块小电路板。
 
 还可以去[仪器实验室](https://bichonworks.2winter.com/instruments)学看波形，或在[拆解室](https://bichonworks.2winter.com/teardowns)看看无线鼠标底下的光是怎么照到桌面上的。想自己选难度，可以从[十件作品](https://bichonworks.2winter.com/projects)里挑一件。
+
+想知道板子画对了没有？在[断电的裸板上](https://bichonworks.2winter.com/ch25#board-test)点两个焊盘，把虚拟表笔放上去。先测 A 板，再换 B 和 C。哪块板上的灯会一直亮，哪块怎么按也亮不了？
+
+## 断了网，小钟还能陪你跨年吗？
+
+打开[桌面时钟](https://bichonworks.2winter.com/clock)，离午夜只剩七秒。断开模拟器里的 Wi-Fi，按两次「+5 秒」，看看日期变了没有。再让小钟断电重来。温度还能量，时间为什么变成了一排横线？
+
+[![带比熊图案的桌面时钟，屏幕显示 23:59:53，温度 23.6 摄氏度](docs/screenshots/clock.png)](https://bichonworks.2winter.com/clock#clock-lab)
+
+桌上有 ESP32 和一块 128 × 32 的 I²C 小屏幕，就能跟着[实拍认线](https://bichonworks.2winter.com/clock#clock-pins)，[下载程序](https://bichonworks.2winter.com/clock#get-clock)，做一只自己的小钟。温湿度模块可以等屏幕走起来以后再加。
 
 ## 第一次接线，可以先不买板子
 
@@ -46,6 +56,10 @@
 标题下方的「连接开发板」可以[直接打开真机日志](https://esp.2winter.com/#11-usb)。想知道程序存在哪里？到[芯片与分区](https://esp.2winter.com/device)点一下 `app0` 和 `app1`，试着解释为什么同一块板子能放两份程序。看示例、导入分区表都不用接板子。
 
 手头有测距板，可以跟着[第 13 章](https://bichonworks.2winter.com/ch13)把白卡放在 150、300、150 毫米三个位置。每次[采集五条记录](https://esp.2winter.com/?tool=sample#13)，把卡放回原处时，读数也跟着回来了吗？遇到超时也先留着。没有板子，直接回放示例就能练。
+
+在采集区找到「对照两轮测量」，点「试一组对照」。A 的中位数正好落在尺子的 150 mm，B 却总在 155 mm 左右。看看下面的图，你愿意把哪一轮的结果叫作「更稳定」？
+
+[![白卡放在同一位置时，A 和 B 的读数跨度分别为 464 毫米和 2 毫米](docs/screenshots/esp-rounds.png)](https://esp.2winter.com/?tool=sample#13)
 
 ## 一排 .bin 文件，先看哪一个？
 
@@ -132,7 +146,7 @@
 
 ## 第一次动手，先搭一盏灯
 
-[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **76 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
+[第 9 章](https://bichonworks.2winter.com/ch9)有一张采购单。先看第一轮用到的东西，不用一次买齐。全书有 **81 张实拍照片**，看不清表上的字、舵机插头或元件色环，可以点开大图。
 
 [![面包板的三维剖视图，能看清每个孔下方的金属夹](docs/screenshots/breadboard.png)](https://bichonworks.2winter.com/ch9#lab)
 
@@ -197,7 +211,7 @@ python3 projects/agent-lab/bench.py demo
 - 查[公式和单位](https://bichonworks.2winter.com/appendix-a)、[引脚和协议](https://bichonworks.2winter.com/appendix-b)、[练习答案](https://bichonworks.2winter.com/appendix-c)，或打印一张[工位记录单](https://bichonworks.2winter.com/appendix-d#appendix-d-11)。
 - 按 `/`、`Ctrl + K` 或 `⌘ + K` 搜索。点 `Aa` 调字号、底色和动效。三维实验可以拖着转，浏览器不支持 WebGL 2 时可以看平面图，Microduck 也能直接用接线表练习。
 - 选中文字划线，再点划线写笔记。进度、收藏和笔记存在当前浏览器里。换电脑前，打开「标注与收藏」导出 JSON。到新电脑上导入，核对条数再合并。排障进度只存在当前浏览器里，Microduck 工位记录可以另存成 TXT。
-- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。26 章、4 个附录和照片都能离线看，26 道排障题、23 个随章实验、元件博物馆、仪器实验室、拆解室和 3D 电路实验室也能离线用。`examples/` 里有随章草图、串口回显和第 15 章的排错练习。独立项目在 `projects/`，新增的草图和 KiCad 板图在 [projects/studio/](projects/studio/)。
+- 下载[离线包](https://github.com/2winter-dev/hardware-for-software-engineers/releases/latest)，完整解压后打开 `index.html`。26 章、4 个附录和照片都能离线看，26 道排障题、24 个随章实验、元件博物馆、仪器实验室、拆解室和 3D 电路实验室也能离线用。`examples/` 里有随章草图、串口回显和第 15 章的排错练习。独立项目在 `projects/`，新增的草图和 KiCad 板图在 [projects/studio/](projects/studio/)。
 
 第 19 章参考 CircuitPython 11.0.1 和 10.2.1 的接口。前面的 ESP32 实操用的是经典 ESP32-DevKitC V4（ESP32-WROOM-32 系列）、Pololu #2490 测距板和 FS90 位置舵机。[编译记录](https://github.com/2winter-dev/hardware-for-software-engineers/actions/workflows/firmware.yml)使用 Arduino-ESP32 3.3.5 和 Pololu VL53L0X 1.3.1。书里的接线、烧写和动作还没有经过实机验证。
 
@@ -222,4 +236,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 -d dist
 
 正文和原创插图按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 共享。实拍照片的署名、原图和许可在图注及[随章照片清单](assets/photos/credits.json)、[元件与拆解照片清单](assets/atlas/credits.json)里。其中三张 Microduck 社区照片仅限非商业使用。程序和会牌模板采用 [MIT](LICENSE)，详见[分项许可](LICENSE.md)。
 
-比熊工坊第 001 号作品 · v0.20.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。
+比熊工坊第 001 号作品 · v0.21.0。封面与编排致敬 O'Reilly 动物书系列。本书与 O'Reilly Media 无关联，亦未获其授权或背书。

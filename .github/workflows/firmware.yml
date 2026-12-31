@@ -70,14 +70,15 @@ jobs:
           done
           exit "$failed"
 
-      - name: Compile four studio projects with example network settings
+      - name: Compile five studio projects with example network settings
         run: |
           arduino-cli lib install "Adafruit BusIO@1.17.0" "Adafruit GFX Library@1.11.11" "Adafruit SSD1306@2.5.13"
           cp projects/studio/Weather/Network.example.txt projects/studio/Weather/RoomSecrets.h
+          cp projects/studio/Clock/Network.example.txt projects/studio/Clock/RoomSecrets.h
           mkdir -p "$RUNNER_TEMP/SerialEcho"
           cp esp/public/SerialEcho.ino "$RUNNER_TEMP/SerialEcho/SerialEcho.ino"
           arduino-cli compile --fqbn esp32:esp32:esp32 "$RUNNER_TEMP/SerialEcho"
-          for project in Lamp Weather Panel Sleeper; do
+          for project in Lamp Weather Panel Sleeper Clock; do
             arduino-cli compile --fqbn esp32:esp32:esp32 "projects/studio/$project"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

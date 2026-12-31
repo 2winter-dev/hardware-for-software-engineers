@@ -2344,3 +2344,74 @@ input[type='checkbox'] {
     padding: 8px 2px;
   }
 }
+#rounds {
+  margin-top: 28px;
+}
+#roundSlots > div {
+  background: var(--bg);
+  padding: 14px 16px;
+  border-radius: 8px;
+}
+#roundSlots .traceActions {
+  margin-top: 4px;
+  font-size: 14px;
+  gap: 2px 16px;
+}
+#roundSlots button:last-child {
+  color: var(--sub);
+}
+#rounds #spanPlot {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--sub);
+  stroke: none;
+  font: 13px var(--mono);
+}
+#spanPlot .spanTrack {
+  fill: var(--chip);
+}
+#compareTable table {
+  border-spacing: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#compareTable caption {
+  text-align: left;
+  color: var(--sub);
+  margin: 0 0 10px;
+}
+#compareTable thead,
+#compareTable .round0 {
+  background: var(--bg);
+}
+#compareTable :is(td,th) {
+  text-align: right;
+  padding: 5px 3px;
+}
+#compareTable th:first-child {
+  text-align: left;
+}
+#compareTable tbody th {
+  font-weight: 500;
+}
+#spanPlot .round0, #compareTable .round0 th:nth-child(2), #roundSlots > div:first-child strong {
+  fill: var(--teal);
+  color: var(--teal);
+}
+#spanPlot .round1, #compareTable .round1 th:nth-child(2), #roundSlots > div:last-child strong {
+  fill: var(--blue);
+  color: var(--blue);
+}
+#roundResults details {
+  margin-top: 16px;
+}
+@media(max-width:500px) {
+  #compareTable table {
+    font-size: 12px;
+  }
+  #compareTable :is(td,th) {
+    padding: 7px 1px;
+  }
+}

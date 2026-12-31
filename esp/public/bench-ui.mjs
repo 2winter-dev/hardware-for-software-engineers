@@ -1,4 +1,5 @@
 import { $ } from './common.mjs'
+import { setupRounds } from './records-ui.mjs'
 import {
   checkScan,
   checkPointer,
@@ -89,7 +90,22 @@ function drawGroups() {
         label('pre', g.lines.map((s, j) => j + 1 + '  ' + plain(s)).join('\n')),
       )
   })
-  if (!entries.length) raw.append(label('p', '完成一组后，五行原文会出现在这里。'))
+  if (current().pending) {
+    const { rows, interrupted } = current().pending
+    raw.append(
+      label(
+        'b',
+        '第 ' +
+          (entries.length + 1) +
+          ' 组 · ' +
+          (interrupted ? '已中断' : '未收满') +
+          ' · ' +
+          rows.length +
+          '/5',
+      ),
+      label('pre', rows.map((s, j) => j + 1 + '  ' + plain(s)).join('\n') || '尚未收到记录'),
+    )
+  } else if (!entries.length) raw.append(label('p', '完成一组后，五行原文会出现在这里。'))
   table.createCaption().textContent =
     '白卡记录 · ' + names[$('dataSource').value] + ' · 距离单位 mm'
   $('readings').replaceChildren(table)
@@ -355,6 +371,7 @@ export function benchControls({ receiver, view, connect, mode, frozen }) {
       $('oneLine').disabled = false
     }
   }
+  setupRounds(current)
   $('target').value = 'demo'
   $('dataSource').value = 'demo'
   resetPermission()

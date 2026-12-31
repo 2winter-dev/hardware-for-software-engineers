@@ -1,6 +1,27 @@
 // Local, offline-capable photo table. None of the reader's images are persisted.
 (() => {
   const all = (el, sel) => Array.from(el.querySelectorAll(sel))
+  for(const catalogue of all(document,'[data-atlas="catalogue"]')){
+    const filter=catalogue.querySelector('.at-filter'),input=filter.querySelector('input')
+    const groups=all(filter,'[data-filter]'),items=all(catalogue,'.at-grid [data-group]')
+    const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\s-]/g,'')
+    let group=''
+    const render=()=>{
+      const term=clean(input.value)
+      let count=0
+      for(const item of items){
+        item.hidden=!!(group&&item.dataset.group!==group)||!clean(item.dataset.find).includes(term)
+        if(!item.hidden)count++
+      }
+      groups.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===group)))
+      filter.querySelector('small').textContent=count?'共 '+count+' 件 · 点照片，转过来看另一面。':'没找到。试试重置分类，或者换一个更短的名字。'
+    }
+    groups.forEach(b=>b.onclick=()=>{group=b.dataset.filter;render()})
+    input.oninput=render
+    filter.querySelector('[data-clear]').onclick=()=>{group='';input.value='';render();input.focus()}
+    filter.hidden=false
+    render()
+  }
   for (const study of all(document, '[data-atlas="study"]')) {
     const tabs = all(study,'[data-layer]'), frames = all(study, '.at-frames .photo')
     const choose = index => {
@@ -176,6 +197,95 @@
         tube('z',0,1.03,0,1.29,.4,0xdb812c)
         for(const d of [-1,1])tube('y',.46*d,-.1,0,.13,.52,0xdb812c)
       }
+    }else if(id==='potentiometer'){
+      tube('y',0,.01,0,1.32,1.13,steel)
+      tube('y',0,.58,0,1.37,.12,0x956037)
+      tube('y',0,.75,0,.62,.28,brass,.62,6)
+      for(let i=0;i<6;i++)tube('y',0,.88+.055*i,0,.49,.04,steel)
+      tube('y',0,1.68,0,.32,1,steel)
+      box(0,2.18,0,.56,.02,.08,dark)
+      box(0,-.28,1.32,2.18,.85,.18,0x804326)
+      for(const x of [-.81,0,.81]){
+        box(x,-1.07,1.31,.36,1.4,.09,brass)
+        box(x,-1.48,1.31,.15,.33,.1,dark)
+      }
+    }else if(id==='ldr'){
+      for(const x of [-.52,.52])tube('y',x,-1.16,0,.061,2.16,steel)
+      tube('z',0,.9,0,1.31,.4,0xe1b88d)
+      tube('z',0,.9,.218,1.19,.045,0xb05c34)
+      // Two comb-shaped electrodes. The gap between them winds back and forth.
+      for(const d of [-1,1]){
+        box(.82*d,.9,.25,.17,1.49,.047,0xefe5c9)
+        tube('z',d*.78,.21,.26,.139,.09,steel)
+      }
+      for(let i=0;i<7;i++)box((i%2?.15:-.15),.24+i*.22,.25,1.27,.132,.047,0xefe5c9)
+    }else if(id==='electrolytic'){
+      for(const d of [-1,1])tube('y',d*.47,d<0?-1.32:-1.09,0,.064,d<0?2.0:1.54,steel)
+      tube('y',0,.92,0,.99,2.53,0x213d72)
+      tube('y',0,-.37,0,.86,.09,dark)
+      tube('y',0,2.19,0,.9,.05,steel)
+      for(const a of [0,1])box(0,2.22,0,a?.055:1.49,.008,a?1.49:.055,0x6f839a)
+      for(let i=0;i<8;i++){
+        const a=i*.195,b=(i+1)*.195
+        const at=(t,y)=>[Math.cos(t)*1.005,y,Math.sin(t)*1.005]
+        face([at(a,-.34),at(a,2.18),at(b,2.18),at(b,-.34)],0xced8e1)
+      }
+      for(const y of [.05,.65,1.25,1.85])for(const a of [0,.195,.39]){
+        const at=(t,v)=>[Math.cos(t)*1.02,v,Math.sin(t)*1.02]
+        face([at(a+.49,y),at(a+.49,y+.12),at(a+.685,y+.12),at(a+.685,y)],dark)
+      }
+    }else if(id==='microswitch'){
+      box(0,.1,0,3.84,1.94,1.14,dark)
+      for(const x of [-1.28,1.28])for(const z of [-.58,.58]){
+        tube('z',x,-.24,z,.24,.04,steel)
+        tube('z',x,-.24,z,.16,.05,0x131823)
+      }
+      for(const x of [-1.5,0,1.5]){
+        box(x,-1.27,0,.32,1.08,.11,brass)
+        box(x,-1.59,0,.14,.21,.13,dark)
+      }
+      box(-1.6,1.12,0,.2,.28,.54,steel)
+      box(-.44,1.22,0,.49,.36,.48,red)
+      for(const [x,y,d] of [[-1.7,1.25,-1],[1.95,1.72,1]]){
+        const end=[[x,y,.31],[x,y,-.31],[x,y+.13,-.31],[x,y+.13,.31]]
+        face(d>0?end:end.reverse(),steel)
+      }
+      for(let i=0;i<2;i++){
+        const s=i?1:-1
+        const corners=[[-1.7,1.25],[1.95,1.72],[1.95,1.85],[-1.7,1.38]]
+        face((i?corners:corners.slice().reverse()).map(([x,y])=>[x,y,s*.31]),steel)
+        const u=i?.13:0
+        const a=[[-1.7,1.25+u,.31],[1.95,1.72+u,.31],[1.95,1.72+u,-.31],[-1.7,1.25+u,-.31]]
+        face(i?a:a.reverse(),steel)
+      }
+    }else if(id==='relay'){
+      box(0,-.78,0,3.58,.32,1.95,dark)
+      for(const x of [-1.44,.23,1.44])for(const z of [-.72,.72])box(x,-1.34,z,.1,.93,.15,steel)
+      tube('x',-.59,.19,0,.74,1.7,0xb75a24)
+      for(let i=0;i<22;i++)tube('x',-1.4+i*.078,.19,0,.76,.045,0xd08543)
+      for(const x of [-1.48,.29])tube('x',x,.19,0,.82,.13,dark)
+      tube('x',-.58,.19,0,.26,2.31,steel)
+      box(-1.65,.45,0,.14,2.03,.95,steel)
+      box(-.13,1.48,0,3.21,.13,.82,steel)
+      for(const x of [1.02,1.57]){
+        box(x,.12,0,.07,1.54,.59,brass)
+        tube('x',x,.63,0,.16,.21,steel)
+      }
+      box(1.4,1.04,0,.08,.92,.44,brass)
+    }else if(id==='npn'){
+      for(const x of [-.79,0,.79]){
+        box(x,-.99,0,.109,2.62,.09,steel)
+        box(x,.08,0,.24,.61,.13,steel)
+      }
+      const rim=Array.from({length:25},(_,i)=>[1.33*Math.cos(i*Math.PI/24),-1.2*Math.sin(i*Math.PI/24)])
+      rim.push([-1.33,.38],[1.33,.38])
+      for(let i=0;i<rim.length;i++){
+        const [x,z]=rim[i],[u,t]=rim[(i+1)%rim.length]
+        face([[x,.24,z],[u,.24,t],[u,2.11,t],[x,2.11,z]],dark)
+      }
+      face(rim.map(([x,z])=>[x,2.11,z]),dark)
+      face(rim.map(([x,z])=>[x,.24,z]).reverse(),dark)
+      tube('z',-.86,1.78,.39,.13,.039,0x535c70)
     }else if(id==='switch'){
       box(0,0,0,2.9,1.05,2.9,dark)
       box(0,.6,0,2.83,.15,2.83,steel)
@@ -217,12 +327,13 @@
     let yaw,pitch,drag
     function reset(){
       yaw=-.44
-      pitch=(id==='switch'?.59:.22)
+      pitch=(id==='switch'||id==='potentiometer'?.59:.22)
     }
     const {width:w,height:h}=canvas
     const frame=ctx.createImageData(w,h)
     const depth=new Float32Array(w*h)
-    const scale=id==='meter'?75:id==='switch'?85:(id==='led'||id==='capacitor'?80:91)
+    const radius=Math.max(...faces.flatMap(([vs])=>vs.map(v=>Math.hypot(...v))))
+    const scale=Math.min(91,(h/2-8)/radius)
     function triangle([x,y,z],[u,v,d],[r,s,t],ink){
       const loX=Math.max(0,Math.ceil(Math.min(x,u,r))), hiX=Math.min(w-1,Math.floor(Math.max(x,u,r)))
       const loY=Math.max(0,Math.ceil(Math.min(y,v,s))), hiY=Math.min(h-1,Math.floor(Math.max(y,v,s)))

@@ -138,6 +138,27 @@
 <p>只用 50～1000 mm 范围内标为 OK 的值。先按大小排序，取中间的数，若有两个就算它们的平均值。偏差等于中位数减去尺上的刻度。跨度是最大值减最小值。</p>
 <div id="rawGroups"></div>
 <p>模拟、粘贴和实测各存一份，切换来源仍能回来。只在本页保留。下载含原始文本，分享前先检查隐私。</p></details>
+<section id="rounds" aria-labelledby="roundTitle">
+<div class="traceTop">
+<h3 id="roundTitle">对照两轮测量</h3>
+<button id="compareDemo">试一组对照</button>
+<button id="compareCsv" disabled>下载对照表（CSV）</button>
+</div>
+<p class="traceIntro">调好白卡角度再测一次，结果更稳定了吗？把调整前的记录放进 A，调整后的放进 B。可以只看一轮。这里保留的是放入时的副本，不会改动上方采集表。</p>
+<div id="roundSlots" class="sampleGrid"></div>
+<p class="traceIntro" id="roundMessage" role="status">支持上版白卡 JSON，单份不超过 128 KiB。只在本页读取，离开前请自行保存。分享前检查日志里的隐私。</p>
+<div id="roundResults" hidden>
+<div class="sampleGrid">
+<div><div id="compareTable"></div><p class="traceIntro" id="roundNote"></p></div>
+<figure><svg id="spanPlot" role="img" viewBox="0 0 360 164"></svg>
+<figcaption>条越短，这几条读数越集中。再看偏差，集中在一起的点也可能偏离尺上的刻度。</figcaption></figure>
+</div>
+<details><summary>核对每一行和没算进去的原因</summary>
+<p>每轮都从五行原始记录重新计算。见到初始化标记，整组不算。没收满五行也不补零。CSV 会保留这些行，显示文本加「日志」前缀，原样备份请用 JSON。</p>
+<div class="sampleGrid" id="roundLogs"></div>
+</details>
+</div>
+</section>
 </div>
 <div id="logCheck" hidden>
 <p id="checkIntro" class="traceIntro"></p>

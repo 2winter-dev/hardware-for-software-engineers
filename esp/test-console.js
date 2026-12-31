@@ -70,6 +70,51 @@ async (page) => {
       'medians',
     )
     await widths('sample')
+    await click('#compareDemo')
+    assert(
+      (await txt('#roundNote')).includes('小 462 mm') &&
+        (await txt('#roundNote')).includes('远了 5 mm'),
+      'steady vs accurate',
+    )
+    await widths('comparison')
+    assert((await p.locator('#spanPlot').boundingBox()).width > 200, 'visible comparison chart')
+    const loadA = (text) =>
+      p.evaluate((value) => {
+        const d = new DataTransfer()
+        d.items.add(new File([value], 'card.json', { type: 'application/json' }))
+        const input = document.querySelector('#roundFileA')
+        input.files = d.files
+        input.dispatchEvent(new Event('change'))
+      }, text)
+    const legacy = {
+      experiment: '白卡往返',
+      units: 'mm',
+      groups: [
+        {
+          ref: 150,
+          source: '粘贴',
+          lines: ['OK 150', 'OK 151', 'ERROR', 'OUT 1999', 'OK 152'],
+          median: 666,
+        },
+      ],
+      partial: null,
+    }
+    await loadA(JSON.stringify(legacy))
+    await p.waitForFunction(() =>
+      document.querySelector('#roundMessage').innerText.includes('重算'),
+    )
+    const snapshot = await txt('#compareTable')
+    assert(snapshot.includes('151') && !snapshot.includes('666'), 'ignore derived values')
+    await loadA('{}')
+    await p.waitForFunction(() =>
+      document.querySelector('#roundMessage').innerText.includes('没有改变'),
+    )
+    assert(
+      (await txt('#compareTable')) === snapshot && (await txt('#readings')).includes('301'),
+      'invalid file keeps both',
+    )
+    const [csv] = await Promise.all([p.waitForEvent('download'), click('#compareCsv')])
+    assert(csv.suggestedFilename().endsWith('.csv'), 'download table')
     await opt('#dataSource', 'paste')
     const short = 'OK 302\nERROR\nOK 299\nOUT 1370\nOK 301'
     await fill('#batch', short)
@@ -154,6 +199,11 @@ async (page) => {
       (await txt('#captureState')).includes('没收满') ||
         (await txt('#captureState')).includes('没有收满'),
       'interrupted',
+    )
+    await click('#copyRoundB')
+    assert(
+      (await txt('#roundSlots')).includes('1/5') && (await txt('#captureState')).includes('收满'),
+      'USB partial copy',
     )
     await click('[data-id="13"]')
     await click('[data-id="11"]')

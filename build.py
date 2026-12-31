@@ -18,7 +18,7 @@ import json
 import re
 from urllib.parse import quote, urlencode
 from template.parts import spot
-from template import atlas, features, learning, photos, practice, site
+from template import atlas, features, kits, learning, photos, practice, site
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -36,7 +36,7 @@ BOOK = {
     "series_no": "我们的 No. 001",
     "imprint": "Bichon Works",
     "imprint_cn": "比熊工坊",
-    "edition": "Early Release · 开源版 v0.20.0",
+    "edition": "Early Release · 开源版 v0.21.0",
     "year": "2026 年 12 月",
     "authors": "Winter、BBCat（WorkBuddy）与 Codex（OpenAI）",
     "cover_authors": "Winter, BBCat & Codex",
@@ -397,7 +397,7 @@ def chapter_html(ch: dict, html_body: str) -> str:
         lead = f'<p class="ch-lead">{render_inline(ch["meta"]["lead"])}</p>'
     sub = f'<p class="ch-sub">{render_inline(ch["meta"]["subtitle"])}</p>' if ch["meta"].get("subtitle") else ""
     jumps = ""
-    for n, target, title, _ in EXTRA + STUDIO_LABS:
+    for n, target, title, _ in EXTRA + STUDIO_LABS + KIT_LABS:
         if int(num) == n:
             jumps += f'<a class="lab-jump" href="#{target}">{icon("lab")} 互动实验 · {title} →</a>'
     if int(num) in LABS:
@@ -455,6 +455,7 @@ EXTRA = [(1, "charge-journey", "从电路到一个电子", "合上开关，再�
          (17, "tracker-lab", "宠物定位器的电子围栏", "第 60 秒收到消息，可以说它回家了吗？"),
          (19, "badge-lab", "做一枚可编程电子会牌", "填上昵称，按 B 展示项目，再把两页画面和程序一起带走。"),
          (20, "duck-lab", "Microduck 的十五个关节", "找到左膝，再断开一根线。哪几颗舵机会一起失联？")]
+KIT_LABS = [(25, "board-test", "用表笔查裸板", "一根线不通，还是多通了一根？在八个焊盘中找出故障。")]
 EXPERIMENTS = [EXTRA[0], *((n, 'lab', name, hint) for n, (_, name, hint) in LABS.items()), *EXTRA[1:]]
 STUDIO_LABS = [
     (1, 'field', '电势和电场', '把两块金属板拉远，受力怎样变？'),
@@ -468,9 +469,9 @@ STUDIO_LABS = [
     (25, 'studio-25', '追一条 PCB 走线', '从电源到开关，哪两个焊盘相连？'),
     (26, 'studio-26', '休眠与续航', '每分钟只醒两秒，整块板能运行多久？'),
 ]
-EXPERIMENTS.extend(STUDIO_LABS)
+EXPERIMENTS.extend(STUDIO_LABS + KIT_LABS)
 PART_NAMES = {"I":"认识电", "II":"认识元件与芯片", "III":"第一次动手", "IV":"让硬件听你的指挥", "V":"从原型到产品", "VI":"比熊工坊项目实战"}
-STUDIOS = [('projects', '跟着做一个项目'), ('museum', '比熊元件博物馆'), ('instruments', '比熊仪器实验室'), ('teardowns', '比熊工坊拆解室')]
+STUDIOS = [('projects', '跟着做一个项目'), ('clock', '桌面时钟实作'), ('museum', '比熊元件博物馆'), ('instruments', '比熊仪器实验室'), ('teardowns', '比熊工坊拆解室')]
 
 
 def icon(name):
@@ -507,7 +508,7 @@ def section_head(title, small, right=""):
 def changelog():
     content = (ROOT / 'CHANGELOG.md').read_text().replace(site.ORIGIN+'/', '').replace('](#toc)', '](index.html#toc)')
     content = content.replace('](CONTRIBUTING.md)', f']({REPOSITORY}/blob/main/CONTRIBUTING.md)')
-    content = re.sub(r'\]\((ch\d+|lab|practice|projects|instruments|museum|teardowns|preface|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
+    content = re.sub(r'\]\((ch\d+|lab|practice|projects|clock|instruments|museum|teardowns|preface|appendix-[a-d])(?=[#?)]|$)', r'](\1.html', content)
     items = []
     for i, section in enumerate(re.split(r'^## ', content, flags=re.M)[1:]):
         title, text = section.split('\n', 1)
@@ -548,6 +549,8 @@ def build_toc(parts, appendix):
     <a href="teardowns.html"><b>比熊工坊拆解室 ↗</b><span>鼠标、牙刷和另外四件日用品，按下按钮以后谁先收到消息？</span></a>
     <a href="projects.html"><b>跟着做一个项目 ↗</b><span>十件作品，先试纸盒抽屉灯，再把它画成自己的小板。</span></a>
   </div>
+  <a class="open-bench" href="clock.html">{icon('lab')}<div><strong>桌面时钟实作</strong>
+    <span>对着两块板的实拍找引脚。断开 Wi-Fi，再拔掉电源，看看屏幕上哪一行变了。</span></div>{icon('arrow')}</a>
   <a class="open-bench" href="lab.html">{icon('lab')}<div><strong>3D 电路实验室</strong>
     <span>关掉电源，扇叶还在转，电容两端也还有电压。把时间放慢，看看接下来会发生什么。</span></div>{icon('arrow')}</a>
   <a class="open-bench open-cases" href="https://esp.2winter.com/" target="_blank" rel="noopener">{icon("list")}<div><strong>ESP32 串口观察台 ↗</strong>
@@ -758,6 +761,7 @@ def build(web_dir=None):
             definitions, word_index = learning.dictionary(chapters)
             html_body += definitions
             search_rows[0:0] = word_index
+        html_body = kits.insert(ch["anchor"], html_body)
         rendered[ch["anchor"]] = chapter_html(ch, html_body)
 
     # 按部分分组（保持首次出现顺序）
@@ -789,7 +793,7 @@ def build(web_dir=None):
     appendix = [c for c in chapters if c["meta"].get("kind") == "appendix"]
 
     css = (TEMPLATE / "book.css").read_text(encoding="utf-8")
-    for stylesheet in ('features.css', 'duck.css', 'badge.css', 'badge_adc.css', 'studio.css', 'atlas.css'):
+    for stylesheet in ('features.css', 'duck.css', 'badge.css', 'badge_adc.css', 'studio.css', 'atlas.css', 'clock.css'):
         css += (TEMPLATE / stylesheet).read_text()
     photo_inline, photo_web = photos.assets(web_dir)
     atlas.add_assets(photo_inline, photo_web, web_dir)
@@ -842,6 +846,8 @@ def build(web_dir=None):
     scripts = {'reader.js': js, 'models.js': models_js, 'labs.js': lab_js}
     scripts['workshop.js'] = (ROOT / 'assets/workshop.min.js').read_text()
     scripts['duck.js'] = (ROOT / 'assets/duck.min.js').read_text()
+    scripts['board.js'] = (TEMPLATE / 'board.js').read_text()
+    scripts['clock.js'] = (TEMPLATE / 'clock.js').read_text()
     scripts['atlas.js'] = (TEMPLATE / 'atlas.js').read_text()
     scripts['studio.js'] = (TEMPLATE / 'studio.js').read_text()
     scripts['lid.js'] = (TEMPLATE / 'lid.js').read_text()
@@ -884,6 +890,10 @@ def build(web_dir=None):
             ch = next(c for c in chapters if c["anchor"] == current)
             body = rendered[ch["anchor"]] + revision_panel(ch) + pager
         needed = ['reader.js']
+        if current == 'ch25':
+            needed.append('board.js')
+        if current == 'clock':
+            needed.append('clock.js')
         if 'data-atlas' in body:
             needed.append('atlas.js')
         if 'data-studio=' in body or current == 'index':
